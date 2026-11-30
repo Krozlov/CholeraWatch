@@ -1,0 +1,59 @@
+# === Python ===
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+.venv/
+venv/
+env/
+
+# === Data & Models (too large for git) ===
+data/raw/
+data/processed/
+data/boundaries/*.shp
+data/boundaries/*.dbf
+data/boundaries/*.shx
+data/boundaries/*.prj
+*.parquet
+*.nc
+*.grib
+*.hdf5
+*.tif
+*.tiff
+models/
+*.pkl
+*.joblib
+*.onnx
+
+# === Secrets ===
+.env
+*.pem
+.cdsapirc
+.netrc
+
+# === IDE ===
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# === Jupyter ===
+.ipynb_checkpoints/
+
+# === React / Node ===
+app/dashboard/node_modules/
+app/dashboard/dist/
+app/dashboard/.env
+
+# === OS ===
+.DS_Store
+Thumbs.db
+
+# === Logs ===
+*.log
+logs/
+
+# === ChromaDB persistence ===
+chroma_db/

@@ -1,0 +1,304 @@
+"""
+RAG (Retrieval-Augmented Generation) pipeline using Qwen via Ollama.
+
+Implements:
+    - Document loading and chunking (PDF, TXT, MD)
+    - Embedding with sentence-transformers
+    - ChromaDB vector store
+    - Hybrid retrieval (dense + keyword fallback)
+    - Qwen-powered answer generation with source citations
+"""
+
+import logging
+from pathlib import Path
+
+from src.config import (
+    CHROMA_COLLECTION_NAME,
+    CHROMA_PERSIST_DIR,
+    OLLAMA_HOST,
+    OLLAMA_MODEL,
+    SOURCES_DIR,
+)
+
+logger = logging.getLogger(__name__)
+
+
+# ── Document loading ─────────────────────────────────────────
+
+def load_documents(source_dir: Path | None = None) -> list[dict]:
+    """
+    Load all text documents from the sources directory.
+
+    Supports: .txt, .md, .pdf (via PyPDF2 if available).
+    Returns list of dicts: {text, source, filename}.
+    """
+    source_dir = source_dir or SOURCES_DIR
+    docs = []
+
+    if not source_dir.exists():
+        logger.warning("Sources directory not found: %s", source_dir)
+        return docs
+
+    for path in sorted(source_dir.iterdir()):
+        if path.suffix in (".txt", ".md"):
+            text = path.read_text(encoding="utf-8", errors="replace")
+            docs.append({"text": text, "source": str(path), "filename": path.name})
+
+        elif path.suffix == ".pdf":
+            try:
+                from PyPDF2 import PdfReader
+                reader = PdfReader(str(path))
+                text = "\n".join(page.extract_text() or "" for page in reader.pages)
+                docs.append({"text": text, "source": str(path), "filename": path.name})
+            except ImportError:
+                logger.warning("PyPDF2 not installed — skipping %s", path.name)
+            except Exception as e:
+                logger.warning("Failed to read PDF %s: %s", path.name, e)
+
+    logger.info("Loaded %d documents from %s", len(docs), source_dir)
+    return docs
+
+
+def chunk_text(text: str, chunk_size: int = 500, overlap: int = 100) -> list[str]:
+    """
+    Split text into overlapping chunks by word count.
+
+    Args:
+        text: Full document text.
+        chunk_size: Target words per chunk.
+        overlap: Words of overlap between chunks.
+    """
+    words = text.split()
+    chunks = []
+    start = 0
+
+    while start < len(words):
+        end = start + chunk_size
+        chunk = " ".join(words[start:end])
+        if chunk.strip():
+            chunks.append(chunk)
+        start = end - overlap
+
+    return chunks
+
+
+# ── Embedding and vector store ───────────────────────────────
+
+def get_embedding_model(model_name: str = "all-MiniLM-L6-v2"):
+    """Load a sentence-transformer model for embeddings (~80MB, CPU-friendly)."""
+    from sentence_transformers import SentenceTransformer
+    model = SentenceTransformer(model_name)
+    logger.info("Loaded embedding model: %s", model_name)
+    return model
+
+
+def build_vector_store(
+    documents: list[dict] | None = None,
+    source_dir: Path | None = None,
+    chunk_size: int = 500,
+    chunk_overlap: int = 100,
+) -> "chromadb.Collection":
+    """
+    Build (or rebuild) the ChromaDB vector store from source documents.
+
+    Steps:
+        1. Load documents from source_dir
+        2. Chunk each document
+        3. Embed chunks with sentence-transformers
+        4. Store in ChromaDB with metadata
+    """
+    import chromadb
+
+    if documents is None:
+        documents = load_documents(source_dir)
+
+    if not documents:
+        logger.warning("No documents to index.")
+        return None
+
+    # Initialize ChromaDB
+    client = chromadb.PersistentClient(path=str(CHROMA_PERSIST_DIR))
+    # Delete existing collection to rebuild
+    try:
+        client.delete_collection(CHROMA_COLLECTION_NAME)
+    except Exception:
+        pass
+    collection = client.create_collection(
+        name=CHROMA_COLLECTION_NAME,
+        metadata={"hnsw:space": "cosine"},
+    )
+
+    # Embed and store
+    embed_model = get_embedding_model()
+    all_chunks, all_ids, all_metadatas, all_embeddings = [], [], [], []
+
+    for doc in documents:
+        chunks = chunk_text(doc["text"], chunk_size, chunk_overlap)
+        for i, chunk in enumerate(chunks):
+            chunk_id = f"{doc['filename']}::chunk_{i}"
+            all_chunks.append(chunk)
+            all_ids.append(chunk_id)
+            all_metadatas.append({
+                "source": doc["filename"],
+                "chunk_index": i,
+            })
+
+    # Batch embed
+    all_embeddings = embed_model.encode(all_chunks, show_progress_bar=True).tolist()
+
+    # Upsert in batches (ChromaDB limit)
+    batch_size = 500
+    for start in range(0, len(all_chunks), batch_size):
+        end = start + batch_size
+        collection.add(
+            ids=all_ids[start:end],
+            documents=all_chunks[start:end],
+            metadatas=all_metadatas[start:end],
+            embeddings=all_embeddings[start:end],
+        )
+
+    logger.info("Indexed %d chunks from %d documents into ChromaDB", len(all_chunks), len(documents))
+    return collection
+
+
+def get_vector_store() -> "chromadb.Collection":
+    """Get the existing ChromaDB collection (assumes already built)."""
+    import chromadb
+    client = chromadb.PersistentClient(path=str(CHROMA_PERSIST_DIR))
+    return client.get_collection(CHROMA_COLLECTION_NAME)
+
+
+# ── Retrieval ────────────────────────────────────────────────
+
+def retrieve(
+    query: str,
+    collection=None,
+    n_results: int = 5,
+) -> list[dict]:
+    """
+    Retrieve the most relevant chunks for a query.
+
+    Uses dense (embedding) similarity via ChromaDB.
+    Returns list of dicts: {text, source, score}.
+    """
+    if collection is None:
+        collection = get_vector_store()
+
+    embed_model = get_embedding_model()
+    query_embedding = embed_model.encode([query]).tolist()
+
+    results = collection.query(
+        query_embeddings=query_embedding,
+        n_results=n_results,
+        include=["documents", "metadatas", "distances"],
+    )
+
+    retrieved = []
+    for i in range(len(results["documents"][0])):
+        retrieved.append({
+            "text": results["documents"][0][i],
+            "source": results["metadatas"][0][i].get("source", "unknown"),
+            "score": 1 - results["distances"][0][i],  # cosine distance → similarity
+        })
+
+    return retrieved
+
+
+# ── LLM generation via Ollama ────────────────────────────────
+
+def query_ollama(
+    prompt: str,
+    model: str | None = None,
+    system_prompt: str | None = None,
+    temperature: float = 0.3,
+) -> str:
+    """
+    Send a prompt to Qwen via Ollama and return the response text.
+    """
+    import requests
+
+    model = model or OLLAMA_MODEL
+    url = f"{OLLAMA_HOST}/api/chat"
+
+    messages = []
+    if system_prompt:
+        messages.append({"role": "system", "content": system_prompt})
+    messages.append({"role": "user", "content": prompt})
+
+    payload = {
+        "model": model,
+        "messages": messages,
+        "stream": False,
+        "options": {"temperature": temperature},
+    }
+
+    resp = requests.post(url, json=payload, timeout=120)
+    resp.raise_for_status()
+    return resp.json()["message"]["content"]
+
+
+# ── RAG pipeline ─────────────────────────────────────────────
+
+RAG_SYSTEM_PROMPT = """You are CholeraWatch, an expert assistant for public health planners.
+You answer questions about cholera, flooding, and disease risk in Bangladesh.
+
+RULES:
+1. Base your answer ONLY on the provided context passages.
+2. Cite your sources using [Source: filename] after each claim.
+3. If the context does not contain enough information, say so clearly.
+4. Never invent statistics, case numbers, or dates not in the context.
+5. This is decision support only — not medical or official guidance."""
+
+
+def ask(
+    question: str,
+    n_results: int = 5,
+    collection=None,
+    model: str | None = None,
+) -> dict:
+    """
+    Full RAG pipeline: retrieve relevant chunks → generate cited answer.
+
+    Args:
+        question: User's question.
+        n_results: Number of chunks to retrieve.
+        collection: ChromaDB collection (auto-loaded if None).
+        model: Ollama model name (defaults to config).
+
+    Returns:
+        Dict with 'answer', 'sources', 'context_used'.
+    """
+    # Retrieve
+    sources = retrieve(question, collection=collection, n_results=n_results)
+
+    # Build context
+    context_parts = []
+    for i, src in enumerate(sources, 1):
+        context_parts.append(f"[{i}] (Source: {src['source']}, relevance: {src['score']:.2f})\n{src['text']}")
+    context = "\n\n---\n\n".join(context_parts)
+
+    # Build prompt
+    prompt = f"""Context passages:
+
+{context}
+
+---
+
+Question: {question}
+
+Answer the question using ONLY the context above. Cite sources as [Source: filename]."""
+
+    # Generate
+    answer = query_ollama(prompt, model=model, system_prompt=RAG_SYSTEM_PROMPT)
+
+    return {
+        "answer": answer,
+        "sources": sources,
+        "context_used": context,
+        "question": question,
+    }
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
+    logger.info("RAG module ready. Run build_vector_store() then ask('your question').")

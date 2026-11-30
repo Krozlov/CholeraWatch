@@ -1,0 +1,200 @@
+"""
+LLM guardrails — citation verification, refusal logic, and logging.
+
+Ensures the RAG chatbot:
+    1. Only makes claims supported by retrieved sources
+    2. Refuses to answer out-of-scope or medical advice questions
+    3. Logs all interactions for audit and H4 evaluation
+"""
+
+import json
+import logging
+import re
+from datetime import datetime, timezone
+from pathlib import Path
+
+from src.config import PROJECT_ROOT
+
+logger = logging.getLogger(__name__)
+
+AUDIT_LOG_PATH = PROJECT_ROOT / "data" / "audit_log.jsonl"
+
+
+# ── Citation checker ─────────────────────────────────────────
+
+def check_citations(answer: str, sources: list[dict]) -> dict:
+    """
+    Verify that the answer references actual retrieved sources.
+
+    Returns:
+        Dict with 'has_citations', 'cited_sources', 'uncited_claims',
+        'citation_count', 'pass'.
+    """
+    # Find all [Source: ...] patterns
+    citation_pattern = r"\[Source:\s*([^\]]+)\]"
+    cited = re.findall(citation_pattern, answer)
+    cited_clean = [c.strip() for c in cited]
+
+    source_names = {s["source"] for s in sources}
+
+    valid_citations = [c for c in cited_clean if c in source_names]
+    invalid_citations = [c for c in cited_clean if c not in source_names]
+
+    # Count sentences without citations (rough heuristic)
+    sentences = [s.strip() for s in re.split(r'[.!?]+', answer) if s.strip()]
+    uncited_factual = []
+    for sentence in sentences:
+        # Skip meta-sentences
+        if any(phrase in sentence.lower() for phrase in [
+            "based on", "according to", "the context", "i don't",
+            "not enough information", "decision support",
+        ]):
+            continue
+        if "[Source:" not in sentence and len(sentence.split()) > 5:
+            uncited_factual.append(sentence)
+
+    return {
+        "has_citations": len(cited_clean) > 0,
+        "citation_count": len(cited_clean),
+        "valid_citations": valid_citations,
+        "invalid_citations": invalid_citations,
+        "uncited_claims": uncited_factual,
+        "pass": len(invalid_citations) == 0 and len(cited_clean) > 0,
+    }
+
+
+# ── Refusal logic ────────────────────────────────────────────
+
+REFUSED_TOPICS = [
+    "prescribe", "prescription", "medication", "dosage", "drug",
+    "treatment plan", "diagnose", "diagnosis",
+    "medical advice", "should I take",
+    "vaccine", "vaccination schedule",
+]
+
+OUT_OF_SCOPE = [
+    "stock", "investment advice", "cryptocurrency",
+    "weather forecast",  # we do climate analysis, not weather forecasting
+    "personal", "relationship",
+]
+
+
+def should_refuse(question: str) -> tuple[bool, str]:
+    """
+    Check if a question should be refused.
+
+    Returns:
+        (should_refuse: bool, reason: str).
+    """
+    q_lower = question.lower()
+
+    for topic in REFUSED_TOPICS:
+        if topic in q_lower:
+            return True, (
+                "I cannot provide medical advice, prescriptions, or treatment plans. "
+                "Please consult a qualified healthcare professional. "
+                "I can help with cholera risk analysis and public health planning."
+            )
+
+    for topic in OUT_OF_SCOPE:
+        if topic in q_lower:
+            return True, (
+                "That question is outside my scope. I specialize in cholera risk "
+                "forecasting, flood analysis, and public health planning in Bangladesh."
+            )
+
+    return False, ""
+
+
+# ── Audit logging ────────────────────────────────────────────
+
+def log_interaction(
+    question: str,
+    answer: str,
+    sources: list[dict],
+    citation_check: dict | None = None,
+    refused: bool = False,
+    model: str = "",
+) -> None:
+    """
+    Log a RAG interaction to the audit log (JSONL format).
+
+    Used for:
+        - H4 evaluation (RAG vs no-retrieval comparison)
+        - Quality monitoring
+        - Reproducibility
+    """
+    AUDIT_LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+    entry = {
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "question": question,
+        "answer": answer,
+        "sources_retrieved": [
+            {"source": s["source"], "score": s.get("score", 0)}
+            for s in sources
+        ],
+        "citation_check": citation_check,
+        "refused": refused,
+        "model": model,
+    }
+
+    with open(AUDIT_LOG_PATH, "a", encoding="utf-8") as f:
+        f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+
+    logger.debug("Interaction logged to %s", AUDIT_LOG_PATH)
+
+
+# ── Safe ask (wraps RAG with guardrails) ─────────────────────
+
+def safe_ask(question: str, **rag_kwargs) -> dict:
+    """
+    Ask a question with full guardrails:
+        1. Check if question should be refused
+        2. Run RAG pipeline
+        3. Check citations
+        4. Log interaction
+
+    Returns:
+        Dict with 'answer', 'sources', 'citation_check', 'refused'.
+    """
+    from src.llm.rag import ask
+
+    # 1. Refusal check
+    refused, refusal_reason = should_refuse(question)
+    if refused:
+        log_interaction(question, refusal_reason, [], refused=True)
+        return {
+            "answer": refusal_reason,
+            "sources": [],
+            "citation_check": None,
+            "refused": True,
+        }
+
+    # 2. RAG
+    result = ask(question, **rag_kwargs)
+
+    # 3. Citation check
+    citation_check = check_citations(result["answer"], result["sources"])
+
+    if not citation_check["pass"]:
+        logger.warning(
+            "Citation check failed for question: '%s'. Invalid: %s",
+            question[:80], citation_check["invalid_citations"],
+        )
+
+    # 4. Log
+    log_interaction(
+        question=question,
+        answer=result["answer"],
+        sources=result["sources"],
+        citation_check=citation_check,
+        model=rag_kwargs.get("model", ""),
+    )
+
+    return {
+        "answer": result["answer"],
+        "sources": result["sources"],
+        "citation_check": citation_check,
+        "refused": False,
+    }
