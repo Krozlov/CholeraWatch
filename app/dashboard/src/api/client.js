@@ -15,19 +15,9 @@ export async function fetchDistricts() {
     if (!res.ok) throw new Error('Failed to fetch districts');
     return await res.json();
   } catch (err) {
-    console.warn('API error, returning fallback:', err);
-    return {
-      districts: [
-        { name: 'Dhaka', division: 'Dhaka', risk: 'high', predictedCases: 215, floodIndex: 0.62 },
-        { name: 'Sylhet', division: 'Sylhet', risk: 'very_high', predictedCases: 380, floodIndex: 0.89 },
-        { name: 'Sunamganj', division: 'Sylhet', risk: 'very_high', predictedCases: 410, floodIndex: 0.94 },
-        { name: 'Kurigram', division: 'Rangpur', risk: 'high', predictedCases: 190, floodIndex: 0.78 },
-        { name: 'Chattogram', division: 'Chattogram', risk: 'moderate', predictedCases: 85, floodIndex: 0.45 },
-        { name: 'Khulna', division: 'Khulna', risk: 'low', predictedCases: 25, floodIndex: 0.22 },
-        { name: 'Barishal', division: 'Barishal', risk: 'moderate', predictedCases: 95, floodIndex: 0.51 },
-        { name: 'Rajshahi', division: 'Rajshahi', risk: 'low', predictedCases: 30, floodIndex: 0.18 }
-      ]
-    };
+    console.warn('API error:', err);
+    // No fabricated districts: an empty list makes the UI show its offline state.
+    return { districts: [], error: err.message, offline: true };
   }
 }
 

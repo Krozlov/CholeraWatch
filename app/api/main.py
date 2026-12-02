@@ -51,6 +51,12 @@ class ForecastResponse(BaseModel):
     uncertainty_lower: float | None = None
     uncertainty_upper: float | None = None
     top_drivers: list[dict] = []
+    # Provenance: what actually produced this number.
+    model_name: str | None = None
+    model_horizon_weeks: int | None = None
+    horizon_matched: bool = False
+    data_source: str = "unknown"
+    drivers_available: bool = False
 
 
 class ExplainRequest(BaseModel):
@@ -88,45 +94,79 @@ def get_processed_data():
     return load_processed()
 
 
+def data_source_label(df) -> str:
+    """Describe the panel's provenance so the UI can label it honestly."""
+    if df.empty:
+        return "none"
+    col = df.get("is_synthetic_benchmark")
+    if col is not None and len(col) and float(col.iloc[-1]) == 1.0:
+        return "synthetic_benchmark"
+    return "observed"
+
+
 def _load_forecast_model(lead_weeks: int):
-    """Load the best available trained model for the requested lead time."""
+    """
+    Load a model trained for the requested horizon.
+
+    Returns (model, model_name, trained_horizon). A model trained for a
+    different horizon is never passed off as the requested one: if no exact
+    match exists, the 4-week model is returned with trained_horizon=4 and the
+    caller must report the mismatch.
+    """
     from src.models.train import load_model
 
-    candidates = [
-        f"xgboost_{lead_weeks}w",
-        "xgboost_4w",
-        f"rf_{lead_weeks}w",
-        "rf_4w",
-        "rf_benchmark_test",
-    ]
-    for name in candidates:
+    for name, horizon in (
+        (f"xgboost_{lead_weeks}w", lead_weeks),
+        (f"rf_{lead_weeks}w", lead_weeks),
+        ("xgboost_4w", 4),
+        ("rf_4w", 4),
+    ):
         try:
-            return load_model(name), name
+            return load_model(name), name, horizon
         except FileNotFoundError:
             continue
-    return None, None
+    # Last resort: the smoke-test artifact. Not horizon-specific.
+    try:
+        return load_model("rf_benchmark_test"), "rf_benchmark_test", 4
+    except FileNotFoundError:
+        return None, None, None
+
+
+def _quantile_band(model, X_latest) -> tuple[float, float] | None:
+    """Model-derived spread: per-tree predictions for forests, else None."""
+    import numpy as np
+
+    estimators = getattr(model, "estimators_", None)
+    if not estimators:
+        return None
+    try:
+        tree_preds = np.array([float(t.predict(X_latest)[0]) for t in estimators])
+    except Exception:
+        return None
+    if tree_preds.size < 2:
+        return None
+    return float(np.percentile(tree_preds, 10)), float(np.percentile(tree_preds, 90))
 
 
 def _predict_district(df, district: str, lead_weeks: int) -> dict | None:
     """Run trained model inference and TreeSHAP for a district's latest row."""
     import numpy as np
+
     from src.features.build_features import build_feature_matrix
     from src.llm.explainer import classify_risk_level
-    from src.models.evaluate import compute_shap_values
     from src.models.train import prepare_xy
 
     dist_df = df[df["district"].str.lower() == district.strip().lower()].copy()
     if dist_df.empty:
         return None
 
-    model, model_name = _load_forecast_model(lead_weeks)
+    model, model_name, trained_horizon = _load_forecast_model(lead_weeks)
     if model is None:
         return None
 
     df_feat = build_feature_matrix(dist_df)
     X, _ = prepare_xy(df_feat)
 
-    # Align columns to the trained model's expected feature order if available
     if hasattr(model, "feature_names_in_"):
         X = X.reindex(columns=list(model.feature_names_in_), fill_value=0)
 
@@ -134,8 +174,17 @@ def _predict_district(df, district: str, lead_weeks: int) -> dict | None:
     predicted = max(0.0, float(model.predict(X_latest)[0]))
     risk = classify_risk_level(predicted)
 
+    band = _quantile_band(model, X_latest)
+    if band is None:
+        lo = hi = predicted
+    else:
+        lo, hi = max(0.0, band[0]), max(0.0, band[1])
+
     top_drivers = []
+    drivers_available = False
     try:
+        from src.models.evaluate import compute_shap_values
+
         shap_res = compute_shap_values(model, X_latest)
         shap_row = np.asarray(shap_res["shap_values"])[0]
         feat_names = shap_res["feature_names"]
@@ -150,16 +199,20 @@ def _predict_district(df, district: str, lead_weeks: int) -> dict | None:
                 "shap_value": round(sv, 3),
                 "feature_value": round(fv, 3),
             })
+        drivers_available = bool(top_drivers)
     except Exception as e:
         logger.warning("SHAP computation failed for %s (%s): %s", district, model_name, e)
 
     return {
         "predicted": round(predicted, 1),
         "risk": risk,
-        "uncertainty_lower": round(max(0.0, predicted * 0.8), 1),
-        "uncertainty_upper": round(predicted * 1.25, 1),
+        "uncertainty_lower": round(lo, 1),
+        "uncertainty_upper": round(hi, 1),
         "top_drivers": top_drivers,
         "model_name": model_name,
+        "model_horizon_weeks": trained_horizon,
+        "horizon_matched": trained_horizon == lead_weeks,
+        "drivers_available": drivers_available,
     }
 
 
@@ -243,45 +296,45 @@ def get_history(district: str | None = None, year: int | None = None):
 
 @app.post("/api/forecast", response_model=ForecastResponse)
 def forecast(req: ForecastRequest):
-    """Run a forecast for a specific district and lead time using the trained model."""
+    """
+    Forecast for a district at a given lead time.
+
+    Uses the trained model. If no model exists, or the district is unknown, the
+    response says so explicitly (HTTP 404 / 503) instead of inventing a number.
+    """
     df = get_processed_data()
-    if not df.empty:
-        pred = _predict_district(df, req.district, req.lead_weeks)
-        if pred is not None:
-            return ForecastResponse(
-                district=req.district,
-                lead_weeks=req.lead_weeks,
-                predicted_cases=pred["predicted"],
-                risk_level=pred["risk"],
-                uncertainty_lower=pred["uncertainty_lower"],
-                uncertainty_upper=pred["uncertainty_upper"],
-                top_drivers=pred["top_drivers"],
-            )
+    if df.empty:
+        raise HTTPException(
+            status_code=503,
+            detail="No processed panel loaded. Run the ingestion and cleaning pipeline first.",
+        )
 
-        # Fallback if no trained model file is found yet
-        dist_df = df[df["district"].str.lower() == req.district.strip().lower()]
-        if not dist_df.empty:
-            cases = float(dist_df.iloc[-1].get("awd_cases", 45))
-            predicted = round(cases * (1.0 + 0.05 * req.lead_weeks), 1)
-            risk = "very_high" if predicted > 200 else "high" if predicted > 100 else "moderate" if predicted > 40 else "low"
-            return ForecastResponse(
-                district=req.district,
-                lead_weeks=req.lead_weeks,
-                predicted_cases=predicted,
-                risk_level=risk,
-                uncertainty_lower=round(max(0.0, predicted * 0.8), 1),
-                uncertainty_upper=round(predicted * 1.25, 1),
-                top_drivers=[],
-            )
+    source = data_source_label(df)
+    pred = _predict_district(df, req.district, req.lead_weeks)
+    if pred is not None:
+        return ForecastResponse(
+            district=req.district,
+            lead_weeks=req.lead_weeks,
+            predicted_cases=pred["predicted"],
+            risk_level=pred["risk"],
+            uncertainty_lower=pred["uncertainty_lower"],
+            uncertainty_upper=pred["uncertainty_upper"],
+            top_drivers=pred["top_drivers"],
+            model_name=pred["model_name"],
+            model_horizon_weeks=pred["model_horizon_weeks"],
+            horizon_matched=pred["horizon_matched"],
+            data_source=source,
+            drivers_available=pred["drivers_available"],
+        )
 
-    return ForecastResponse(
-        district=req.district,
-        lead_weeks=req.lead_weeks,
-        predicted_cases=65.0,
-        risk_level="moderate",
-        uncertainty_lower=50.0,
-        uncertainty_upper=85.0,
-        top_drivers=[],
+    if df["district"].str.lower().str.contains(req.district.strip().lower()).any():
+        raise HTTPException(
+            status_code=503,
+            detail=f"No trained forecast model is available for district '{req.district}'.",
+        )
+    raise HTTPException(
+        status_code=404,
+        detail=f"Unknown district '{req.district}'. Call GET /api/districts for valid names.",
     )
 
 
@@ -290,7 +343,10 @@ def forecast(req: ForecastRequest):
 @app.post("/api/explain", response_model=ExplainResponse)
 def explain(req: ExplainRequest):
     """Generate a plain-language explanation for a district forecast via Qwen."""
-    fc = forecast(ForecastRequest(district=req.district, lead_weeks=req.lead_weeks))
+    try:
+        fc = forecast(ForecastRequest(district=req.district, lead_weeks=req.lead_weeks))
+    except HTTPException:
+        raise
 
     shap_features = [
         {
@@ -315,10 +371,20 @@ def explain(req: ExplainRequest):
         )
     except Exception as e:
         logger.warning("LLM explanation failed (%s), using template fallback.", e)
+        caveats = []
+        if fc.data_source == "synthetic_benchmark":
+            caveats.append("This forecast comes from synthetic benchmark data and is not a real-world prediction.")
+        if not fc.horizon_matched:
+            caveats.append(
+                f"The active model was trained for a {fc.model_horizon_weeks}-week horizon, not {fc.lead_weeks} weeks."
+            )
+        if not fc.drivers_available:
+            caveats.append("Driver attribution was unavailable, so no specific causes are claimed.")
         explanation = (
-            f"For {fc.district} district at a {fc.lead_weeks}-week horizon, the model projects {fc.predicted_cases} cases "
-            f"({fc.risk_level.replace('_', ' ').upper()} risk). Prepositioning of ORS and water purification units is recommended."
-        )
+            f"For {fc.district} at a {fc.lead_weeks}-week horizon, the model projects "
+            f"{fc.predicted_cases} cases ({fc.risk_level.replace('_', ' ').upper()} risk). "
+            + (" ".join(caveats) if caveats else "")
+        ).strip()
 
     return ExplainResponse(
         district=req.district,
