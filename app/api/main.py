@@ -84,7 +84,26 @@ class ChatResponse(BaseModel):
 
 @app.get("/health")
 def health_check():
-    return {"status": "ok", "service": "cholerawatch"}
+    from src.config import OLLAMA_HOST, OLLAMA_MODEL
+
+    ollama_status = "unreachable"
+    try:
+        import requests
+
+        r = requests.get(f"{OLLAMA_HOST}/api/tags", timeout=3)
+        if r.ok:
+            names = [m.get("name", "") for m in r.json().get("models", [])]
+            ollama_status = "ok" if any(OLLAMA_MODEL.split(":")[0] in n for n in names) else "no_model"
+    except Exception:
+        pass
+
+    return {
+        "status": "ok",
+        "service": "cholerawatch",
+        "ollama": ollama_status,
+        "ollama_host": OLLAMA_HOST,
+        "ollama_model": OLLAMA_MODEL,
+    }
 
 
 # ── Data & model helpers ─────────────────────────────────────

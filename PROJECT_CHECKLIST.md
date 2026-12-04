@@ -108,7 +108,7 @@
 - [x] Added `tests/test_api_contract.py` (9 tests) locking in 404/503 semantics, horizon reporting, provenance, and model-derived bands. Full suite: **24 passed** (2026-11-30).
 - [ ] `GET /api/worldbank` returns an empty list because the saved projects file is `[]`; needs a working World Bank project query before this can be presented as real overlay data.
 - [ ] `GET /api/districts` still derives "risk" from raw heuristic thresholds on the last panel row rather than from model output. Should call the forecast path or be relabelled.
-- [ ] Run backend (`uvicorn app.api.main:app --host 0.0.0.0 --port 8000`) and frontend (`npm run dev`), forwarding ports via SSH (`ssh -L 8000:localhost:8000 -L 5173:localhost:5173 ngw`)
+- [ ] Run backend (`uvicorn app.api.main:app --host 0.0.0.0 --port 8000`) and frontend (`npm run dev`). **For Qwen on Windows:** Ollama runs on NGW only — forward **11434** (required for `/api/chat` and `/api/explain`), plus optional 8000/5173 if you run the app on the server: `scripts/ngw-tunnel.sh` or `ssh -N -L 11434:127.0.0.1:11434 -L 8000:127.0.0.1:8000 -L 5173:127.0.0.1:5173 ngw`
 
 ### Phase D: LLM Evaluation, Notebooks & Paper
 - [ ] Expand `sources/` with additional WHO/World Bank/icddr,b documents and rebuild index (`python chatbot.py --build-index`)
