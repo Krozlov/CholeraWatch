@@ -352,6 +352,113 @@ def chat(req: ChatRequest):
         raise HTTPException(status_code=500, detail=f"Chat error: {str(e)}")
 
 
+# ── KPIs (live dashboard metrics) ────────────────────────────
+
+@app.get("/api/kpis")
+def dashboard_kpis():
+    """National KPIs for Overview — derived from processed panel and CV artifacts."""
+    import json
+
+    import pandas as pd
+
+    from src.config import DATA_RAW, MODELS_DIR
+
+    df = get_processed_data()
+    payload = {
+        "national_risk": "unknown",
+        "high_risk_districts": 0,
+        "mean_rainfall_30d_mm": None,
+        "model_pr_auc": None,
+        "model_horizon_weeks": 4,
+        "data_is_synthetic": True,
+        "latest_date": None,
+    }
+
+    if df.empty:
+        return payload
+
+    if "is_synthetic_benchmark" in df.columns:
+        payload["data_is_synthetic"] = bool(df["is_synthetic_benchmark"].max() == 1)
+
+    latest_date = df["date"].max()
+    payload["latest_date"] = str(latest_date)
+    latest_df = df[df["date"] == latest_date]
+
+    cases = latest_df.get("awd_cases", pd.Series(dtype=float))
+    flood = latest_df.get("flood_flag", pd.Series(dtype=float))
+    high = 0
+    for i in range(len(latest_df)):
+        c = float(cases.iloc[i]) if len(cases) else 0
+        f = float(flood.iloc[i]) if len(flood) else 0
+        if c > 100 or f > 0.5:
+            high += 1
+    payload["high_risk_districts"] = high
+
+    if high >= 12:
+        payload["national_risk"] = "elevated"
+    elif high >= 6:
+        payload["national_risk"] = "moderate"
+    else:
+        payload["national_risk"] = "stable"
+
+    df_sorted = df.sort_values("date")
+    cutoff = pd.to_datetime(latest_date) - pd.Timedelta(days=30)
+    recent = df_sorted[pd.to_datetime(df_sorted["date"]) >= cutoff]
+    if "precipitation_mm" in recent.columns:
+        payload["mean_rainfall_30d_mm"] = round(float(recent["precipitation_mm"].mean()), 1)
+
+    cv_path = MODELS_DIR / "cv_summary_4w.json"
+    if cv_path.exists():
+        with open(cv_path, encoding="utf-8") as f:
+            cv = json.load(f)
+        folds = cv.get("fold_metrics", [])
+        if folds:
+            payload["model_mae_xgb"] = round(
+                sum(f["xgboost"]["mae"] for f in folds) / len(folds), 2
+            )
+
+    metrics_path = MODELS_DIR / "outbreak_metrics_4w.json"
+    if metrics_path.exists():
+        with open(metrics_path, encoding="utf-8") as f:
+            om = json.load(f)
+        payload["model_pr_auc"] = om.get("xgboost", {}).get("pr_auc")
+
+    return payload
+
+
+@app.get("/api/boundaries")
+def district_boundaries():
+    """District GeoJSON for map overlay (point centroids until official SHP is added)."""
+    import json
+
+    from src.config import DATA_BOUNDARIES
+
+    path = DATA_BOUNDARIES / "bgd_adm2_districts.geojson"
+    if not path.exists():
+        path_hint = "bgd_adm2_districts.geojson"
+        return {
+            "type": "FeatureCollection",
+            "features": [],
+            "message": f"Run python -m src.pipeline.ingest_boundaries → data/boundaries/{path_hint}",
+        }
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+@app.get("/api/text-signals")
+def text_signals():
+    """Weekly zero-shot text tag counts (ingested or sample)."""
+
+    import pandas as pd
+
+    from src.config import DATA_RAW
+
+    path = DATA_RAW / "text_signal_counts.csv"
+    if not path.exists():
+        return {"data": [], "message": "Run python -m src.pipeline.ingest_open_access"}
+    df = pd.read_csv(path)
+    return {"data": df.to_dict(orient="records"), "count": len(df)}
+
+
 # ── World Bank overlay ───────────────────────────────────────
 
 @app.get("/api/worldbank")

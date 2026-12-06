@@ -170,8 +170,14 @@ def save_who_don(out_dir: Path | None = None) -> Path:
 def ingest_all_text(out_dir: Path | None = None) -> dict[str, Path]:
     """Run all text signal ingestion steps."""
     paths = {}
-    paths["reliefweb"] = save_reliefweb_reports(out_dir)
-    paths["who_don"] = save_who_don(out_dir)
+    try:
+        paths["reliefweb"] = save_reliefweb_reports(out_dir)
+    except Exception as e:
+        logger.warning("ReliefWeb ingest skipped (%s)", e)
+    try:
+        paths["who_don"] = save_who_don(out_dir)
+    except Exception as e:
+        logger.warning("WHO DON ingest skipped (%s)", e)
     return paths
 
 

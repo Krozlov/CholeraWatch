@@ -9,7 +9,8 @@ import {
   Landmark,
   Radio,
   MessageSquareText,
-  Activity
+  Activity,
+  BookOpen
 } from 'lucide-react';
 
 const navItems = [
@@ -21,6 +22,7 @@ const navItems = [
   { to: '/investment', label: 'World Bank Overlay', icon: Landmark },
   { to: '/signals', label: 'Outbreak Signals', icon: Radio },
   { to: '/chat', label: 'Ask-the-Data Chat', icon: MessageSquareText },
+  { to: '/methods', label: 'Methods & Data', icon: BookOpen },
 ];
 
 export default function Sidebar() {

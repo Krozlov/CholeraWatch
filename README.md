@@ -4,6 +4,40 @@
 
 > Predicting cholera/AWD outbreaks by combining satellite-derived climate and flood data with health surveillance records, powered by explainable ML models and a RAG-grounded Qwen chatbot.
 
+## Real data (open access)
+
+The project uses **downloaded public datasets**, not mock panels. Build `data/raw/` and `data/processed/` with:
+
+```bash
+# Boundaries, WHO/HDX health, BBS population, World Bank indicators (~minutes)
+python -m src.pipeline.ingest_open_access --skip-climate
+
+# District-week climate from NASA POWER at HDX centroids (~30–45 min for 64 districts)
+python -m src.pipeline.ingest_nasa_power
+
+# Merge to district-week panel for modeling
+python -m src.pipeline.clean
+```
+
+| File | Source |
+|------|--------|
+| `data/boundaries/bgd_adm2_districts.geojson` | HDX `cod-ab-bgd` |
+| `data/raw/who_gho_cholera_bgd.csv` | WHO GHO OData |
+| `data/raw/who_cholera_dashboard.csv` | WHO / HDX cholera dashboard |
+| `data/raw/bgd_admpop_adm2_2022.csv` | HDX BBS 2022 ADM2 population |
+| `data/raw/nasa_power_weekly_district.csv` | NASA POWER API |
+| `data/raw/public_bbs_waterborne_2017_2020/Model.data.AHC.xlsx` | Published annual district waterborne-disease counts, BBS-derived |
+| `data/raw/worldbank_*` | World Bank APIs |
+
+The public disease workbook has cholera counts by district for 2017–2020 (annual, not weekly). The cleaning pipeline joins these observed annual outcomes only to matching years; it does not distribute the outcome over weeks. The WHO country totals remain national context, never district labels. The 2018–2024 climate data and 2017–2020 health labels therefore overlap only for 2018–2020.
+
+```bash
+python -m src.pipeline.ingest_open_access --skip-climate
+python -m src.pipeline.clean
+```
+
+The resulting panel can be inspected by annual `district`/`year`. The existing weekly training command intentionally rejects this dataset: four annual observations per district are insufficient for valid weekly forecasting or rolling-origin evaluation. DGHS/IEDCR weekly AWD data still requires a formal data request (`data/data_request_*.md`).
+
 ## Quick Start
 
 ### 1. Clone & Install

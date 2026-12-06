@@ -170,38 +170,100 @@ def get_vector_store() -> "chromadb.Collection":
 
 # ── Retrieval ────────────────────────────────────────────────
 
-def retrieve(
-    query: str,
-    collection=None,
-    n_results: int = 5,
-) -> list[dict]:
-    """
-    Retrieve the most relevant chunks for a query.
 
-    Uses dense (embedding) similarity via ChromaDB.
-    Returns list of dicts: {text, source, score}.
-    """
-    if collection is None:
-        collection = get_vector_store()
-
+def _dense_retrieve(query: str, collection, n_results: int) -> list[dict]:
     embed_model = get_embedding_model()
     query_embedding = embed_model.encode([query]).tolist()
-
     results = collection.query(
         query_embeddings=query_embedding,
         n_results=n_results,
         include=["documents", "metadatas", "distances"],
     )
-
     retrieved = []
     for i in range(len(results["documents"][0])):
         retrieved.append({
             "text": results["documents"][0][i],
             "source": results["metadatas"][0][i].get("source", "unknown"),
-            "score": 1 - results["distances"][0][i],  # cosine distance → similarity
+            "score": 1 - results["distances"][0][i],
+            "method": "dense",
         })
-
     return retrieved
+
+
+def _sparse_retrieve(query: str, documents: list[dict], n_results: int) -> list[dict]:
+    """Keyword TF-IDF retrieval (hybrid sparse leg)."""
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from sklearn.metrics.pairwise import cosine_similarity
+
+    if not documents:
+        return []
+
+    corpus = [d["text"] for d in documents]
+    vectorizer = TfidfVectorizer(stop_words="english", max_features=8000)
+    matrix = vectorizer.fit_transform(corpus)
+    q_vec = vectorizer.transform([query])
+    scores = cosine_similarity(q_vec, matrix).flatten()
+    top_idx = scores.argsort()[::-1][:n_results]
+
+    out = []
+    for idx in top_idx:
+        if scores[idx] <= 0:
+            continue
+        out.append({
+            "text": documents[idx]["text"],
+            "source": documents[idx].get("filename", documents[idx].get("source", "unknown")),
+            "score": float(scores[idx]),
+            "method": "sparse",
+        })
+    return out
+
+
+def hybrid_retrieve(
+    query: str,
+    collection=None,
+    n_results: int = 5,
+    dense_weight: float = 0.65,
+) -> list[dict]:
+    """
+    Hybrid retrieval: dense ChromaDB + sparse TF-IDF, merged by source+text key (Proposal §11).
+    """
+    if collection is None:
+        collection = get_vector_store()
+
+    dense_hits = _dense_retrieve(query, collection, n_results=n_results * 2)
+    flat_docs = load_documents()
+    sparse_hits = _sparse_retrieve(query, flat_docs, n_results=n_results * 2)
+
+    merged: dict[tuple[str, str], dict] = {}
+    for hit in dense_hits + sparse_hits:
+        key = (hit["source"], hit["text"][:120])
+        weight = dense_weight if hit.get("method") == "dense" else (1.0 - dense_weight)
+        score = hit["score"] * weight
+        if key not in merged or score > merged[key]["score"]:
+            merged[key] = {**hit, "score": score}
+
+    ranked = sorted(merged.values(), key=lambda x: x["score"], reverse=True)
+    return ranked[:n_results]
+
+
+def retrieve(
+    query: str,
+    collection=None,
+    n_results: int = 5,
+    hybrid: bool = True,
+) -> list[dict]:
+    """
+    Retrieve relevant chunks. Default: hybrid dense + sparse (H4 / Feldman et al. 2026).
+    """
+    if hybrid:
+        try:
+            return hybrid_retrieve(query, collection=collection, n_results=n_results)
+        except Exception as e:
+            logger.warning("Hybrid retrieval failed (%s); using dense only.", e)
+
+    if collection is None:
+        collection = get_vector_store()
+    return _dense_retrieve(query, collection, n_results)
 
 
 # ── LLM generation via Ollama ────────────────────────────────

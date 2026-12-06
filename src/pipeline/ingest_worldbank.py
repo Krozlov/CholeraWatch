@@ -47,6 +47,14 @@ def fetch_wb_projects(
 
     projects = []
     proj_data = data.get("projects", {})
+    if not proj_data:
+        resp = requests.get(
+            PROJECTS_API,
+            params={"format": "json", "countrycode_exact": country_code, "rows": rows},
+            timeout=30,
+        )
+        resp.raise_for_status()
+        proj_data = resp.json().get("projects", {})
     for proj_id, proj in proj_data.items():
         if isinstance(proj, dict):
             projects.append({

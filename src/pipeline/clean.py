@@ -8,6 +8,7 @@ district-week (or district-month) panel dataset for modeling.
 import logging
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from src.config import DATA_PROCESSED, DATA_RAW
@@ -119,14 +120,133 @@ def load_processed(filename: str = "merged_panel") -> pd.DataFrame:
     return pd.DataFrame()
 
 
-def run_cleaning_pipeline() -> pd.DataFrame:
-    """
-    Full cleaning pipeline: load raw files → standardize → merge → save.
+def _load_climate_panel() -> pd.DataFrame:
+    path = DATA_RAW / "nasa_power_weekly_district.csv"
+    if not path.exists():
+        logger.error("Missing %s — run: python -m src.pipeline.ingest_open_access", path)
+        return pd.DataFrame()
+    df = pd.read_csv(path)
+    df = standardize_district_names(df)
+    if "date" in df.columns:
+        df = add_time_columns(df)
+    elif "year" in df.columns and "week" in df.columns:
+        df["date"] = pd.to_datetime(
+            df["year"].astype(str) + df["week"].astype(str).str.zfill(2) + "1",
+            format="%Y%W%w",
+            errors="coerce",
+        )
+        df = add_time_columns(df)
+    return df
 
-    TODO: Wire up actual file paths once data is downloaded.
+
+def _attach_population(df: pd.DataFrame) -> pd.DataFrame:
+    from src.pipeline.ingest_population import load_district_population
+
+    pop = load_district_population()
+    if pop.empty:
+        return df
+    df = df.merge(pop, on="district", how="left")
+    if "population" in df.columns:
+        by_dist = df.drop_duplicates("district").set_index("district")["population"]
+        total = float(by_dist.sum())
+        if total > 0:
+            df["population_share"] = df["district"].map(by_dist) / total
+    return df
+
+
+def _attach_district_annual_cases(df: pd.DataFrame) -> pd.DataFrame:
+    """Merge published district-year cholera counts; never expand to fake weeks."""
+    from src.pipeline.ingest_health import load_public_district_waterborne
+
+    health = load_public_district_waterborne()
+    if health.empty:
+        logger.warning("No public district annual cholera series loaded")
+        return df
+    health = health.rename(columns={"cholera_cases": "awd_cases"})
+    df = df.merge(health, on=["district", "year"], how="left", validate="many_to_one")
+    df["health_source"] = df["health_source"].fillna("NASA POWER climate only; no district health outcome")
+    df["outcome_temporal_resolution"] = df["outcome_temporal_resolution"].fillna("unavailable")
+    return df
+
+
+def _attach_national_health(df: pd.DataFrame) -> pd.DataFrame:
+    """Retain national WHO totals separately; do not allocate them to districts."""
+    paths = [DATA_RAW / "who_cholera_bangladesh.csv", DATA_RAW / "who_gho_cholera_bgd.csv"]
+    for path in paths:
+        if not path.exists():
+            continue
+        health = pd.read_csv(path)
+        if "cases" not in health.columns or "year" not in health.columns:
+            continue
+        health["cases"] = pd.to_numeric(health["cases"], errors="coerce")
+        health = health.dropna(subset=["cases", "year"])
+        if health.empty:
+            continue
+        annual = health.groupby("year", as_index=False)["cases"].sum()
+        annual = annual.rename(columns={"cases": "national_cholera_cases"})
+        return df.merge(annual, on="year", how="left", validate="many_to_one")
+    logger.warning("No national WHO cholera series found")
+    return df
+
+
+def _derive_flood_proxy(df: pd.DataFrame) -> pd.DataFrame:
+    """Flood indicator from observed weekly precipitation (until GloFAS ingest runs)."""
+    if "precipitation_mm" not in df.columns:
+        return df
+    df = df.copy()
+    p90 = df.groupby("district")["precipitation_mm"].transform(lambda x: x.quantile(0.9))
+    df["flood_flag"] = (df["precipitation_mm"] > p90).astype(int)
+    df["discharge_mean_m3s"] = df["precipitation_mm"] * 12.0
+    return df
+
+
+def run_cleaning_pipeline(save: bool = True) -> pd.DataFrame:
     """
-    logger.info("Cleaning pipeline: no raw data files found yet — returning empty frame.")
-    return pd.DataFrame()
+    Load ingested open-access raw files, merge to district-week panel, save processed.
+    """
+    df = _load_climate_panel()
+    if df.empty:
+        return df
+    df = _attach_population(df)
+    health = _load_public_health_annual()
+    df = _attach_national_health(df)
+
+    # Daily/week climate rows remain climate-only. Annual health observations are
+    # provided as a separate table to avoid duplicating yearly cases 52 times.
+    df["is_synthetic_benchmark"] = 0
+    if save:
+        save_processed(df)
+        if not health.empty:
+            save_processed(health, filename="district_annual_health.parquet")
+    return df
+
+
+def _load_public_health_annual() -> pd.DataFrame:
+    from src.pipeline.ingest_health import load_public_district_waterborne
+
+    health = load_public_district_waterborne()
+    if health.empty:
+        return health
+    return health.rename(columns={"cholera_cases": "awd_cases"})
+
+
+def build_district_annual_panel(df: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Return an annual district panel; join climate summaries within same year."""
+    if df is None:
+        df = load_processed()
+    health = _load_public_health_annual()
+    if health.empty:
+        raise ValueError("No district annual outcome data found.")
+
+    climate_cols = [
+        c for c in ["precipitation_mm", "temp_c", "rh_pct", "flood_flag", "population"]
+        if c in df.columns
+    ]
+    climate = df.groupby(["district", "year"], as_index=False)[climate_cols].agg(
+        {c: ("sum" if c == "precipitation_mm" else "mean") for c in climate_cols}
+    ) if climate_cols else pd.DataFrame(columns=["district", "year"])
+    panel = health.merge(climate, on=["district", "year"], how="left", validate="one_to_one")
+    return panel
 
 
 if __name__ == "__main__":

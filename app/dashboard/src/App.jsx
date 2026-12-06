@@ -10,6 +10,7 @@ import ScenarioTool from './pages/ScenarioTool';
 import InvestmentOverlay from './pages/InvestmentOverlay';
 import OutbreakSignals from './pages/OutbreakSignals';
 import Chat from './pages/Chat';
+import Methods from './pages/Methods';
 
 function Layout() {
   const location = useLocation();
@@ -24,6 +25,7 @@ function Layout() {
       case '/investment': return 'Multilateral Disaster & WASH Investment Overlay';
       case '/signals': return 'Zero-Shot Text Classification & Outbreak Signals';
       case '/chat': return 'Decision Support Chatbot (RAG + Qwen 2.5)';
+      case '/methods': return 'Methods, Data Sources & Limitations';
       default: return 'CholeraWatch Dashboard';
     }
   };
@@ -43,6 +45,7 @@ function Layout() {
             <Route path="/investment" element={<InvestmentOverlay />} />
             <Route path="/signals" element={<OutbreakSignals />} />
             <Route path="/chat" element={<Chat />} />
+            <Route path="/methods" element={<Methods />} />
           </Routes>
         </main>
       </div>

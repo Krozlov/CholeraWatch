@@ -21,36 +21,62 @@ logger = logging.getLogger(__name__)
 WORLDPOP_API = "https://www.worldpop.org/rest/data/pop/wpgp"
 
 
-def fetch_worldpop_district_summary(year: int = 2020, out_dir: Path | None = None) -> pd.DataFrame:
-    """
-    Fetch or compile district-level population estimates from WorldPop.
-    Returns DataFrame: district, year, population, density_per_sqkm.
-    """
+HDX_POP_ADM2_RESOURCE_ID = "cod-ps-bgd"
+
+
+def _hdx_resource_url(package_id: str, name_contains: str, fmt: str = "CSV") -> str:
+    resp = requests.get(
+        "https://data.humdata.org/api/3/action/package_show",
+        params={"id": package_id},
+        timeout=60,
+    )
+    resp.raise_for_status()
+    for res in resp.json()["result"].get("resources", []):
+        if res.get("format") == fmt and name_contains.lower() in (res.get("name") or "").lower():
+            return res["url"]
+    raise RuntimeError(f"HDX resource not found: {package_id} / {name_contains}")
+
+
+def download_hdx_population_adm2(out_dir: Path | None = None) -> Path:
+    """Download BBS 2022 district population (HDX cod-ps-bgd, ADM2)."""
+    from src.pipeline.ingest_health import download_hdx_resource
+
     out_dir = out_dir or DATA_RAW
     out_dir.mkdir(parents=True, exist_ok=True)
+    target = out_dir / "bgd_admpop_adm2_2022.csv"
+    if target.exists():
+        return target
+    url = _hdx_resource_url(HDX_POP_ADM2_RESOURCE_ID, "adm2_2022", "CSV")
+    return download_hdx_resource(url, "bgd_admpop_adm2_2022.csv", out_dir)
 
-    # 64 Bangladesh districts baseline population (BBS 2022 Census / WorldPop projected)
-    sample_district_pop = {
-        "dhaka": 14734025, "gazipur": 5263474, "chattogram": 9169464,
-        "cumilla": 6212216, "sylhet": 3857037, "sunamganj": 2695495,
-        "kurigram": 2329161, "bogura": 3734300, "mymensingh": 5899052,
-        "barishal": 2570450, "khulna": 2613385, "rajshahi": 2915013
-    }
 
-    records = []
-    for district, pop in sample_district_pop.items():
-        records.append({
-            "district": district,
-            "year": year,
-            "population": pop,
-            "density_per_sqkm": round(pop / 1200.0, 1)  # approx area
-        })
+def load_district_population(filepath: Path | None = None) -> pd.DataFrame:
+    """Load HDX ADM2 population; returns district, population."""
+    from src.pipeline.clean import standardize_district_names
 
-    df = pd.DataFrame(records)
-    csv_path = out_dir / f"worldpop_districts_{year}.csv"
-    df.to_csv(csv_path, index=False)
-    logger.info("Saved population summary: %s", csv_path)
-    return df
+    filepath = filepath or DATA_RAW / "bgd_admpop_adm2_2022.csv"
+    if not filepath.exists():
+        return pd.DataFrame()
+    df = pd.read_csv(filepath)
+    name_col = next(
+        (c for c in ["ADM2_NAME", "ADM2_EN", "adm2_en", "NAME_2", "District"] if c in df.columns),
+        None,
+    )
+    pop_col = next(
+        (c for c in ["T_TL", "population", "POP_TOTAL"] if c in df.columns),
+        next((c for c in df.columns if c.lower().endswith("_tl")), None),
+    )
+    if name_col is None or pop_col is None:
+        logger.warning("Unexpected population CSV columns: %s", list(df.columns))
+        return pd.DataFrame()
+    out = df[[name_col, pop_col]].rename(columns={name_col: "district", pop_col: "population"})
+    return standardize_district_names(out)
+
+
+def fetch_worldpop_district_summary(year: int = 2020, out_dir: Path | None = None) -> pd.DataFrame:
+    """Legacy helper — prefer download_hdx_population_adm2()."""
+    path = download_hdx_population_adm2(out_dir)
+    return load_district_population(path)
 
 
 def extract_worldpop_gee(boundaries_asset: str, year: int = 2020):
