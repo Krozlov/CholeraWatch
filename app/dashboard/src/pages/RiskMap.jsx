@@ -11,9 +11,10 @@ export default function RiskMap() {
 
   useEffect(() => {
     fetchDistricts().then((res) => {
-      setDistricts(res.districts || []);
-      if (res.districts && res.districts.length > 0) {
-        setSelectedDistrict(res.districts[0].name);
+      const list = res.districts || [];
+      setDistricts(list);
+      if (list.length > 0) {
+        setSelectedDistrict(list[0].name);
       }
     });
   }, []);
@@ -22,10 +23,22 @@ export default function RiskMap() {
     setSelectedDistrict(distName);
     setLoadingForecast(true);
     runForecast(distName, selectedWeek).then((data) => {
-      setForecastDetails(data);
+      setForecastDetails(data && !data.detail ? data : null);
       setLoadingForecast(false);
     });
   };
+
+  // Re-run the forecast when the horizon changes for the selected district.
+  useEffect(() => {
+    if (selectedDistrict) {
+      setLoadingForecast(true);
+      runForecast(selectedDistrict, selectedWeek).then((data) => {
+        setForecastDetails(data && !data.detail ? data : null);
+        setLoadingForecast(false);
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedWeek]);
 
   const currentDistObj = districts.find(d => d.name === selectedDistrict);
 
@@ -111,7 +124,7 @@ export default function RiskMap() {
             })}
           </div>
           <div style={{ marginTop: '1rem', fontSize: '0.8rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-            <Info size={14} /> Full GeoJSON vector choropleth loaded via <code>data/boundaries/bgd_admbnda_adm2_bbs.geojson</code>.
+            <Info size={14} /> District grid view. A real GeoJSON choropleth requires a boundary file in <code>data/boundaries/</code>, which is not installed yet.
           </div>
         </div>
 
@@ -136,11 +149,26 @@ export default function RiskMap() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem', marginBottom: '1.5rem' }}>
                 <div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Expected Weekly Cases</div>
-                  <div style={{ fontSize: '1.4rem', fontWeight: 700 }}>{currentDistObj.predictedCases} <span style={{ fontSize: '0.8rem', fontWeight: 400, color: 'var(--text-muted)' }}>[CI 90%: {Math.max(0, currentDistObj.predictedCases - 35)} - {currentDistObj.predictedCases + 48}]</span></div>
+                  <div style={{ fontSize: '1.4rem', fontWeight: 700 }}>
+                    {forecastDetails && !loadingForecast
+                      ? forecastDetails.predicted_cases
+                      : currentDistObj.predictedCases}
+                    {' '}
+                    <span style={{ fontSize: '0.8rem', fontWeight: 400, color: 'var(--text-muted)' }}>
+                      {forecastDetails && !loadingForecast && forecastDetails.uncertainty_lower != null
+                        ? `[90% band: ${forecastDetails.uncertainty_lower}–${forecastDetails.uncertainty_upper}]`
+                        : '(no interval)'}
+                    </span>
+                  </div>
+                  {forecastDetails && !loadingForecast && forecastDetails.horizon_matched === false && (
+                    <div style={{ fontSize: '0.75rem', color: 'var(--warning)', marginTop: '0.35rem' }}>
+                      Active model was trained for {forecastDetails.model_horizon_weeks}-week lead, not {forecastDetails.lead_weeks}.
+                    </div>
+                  )}
                 </div>
                 <div>
-                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Sentinel-1 Flood Inundation Area</div>
-                  <div style={{ fontSize: '1.1rem', fontWeight: 600 }}>{(currentDistObj.floodIndex * 100).toFixed(1)}% of district</div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Flood Exposure Index (from panel)</div>
+                  <div style={{ fontSize: '1.1rem', fontWeight: 600 }}>{(currentDistObj.floodIndex * 100).toFixed(1)}%</div>
                 </div>
                 <div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>CHIRPS Cumulative Lag Rainfall</div>

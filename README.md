@@ -57,10 +57,21 @@ copy .env.example .env
 # Fill in your API keys (CDS, Earthdata, GEE)
 ```
 
-### 3. Pull Qwen Model (Ollama)
+### 3. Qwen via Ollama (NGW GPU server)
+
+Qwen is **not** installed locally on Windows. It runs on the NGW host (`qwen2.5:14b` is already pulled there). Forward Ollama to your machine before using the chatbot or `/api/chat`:
 
 ```bash
-ollama pull qwen2.5:14b
+# Git Bash / WSL (keep this terminal open)
+./scripts/ngw-tunnel.sh
+```
+
+Verify: `curl http://localhost:11434/api/tags` should list `qwen2.5:14b`.
+
+Build the RAG index once (or copy `chroma_db/` from the server):
+
+```bash
+python chatbot.py --build-index
 ```
 
 ### 4. Run Backend

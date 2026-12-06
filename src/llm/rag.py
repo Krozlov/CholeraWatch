@@ -294,8 +294,16 @@ def query_ollama(
         "options": {"temperature": temperature},
     }
 
-    resp = requests.post(url, json=payload, timeout=120)
-    resp.raise_for_status()
+    try:
+        resp = requests.post(url, json=payload, timeout=120)
+        resp.raise_for_status()
+    except requests.ConnectionError as exc:
+        raise ConnectionError(
+            f"Cannot reach Ollama at {OLLAMA_HOST}. "
+            "Qwen runs on the NGW GPU host, not on this machine: "
+            "run scripts/ngw-tunnel.sh (or ssh -L 11434:127.0.0.1:11434 ngw) "
+            "in a separate terminal, then retry."
+        ) from exc
     return resp.json()["message"]["content"]
 
 

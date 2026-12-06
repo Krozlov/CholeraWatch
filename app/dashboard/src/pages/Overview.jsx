@@ -1,47 +1,97 @@
 import React, { useEffect, useState } from 'react';
 import StatCard from '../components/StatCard';
-import { fetchDistricts } from '../api/client';
+import { fetchDistricts, runForecast } from '../api/client';
 import { AlertTriangle, Droplets, CloudRain, ShieldCheck } from 'lucide-react';
 
 export default function Overview() {
   const [districts, setDistricts] = useState([]);
+  const [forecast, setForecast] = useState(null);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    fetchDistricts().then((res) => setDistricts(res.districts || []));
+    fetchDistricts().then((res) => {
+      if (res.offline || res.error) {
+        setError('Backend unreachable — start the FastAPI server to load live data.');
+        return;
+      }
+      const list = res.districts || [];
+      setDistricts(list);
+      if (list.length > 0) {
+        runForecast(list[0].name, 4).then(setForecast);
+      }
+    });
   }, []);
 
   const highRiskCount = districts.filter(d => d.risk === 'high' || d.risk === 'very_high').length;
+  const isSynthetic = forecast?.data_source === 'synthetic_benchmark';
+  const horizonMismatch = forecast && forecast.horizon_matched === false;
+  const topDistrict = districts[0];
 
   return (
     <div>
+      {(isSynthetic || error) && (
+        <div style={{
+          marginBottom: '1rem',
+          padding: '0.85rem 1rem',
+          borderRadius: '8px',
+          borderLeft: '4px solid var(--warning)',
+          background: '#0f172a',
+          fontSize: '0.85rem',
+        }}>
+          {error || 'Showing synthetic benchmark data. Forecasts here are a pipeline demonstration, not real-world cholera predictions.'}
+        </div>
+      )}
+
       <div className="grid-kpi">
         <StatCard
           title="National Risk Status"
-          value="ELEVATED"
-          subtext="Monsoon flood surge in NE division"
-          badge="High Alert"
-          badgeType="danger"
+          value={districts.length === 0 ? '—' : highRiskCount > 12 ? 'ELEVATED' : highRiskCount > 4 ? 'GUARDED' : 'LOW'}
+          subtext={
+            districts.length === 0
+              ? 'No data loaded'
+              : `${highRiskCount} of ${districts.length} districts at high or very-high risk`
+          }
+          badge={districts.length === 0 ? 'No data' : 'Model-derived'}
+          badgeType={districts.length === 0 ? 'info' : highRiskCount > 12 ? 'danger' : 'success'}
         />
         <StatCard
-          title="High-Risk Districts"
-          value={`${highRiskCount} / 64`}
-          subtext="Sylhet, Sunamganj, Kurigram leading"
-          badge="+2 from last week"
-          badgeType="warning"
+          title="Highest-Risk District"
+          value={topDistrict ? topDistrict.name : '—'}
+          subtext={topDistrict ? `${topDistrict.division} Division · ${topDistrict.predictedCases} projected cases` : 'No data loaded'}
+          badge={topDistrict ? topDistrict.risk.replace('_', ' ').toUpperCase() : 'No data'}
+          badgeType={topDistrict && topDistrict.risk === 'very_high' ? 'danger' : 'warning'}
         />
         <StatCard
-          title="30-Day Mean Rainfall"
-          value="342 mm"
-          subtext="18% above seasonal baseline (CHIRPS)"
-          badge="Anomaly High"
-          badgeType="info"
+          title="Forecast Horizon"
+          value={forecast ? `+${forecast.lead_weeks} wk` : '—'}
+          subtext={
+            forecast
+              ? horizonMismatch
+                ? `Active model trained for ${forecast.model_horizon_weeks}w (horizon mismatch)`
+                : `Model: ${forecast.model_name}`
+              : 'No model loaded'
+          }
+          badge={forecast ? (forecast.model_name || 'model') : 'No model'}
+          badgeType={horizonMismatch ? 'warning' : 'info'}
         />
         <StatCard
-          title="Model Forecast Skill"
-          value="0.84 PR-AUC"
-          subtext="XGBoost 4-week lead (Rolling CV)"
-          badge="Validated"
-          badgeType="success"
+          title="Data Provenance"
+          value={
+            forecast?.data_source === 'synthetic_benchmark'
+              ? 'Synthetic'
+              : forecast?.data_source === 'observed'
+                ? 'Observed'
+                : '—'
+          }
+          subtext={
+            forecast?.data_source === 'synthetic_benchmark'
+              ? 'Pipeline demo only — not real surveillance'
+              : forecast?.data_source === 'observed'
+                ? 'Real ingested panel'
+                : 'No panel loaded'
+          }
+          badge={forecast?.data_source === 'observed' ? 'Validated' : 'Demo'}
+          badgeType={forecast?.data_source === 'observed' ? 'success' : 'warning'}
         />
       </div>
 

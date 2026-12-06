@@ -6,13 +6,12 @@
 
 ## 1. Environment & Infrastructure Context
 
-- **Local Workspace (Windows):** `c:\Users\ASUS\Documents\Programming\ChoLeRa`
+- **Local Workspace (Windows):** `C:\Users\ASUS\Documents\Programming\CholeraWatch`
 - **Remote Training Server (NGW GPU Server):**
-  - **SSH Alias:** `ssh ngw` (`ssh -p 225 feri@i.pt-ngw.com`, configured in `~/.ssh/config`)
-  - **Hardware:** 20 CPU cores, 121 GiB RAM, 1.7 TB free NVMe, NVIDIA GB10 GPU (CUDA 13.0)
-  - **Project Path on Server:** `~/ChoLeRa`
-  - **Python Environment on Server:** `~/ChoLeRa/.venv` (Python 3.12; always activate with `source .venv/bin/activate` or invoke `.venv/bin/python`)
-  - **Local LLM Server:** Ollama running on port `11434` with `qwen2.5:14b` pulled and verified.
+  - **SSH endpoint:** `ssh -p 225 feri@i.pt-ngw.com` (the interactive shell reports hostname `edgexpert-289d`; verified reachable from this session using the configured key on 2026-11-30).
+  - **Hardware (per prior handoff):** 20 CPU cores, 121 GiB RAM, 1.7 TB free NVMe, NVIDIA GB10 GPU (not independently re-checked in this session).
+  - **Project Path (verified 2026-11-30):** `/home/binus/lecturers/feri/CholeraWatch` (`~/CholeraWatch`), not `~/ChoLeRa`.
+  - **Python Environment (verified):** `~/CholeraWatch/.venv` (Python 3.12).
 
 ---
 
@@ -22,8 +21,10 @@
 - [x] Project structure, `pyproject.toml` (fixed `build-backend = "setuptools.build_meta"`), `.env.example`, and `src/config.py`
 - [x] Planning & documentation: `plan.md`, `Proposal.md`, `MODELS_TRAINING_GUIDE.md`
 - [x] Data-sharing request templates: `data/data_request_dghs_iedcr.md`, `data/data_request_icddr_b.md`
-- [x] NGW GPU server provisioned, repo deployed to `~/ChoLeRa`, `.venv` installed (`pip install -e ".[dev]"`), `.env` created
-- [x] Test suite verified (`pytest -q` — 15 passed)
+- [x] NGW GPU server provisioned; remote checkout at `~/CholeraWatch`, `.venv` installed, and `.env` exists on server (verified 2026-11-30). Never copy secret values into this checklist.
+- [x] Test suite verified locally (`pytest -q` — 15 passed; prior record) and on the remote checkout (`.venv/bin/python -m pytest -q` — 15 passed, 2026-11-30).
+- [x] Confirmed SSH key authentication from this session to `i.pt-ngw.com:225`; remote `hostname` is `edgexpert-289d`, account `feri` (2026-11-30).
+- [x] Checked remote `.env` key presence without displaying values (2026-11-30): `CDS_API_KEY`, `EARTHDATA_USERNAME`, `EARTHDATA_PASSWORD`, `GEE_SERVICE_ACCOUNT`, and `GEE_KEY_FILE` are empty. No credential values were read or copied.
 
 ### Data Pipeline & Feature Engineering
 - [x] Ingestion scripts implemented (`src/pipeline/ingest_*.py`: health, climate, flood, population, WASH, World Bank, text)
@@ -63,17 +64,32 @@
 
 ---
 
+## 0. Strategic Decision (2026-11-30)
+
+**Data route: two-site study.** The district-week outcome target is not obtainable in a predictable timeframe. The study now targets **icddr,b hospital monthly confirmed cholera counts for Dhaka and Matlab (2000–2021)** with CHIRPS/ERA5 climate at those two sites. Rationale: it is real, published-supported surveillance data, the proposal explicitly anticipates coarse/varied granularity, and the lag-analysis questions (RQ1, H1, H3) remain answerable. The 64-district map becomes a stretch goal, not a deliverable.
+
+**Execution order: app first.** The API/dashboard are being made honest and model-backed before the empirical work resumes, so no demo logic gets mistaken for results.
+
+---
+
 ## 4. Remaining To-Do Checklist
 
+**Progress update (2026-11-30):** NGW SSH key access is confirmed; remote checkout `~/CholeraWatch` uses Python 3.12 in `.venv`, with 15/15 tests passing. World Bank and WHO GHO pulls ran on NGW and their output schemas were validated (5 files under ignored `data/raw/`). However, no matching World Bank projects or WHO DON records were returned, ReliefWeb returned HTTP 403, all checked CDS/Earthdata/GEE credential entries are empty, and `data/boundaries/` still has no boundary dataset. Real district-week surveillance remains the critical blocker.
+
 ### Phase A: Real Data Ingestion & Boundaries (on NGW Server)
-- [ ] Fill `.env` on NGW server with API credentials (`CDS_API_KEY`, `EARTHDATA_USERNAME`, `EARTHDATA_PASSWORD`, optional `GEE_*`)
+- [ ] Fill `~/CholeraWatch/.env` on NGW with needed API credentials (`CDS_API_KEY`, `EARTHDATA_USERNAME`, `EARTHDATA_PASSWORD`, optional `GEE_*`). Checked 2026-11-30 without revealing values: all are empty. Do not paste secrets into chat or commit them.
 - [ ] Download Bangladesh 64-district GeoJSON/shapefile into `data/boundaries/`
-- [ ] Run open-access & API ingestion scripts into `data/raw/`:
-  - `ingest_worldbank.py` (no key needed)
-  - `ingest_text.py` (ReliefWeb / WHO DON — no key needed)
-  - `ingest_climate.py`, `ingest_flood.py`, `ingest_population.py`, `ingest_wash.py`, `ingest_health.py`
-- [ ] Run `src/pipeline/clean.py` to generate real `data/processed/merged_panel.parquet` (or `.csv`)
-- [ ] Run `zero_shot.py` on ingested ReliefWeb/WHO text to generate weekly district/national outbreak signal features
+- [x] Run `ingest_worldbank.py` on NGW (2026-11-30): saved projects/documents/indicators to git-ignored `data/raw/`; received 0 matching projects, 2 documents, and 79 indicator observations total (25 sanitation, 25 water, 20 handwashing, 9 ORS).
+- [x] Run open WHO GHO health ingestion on NGW (2026-11-30): saved `data/raw/who_gho_cholera_bgd.csv` with annual country-level records, 1974–2025 (many recent values missing/zero; not weekly district surveillance).
+- [ ] Run `ingest_text.py` — standalone WHO DON ingestion completed but returned 0 matching items; ReliefWeb API returned HTTP 403, so no ReliefWeb data was saved. Investigate access and retry.
+- [ ] Download Bangladesh 64-district GeoJSON/shapefile into `data/boundaries/`; currently only the README is present. **Deferred** under the two-site decision: the map is a stretch goal, so boundaries are no longer on the critical path.
+- [ ] Verify whether the existing `~/CholeraWatch/.env` has the required CDS, Earthdata, and optional GEE credentials configured, without displaying or copying secret values. **Checked 2026-11-30:** all those entries are currently empty. The local `.env` is absent; never place secrets in the checklist.
+- [ ] Run `ingest_climate.py` (ERA5/CDS) for the **Dhaka and Matlab** coordinates only — the two-site route needs far less climate data than a 64-district grid, and CDS credentials are the only hard blocker for it.
+- [ ] Run `ingest_flood.py`, `ingest_population.py`, `ingest_wash.py`; audit source and output first. `ingest_population.py`'s default summary is hardcoded/sample-like for 12 districts, not a live WorldPop download.
+- [ ] **Data request (critical path):** submit the icddr,b request for the Dhaka and Matlab monthly confirmed cholera counts (2000–2021, Supplementary Table 3 in Das et al. 2023). Template exists at `data/data_request_icddr_b.md`. Until approved, no real-model result can be claimed.
+- [ ] DGHS/IEDCR district/week surveillance would enable the original design but needs an approved formal data request; treat as a parallel upgrade, not the baseline plan.
+- [ ] Rebuild `src/pipeline/clean.py` for the two-site schema (site, month, confirmed cases) rather than the district-week merge; the existing merge assumes a district key that this data does not have.
+- [ ] Run `zero_shot.py` on ingested outbreak text to generate signals; current WHO DON output is empty and ReliefWeb ingestion failed.
 
 ### Phase B: Production Model Training & Experiments (on NGW Server)
 - [ ] Re-run `build_feature_matrix` + `src/models/baseline.py` (Seasonal Naïve, SARIMA, Prophet) on real data
@@ -82,11 +98,17 @@
 - [ ] Export comparison charts to `paper/figures/` (`export_comparison_chart`)
 
 ### Phase C: Wire Live Models & Data into Web App
-- [ ] Update `POST /api/forecast` in `app/api/main.py` to load trained `.pkl` models (`src.models.train.load_model`), run feature inference, and compute real TreeSHAP drivers
-- [ ] Update `POST /api/explain` in `app/api/main.py` to call `src/llm/explainer.py` (Qwen 2.5)
-- [ ] Update `GET /api/worldbank` in `app/api/main.py` to serve ingested World Bank project data from `data/raw/`
-- [ ] Update `Overview.jsx` and `RiskMap.jsx` in `app/dashboard/src/pages/` to consume live API KPIs and real district GeoJSON boundaries
-- [ ] Run backend (`uvicorn app.api.main:app --host 0.0.0.0 --port 8000`) and frontend (`npm run dev`), forwarding ports via SSH (`ssh -L 8000:localhost:8000 -L 5173:localhost:5173 ngw`)
+- [x] `POST /api/forecast` now loads a trained model, runs real TreeSHAP drivers, and reports `model_name`, `model_horizon_weeks`, `horizon_matched`, `data_source`, and `drivers_available` (2026-11-30).
+- [x] Removed the silent fallbacks that returned a hardcoded `65.0` or a multiplier `1.0 + 0.05 * lead_weeks`. Unknown district → 404; no panel → 503; no model → 503 (2026-11-30).
+- [x] Uncertainty bands now come from per-tree prediction spread when the model supports it, instead of an invented ×0.8/×1.25 (2026-11-30).
+- [x] `POST /api/explain` propagates forecast errors and states synthetic-data, horizon-mismatch, and missing-driver caveats in its fallback text (2026-11-30).
+- [x] `Overview.jsx` hardcoded KPIs ("342 mm", "0.84 PR-AUC", "ELEVATED") replaced with values derived from the API, plus a visible synthetic-data banner (2026-11-30).
+- [x] `RiskMap.jsx` no longer claims a GeoJSON choropleth or a fixed CI; horizon changes re-query the API and mismatches are shown (2026-11-30).
+- [x] `client.js` no longer fabricates eight fallback districts when the backend is down (2026-11-30).
+- [x] Added `tests/test_api_contract.py` (9 tests) locking in 404/503 semantics, horizon reporting, provenance, and model-derived bands. Full suite: **24 passed** (2026-11-30).
+- [ ] `GET /api/worldbank` returns an empty list because the saved projects file is `[]`; needs a working World Bank project query before this can be presented as real overlay data.
+- [ ] `GET /api/districts` still derives "risk" from raw heuristic thresholds on the last panel row rather than from model output. Should call the forecast path or be relabelled.
+- [ ] Run backend (`uvicorn app.api.main:app --host 0.0.0.0 --port 8000`) and frontend (`npm run dev`). **For Qwen on Windows:** Ollama runs on NGW only — forward **11434** (required for `/api/chat` and `/api/explain`), plus optional 8000/5173 if you run the app on the server: `scripts/ngw-tunnel.sh` or `ssh -N -L 11434:127.0.0.1:11434 -L 8000:127.0.0.1:8000 -L 5173:127.0.0.1:5173 ngw`
 
 ### Phase D: LLM Evaluation, Notebooks & Paper
 - [ ] Expand `sources/` with additional WHO/World Bank/icddr,b documents and rebuild index (`python chatbot.py --build-index`)
