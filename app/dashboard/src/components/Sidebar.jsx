@@ -14,12 +14,12 @@ import {
 
 const navItems = [
   { to: '/', label: 'Overview', icon: LayoutDashboard },
-  { to: '/map', label: 'Risk Map', icon: Map },
+  { to: '/map', label: 'Risk Map (demo)', icon: Map },
   { to: '/trends', label: 'Trends & Seasonality', icon: TrendingUp },
-  { to: '/drivers', label: 'Key Drivers (SHAP)', icon: Cpu },
-  { to: '/scenario', label: 'What-If Scenario', icon: Sliders },
-  { to: '/investment', label: 'World Bank Overlay', icon: Landmark },
-  { to: '/signals', label: 'Outbreak Signals', icon: Radio },
+  { to: '/drivers', label: 'Evidence', icon: Cpu },
+  { to: '/scenario', label: 'What-If (demo)', icon: Sliders },
+  { to: '/investment', label: 'World Bank (demo)', icon: Landmark },
+  { to: '/signals', label: 'Outbreak Signals (demo)', icon: Radio },
   { to: '/chat', label: 'Ask-the-Data Chat', icon: MessageSquareText },
 ];
 

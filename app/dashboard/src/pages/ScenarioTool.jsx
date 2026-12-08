@@ -1,3 +1,4 @@
+import DemoBanner from '../components/DemoBanner';
 import React, { useState } from 'react';
 import { Sliders, RefreshCw, AlertCircle } from 'lucide-react';
 
@@ -16,6 +17,7 @@ export default function ScenarioTool() {
 
   return (
     <div>
+      <DemoBanner>The numbers on this page come from a simple illustrative formula, not from a trained model. In the real data, climate variables did not improve forecasts.</DemoBanner>
       <div style={{ marginBottom: '1.5rem' }}>
         <h2>Counterfactual "What-If" Stress Testing</h2>
         <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
@@ -137,7 +139,7 @@ export default function ScenarioTool() {
 
           <div style={{ marginTop: '1.25rem', padding: '0.75rem', background: 'rgba(56, 189, 248, 0.1)', border: '1px solid rgba(56, 189, 248, 0.3)', borderRadius: '6px', fontSize: '0.8rem', color: '#7dd3fc', display: 'flex', gap: '0.5rem' }}>
             <AlertCircle size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
-            <span>Simulations are generated using the trained multi-variate XGBoost feature response curve.</span>
+            <span>Illustrative only: these figures come from a simple formula, not a trained model.</span>
           </div>
         </div>
       </div>

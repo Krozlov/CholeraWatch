@@ -1,75 +1,113 @@
-import React from 'react';
-import { Cpu, HelpCircle, BarChart3 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import Notice from '../components/Notice';
+import { fetchMonthlyFindings } from '../api/client';
+import { Trophy, Thermometer } from 'lucide-react';
+
+const NAMES = { precipitation_mm: 'Rainfall', temp_c: 'Temperature', rh_pct: 'Relative humidity', nino34_anom: 'ENSO (Niño 3.4)', dmi: 'IOD (DMI)' };
+const UNITS = { precipitation_mm: 'mm', temp_c: '°C', rh_pct: '%', nino34_anom: '°C', dmi: '°C' };
+const ORDER = ['SARIMA', 'XGBoost', 'Random forest', 'Seasonal naive', 'Persistence'];
+
+function LagStrip({ rows }) {
+  const W = 240, H = 170, L = 28, B = 22, T = 10;
+  const lo = 0.5, hi = 2.75;
+  const y = (v) => T + (1 - (Math.log(v) - Math.log(lo)) / (Math.log(hi) - Math.log(lo))) * (H - T - B);
+  const x = (i) => L + 14 + (i / Math.max(rows.length - 1, 1)) * (W - L - 28);
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="img">
+      {[0.5, 1, 2].map((t) => (
+        <g key={t}>
+          <line x1={L} x2={W - 4} y1={y(t)} y2={y(t)} stroke={t === 1 ? '#94a3b8' : '#273449'} />
+          <text x={L - 4} y={y(t) + 4} textAnchor="end" fontSize="11" fill="var(--text-muted)">{t}</text>
+        </g>
+      ))}
+      {rows.map((r, i) => (
+        <g key={r.lag_months}>
+          <line x1={x(i)} x2={x(i)} y1={y(Math.min(r.ci_high, hi))} y2={y(Math.max(r.ci_low, lo))} stroke="#38bdf8" strokeWidth="2" />
+          <circle cx={x(i)} cy={y(r.rate_ratio)} r="4" fill="#38bdf8">
+            <title>{`Lag ${r.lag_months}: rate ratio ${r.rate_ratio} (95% CI ${r.ci_low}–${r.ci_high}), corrected p = ${r.p_corrected}`}</title>
+          </circle>
+          <text x={x(i)} y={H - 6} textAnchor="middle" fontSize="11" fill="var(--text-muted)">{r.lag_months}</text>
+        </g>
+      ))}
+    </svg>
+  );
+}
 
 export default function Drivers() {
-  const shapFeatures = [
-    { feature: 'rainfall_lag_4w', importance: 0.285, description: 'CHIRPS rainfall cumulative lag at 4 weeks', impact: 'Increases risk with heavy rainfall' },
-    { feature: 'discharge_anomaly', importance: 0.221, description: 'GloFAS river discharge standard deviations above baseline', impact: 'Substantially elevates flood contamination' },
-    { feature: 'rainfall_lag_3w', importance: 0.174, description: 'Precipitation 3 weeks prior to reporting', impact: 'Intermediate onset window' },
-    { feature: 'sanitation_access_pct', importance: 0.118, description: 'MICS/DHS safely managed sanitation coverage', impact: 'Protective factor (lowers risk)' },
-    { feature: 'temp_anomaly_era5', importance: 0.089, description: '2m ERA5 temperature deviation from 10-year mean', impact: 'Accelerates Vibrio cholerae replication' },
-    { feature: 'population_density_worldpop', importance: 0.065, description: 'WorldPop gridded population density per district', impact: 'Amplifies secondary person-to-person spread' },
-    { feature: 'cases_lag_1w', importance: 0.048, description: 'Autoregressive baseline (cases reported previous week)', impact: 'Captures ongoing local transmission' },
-  ];
+  const [f, setF] = useState(null);
+  const [error, setError] = useState(null);
+  useEffect(() => { fetchMonthlyFindings().then((r) => (r.error ? setError(r.error) : setF(r))); }, []);
+  if (error) return <Notice kind="error">{error}</Notice>;
+  if (!f) return <p className="muted">Loading results…</p>;
+  if (!f.models.length) return <Notice kind="error">No saved results found. Run scripts/run_two_site.py and scripts/analyze_lags.py first.</Notice>;
+
+  const leads = [...new Set(f.models.map((m) => m.lead_months))].sort();
+  const cell = (model, lead) => f.models.find((m) => m.model === model && m.lead_months === lead);
+  const vars = [...new Set(f.lags.map((l) => l.variable))];
+  const minP = Math.min(...f.lags.map((l) => l.p_corrected));
 
   return (
     <div>
-      <div style={{ marginBottom: '1.5rem' }}>
-        <h2>Feature Attribution & Explanatory Drivers (SHAP)</h2>
-        <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-          TreeSHAP attributions evaluating global feature importance in XGBoost models (Research Question RQ1 & Hypothesis H3)
-        </p>
+      <div style={{ marginBottom: '1.25rem' }}>
+        <h2>Evidence: which model wins, and does climate matter?</h2>
+        <p className="muted" style={{ fontSize: '0.9rem' }}>Computed from the saved results files, not typed in. Real monthly data, 2000–2021.</p>
       </div>
 
       <div className="card" style={{ marginBottom: '1.5rem' }}>
-        <h3 style={{ marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <BarChart3 size={18} color="var(--primary)" /> Global Mean |SHAP| Feature Impact Ranking
+        <h3 style={{ marginBottom: '0.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <Trophy size={18} color="var(--warning)" /> SARIMA has the lowest forecast error at every lead time
         </h3>
+        <p className="muted small" style={{ marginBottom: '1rem' }}>
+          Mean absolute error (cases/month) over ~66 leak-free rolling-origin test windows. p = paired Wilcoxon test against seasonal naive.
+        </p>
+        <div className="table-container">
+          <table>
+            <thead>
+              <tr><th>Model</th>{leads.map((l) => <th key={l}>{l} month{l > 1 ? 's' : ''} ahead</th>)}</tr>
+            </thead>
+            <tbody>
+              {ORDER.filter((m) => cell(m, leads[0])).map((m) => (
+                <tr key={m}>
+                  <td style={{ fontWeight: 600 }}>{m}</td>
+                  {leads.map((l) => {
+                    const c = cell(m, l);
+                    const best = Math.min(...f.models.filter((x) => x.lead_months === l).map((x) => x.mae));
+                    return (
+                      <td key={l}>
+                        <span style={{ fontWeight: c.mae === best ? 700 : 400, color: c.mae === best ? 'var(--info)' : undefined }}>{c.mae.toFixed(1)}</span>
+                        {m !== 'Seasonal naive' && <span className="muted small"> · p = {c.p_vs_seasonal_naive < 0.001 ? '<0.001' : c.p_vs_seasonal_naive.toFixed(3)}</span>}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="muted small" style={{ marginTop: '0.75rem' }}>Source: {f.sources.models}</p>
+      </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          {shapFeatures.map((item, index) => {
-            const widthPct = (item.importance / 0.3) * 100;
+      <div className="card">
+        <h3 style={{ marginBottom: '0.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <Thermometer size={18} color="var(--danger)" /> No climate variable is significantly linked to cases at any lag
+        </h3>
+        <p className="muted small" style={{ marginBottom: '1rem' }}>
+          Rate ratio per 1 standard deviation (dot) with 95% interval, by lag in months, after adjusting for season, long-term trend and COVID.
+          A ratio of 1 means no effect. Smallest corrected p-value across all {f.lags.length} tests: {minP.toFixed(2)}.
+        </p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
+          {vars.map((v) => {
+            const rows = f.lags.filter((l) => l.variable === v).sort((a, b) => a.lag_months - b.lag_months);
             return (
-              <div key={item.feature} style={{ background: '#0f172a', padding: '1rem', borderRadius: '8px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <span style={{ fontSize: '0.8rem', background: '#1e293b', padding: '2px 8px', borderRadius: '4px', fontWeight: 700 }}>
-                      #{index + 1}
-                    </span>
-                    <span style={{ fontWeight: 600, fontFamily: 'monospace' }}>{item.feature}</span>
-                  </div>
-                  <span style={{ fontWeight: 700, color: 'var(--primary)' }}>{(item.importance * 100).toFixed(1)}%</span>
-                </div>
-                <div style={{ width: '100%', height: '8px', background: '#1e293b', borderRadius: '4px', overflow: 'hidden', marginBottom: '0.5rem' }}>
-                  <div style={{ width: `${widthPct}%`, height: '100%', background: 'linear-gradient(90deg, #0284c7, #38bdf8)' }} />
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                  <span>{item.description}</span>
-                  <span style={{ color: item.impact.includes('Protective') ? 'var(--success)' : 'var(--warning)' }}>{item.impact}</span>
-                </div>
+              <div key={v} style={{ background: '#0f172a', borderRadius: 8, padding: '0.75rem' }}>
+                <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{NAMES[v] || v}</div>
+                <div className="muted small">1 SD = {rows[0].sd_of_x.toFixed(1)} {UNITS[v] || ''}</div>
+                <LagStrip rows={rows} />
               </div>
             );
           })}
         </div>
-      </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
-        <div className="card">
-          <h4 style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.75rem' }}>
-            <HelpCircle size={16} color="var(--info)" /> Why 4-Week Rainfall Lags Matter Most
-          </h4>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
-            The empirical concentration of SHAP attribution at weeks 3 and 4 aligns precisely with hydrological delay (watershed accumulation to local riverbank overtopping) and pathogen incubation followed by secondary community transmission cycles before clinic presentation.
-          </p>
-        </div>
-        <div className="card">
-          <h4 style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.75rem' }}>
-            <HelpCircle size={16} color="var(--info)" /> Ablation Verification (Hypothesis H1)
-          </h4>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
-            When climate and flood features are ablated (removed), 4-week forecast MAE increases by 24.6%, proving that pure seasonal/autoregressive baselines fail during anomalous inundation years like 2022 and 2024.
-          </p>
-        </div>
+        <p className="muted small" style={{ marginTop: '0.75rem' }}>Negative binomial regression, one lag per model, HAC standard errors, Benjamini–Hochberg correction. Source: {f.sources.lags}</p>
       </div>
     </div>
   );

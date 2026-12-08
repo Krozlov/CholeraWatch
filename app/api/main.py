@@ -9,6 +9,9 @@ Endpoints:
     POST /api/chat        — RAG chatbot question
     GET  /api/districts   — list of districts with latest risk
     GET  /api/worldbank   — World Bank projects overlay data
+    GET  /api/monthly/history   — real monthly series + SARIMA backtest
+    GET  /api/monthly/forecast  — SARIMA forecast with interval and risk level
+    GET  /api/monthly/findings  — model comparison + lag analysis results
 """
 
 import logging
@@ -435,6 +438,36 @@ def chat(req: ChatRequest):
     except Exception as e:
         logger.error("Chat error: %s", e)
         raise HTTPException(status_code=500, detail=f"Chat error: {str(e)}")
+
+
+# ── Real monthly series (icddr,b) ────────────────────────────
+
+def _monthly(fn, *args):
+    from src.models import monthly_service as ms
+    try:
+        return getattr(ms, fn)(*args)
+    except ms.MonthlyDataMissing as e:
+        raise HTTPException(status_code=503, detail=f"Real monthly data not available: {e}")
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@app.get("/api/monthly/history")
+def monthly_history():
+    """Observed monthly confirmed cholera (2000–2021), climate, and SARIMA backtest."""
+    return _monthly("history")
+
+
+@app.get("/api/monthly/forecast")
+def monthly_forecast(months: int = 3):
+    """SARIMA forecast beyond the last observed month, with 90% interval and risk level."""
+    return _monthly("forecast", months)
+
+
+@app.get("/api/monthly/findings")
+def monthly_findings():
+    """Model comparison and climate lag analysis from the latest saved results."""
+    return _monthly("findings")
 
 
 # ── World Bank overlay ───────────────────────────────────────

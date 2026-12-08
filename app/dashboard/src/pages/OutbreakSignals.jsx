@@ -1,3 +1,4 @@
+import DemoBanner from '../components/DemoBanner';
 import React from 'react';
 import { Radio, Newspaper, ShieldAlert } from 'lucide-react';
 
@@ -39,6 +40,7 @@ export default function OutbreakSignals() {
 
   return (
     <div>
+      <DemoBanner>No real outbreak text was ingested (WHO DON returned nothing; ReliefWeb was blocked), so these signals are examples.</DemoBanner>
       <div style={{ marginBottom: '1.5rem' }}>
         <h2>Unstructured Text Signals & Early Outbreak Cues</h2>
         <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>

@@ -168,3 +168,13 @@
 - [ ] Verify the two hospital coordinates in `src/config.py` (`STUDY_SITES`).
 - [ ] Decide whether to keep the 64-district map in the dashboard (synthetic data) or switch the dashboard to the real monthly series.
 - [ ] Optional: CDS key for ERA5/GloFAS (river discharge as the flood variable).
+
+### Dashboard on real data (2026-12-08, night)
+
+- [x] **API**: new `/api/monthly/history`, `/api/monthly/forecast?months=3`, `/api/monthly/findings` (`src/models/monthly_service.py`). SARIMA forecast with 90% interval and a risk level relative to the same calendar month in 2011–2021. Backtest: parameters fitted to Dec 2015 only, then 1-month-ahead forecasts for 2016–2021 → **MAE 10.4 vs 16.6 for seasonal naive (38% lower)**. Old district endpoints unchanged.
+- [x] **Dashboard**: Overview, Trends and Evidence pages now show only real data computed from the API and results files. Removed invented content: fake "advisory bulletins" (Overview), simulated seasonal arrays and an unsupported "3–6 week lag" claim (Trends), fabricated SHAP rankings and a fabricated "24.6% MAE increase" (Drivers → now "Evidence"). Risk Map, What-If, World Bank and Outbreak Signals carry a "Demo — not real surveillance data" banner.
+- [x] Fixed: the top bar always showed "FastAPI: Offline" because the Vite proxy did not forward `/health`.
+- [x] Screenshots for the report → `paper/screenshots/`. Tests: **49 passed**; dashboard builds (`npm run build`).
+- [x] Git: all work committed on branch `real-data-and-leakage-fixes`. Also fixed `.gitignore` (`models/` was hiding `src/models/`, so the model code had never been on GitHub).
+- [ ] **Push** from your own terminal: `git push -u origin real-data-and-leakage-fixes`, then merge into `main` on GitHub.
+- [ ] Rebuild `app/dashboard/dist` (`npm run build`) if you serve the built version.

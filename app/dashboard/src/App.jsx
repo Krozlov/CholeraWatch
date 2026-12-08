@@ -16,13 +16,13 @@ function Layout() {
 
   const getPageTitle = (path) => {
     switch (path) {
-      case '/': return 'National Early Warning Surveillance Overview';
-      case '/map': return 'District Cholera / AWD Risk Choropleth';
-      case '/trends': return 'Historical Seasonality & Cross-Correlation';
-      case '/drivers': return 'Explainable AI: Global Feature Attributions (TreeSHAP)';
-      case '/scenario': return 'Counterfactual Flood & WASH Scenario Simulator';
-      case '/investment': return 'Multilateral Disaster & WASH Investment Overlay';
-      case '/signals': return 'Zero-Shot Text Classification & Outbreak Signals';
+      case '/': return 'Cholera Forecast Overview (real icddr,b data)';
+      case '/map': return 'District Risk Map (demo, synthetic data)';
+      case '/trends': return 'Seasonality and Long-Term Trend';
+      case '/drivers': return 'Evidence: Model Comparison and Climate Lags';
+      case '/scenario': return 'What-If Scenario (illustrative demo)';
+      case '/investment': return 'World Bank Overlay (demo)';
+      case '/signals': return 'Outbreak Text Signals (demo)';
       case '/chat': return 'Decision Support Chatbot (RAG + Qwen 2.5)';
       default: return 'CholeraWatch Dashboard';
     }

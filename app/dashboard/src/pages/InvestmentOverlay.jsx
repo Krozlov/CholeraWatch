@@ -1,3 +1,4 @@
+import DemoBanner from '../components/DemoBanner';
 import React from 'react';
 import { Landmark, CheckCircle, AlertTriangle, ShieldCheck } from 'lucide-react';
 
@@ -37,6 +38,7 @@ export default function InvestmentOverlay() {
 
   return (
     <div>
+      <DemoBanner>World Bank project data returned no matching projects, so this page shows placeholder content.</DemoBanner>
       <div style={{ marginBottom: '1.5rem' }}>
         <h2>World Bank Infrastructure & Risk Overlay (RQ4)</h2>
         <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>

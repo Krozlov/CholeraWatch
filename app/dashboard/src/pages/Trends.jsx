@@ -1,101 +1,88 @@
-import React, { useState } from 'react';
-import { TrendingUp, Filter } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import Notice from '../components/Notice';
+import BarChart from '../components/BarChart';
+import { fetchMonthlyHistory } from '../api/client';
+import { CalendarDays, CloudRain, BarChart3 } from 'lucide-react';
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const mean = (xs) => xs.reduce((a, b) => a + b, 0) / Math.max(xs.length, 1);
 
 export default function Trends() {
-  const [selectedMetric, setSelectedMetric] = useState('cases');
+  const [h, setH] = useState(null);
+  const [error, setError] = useState(null);
+  useEffect(() => { fetchMonthlyHistory().then((r) => (r.error ? setError(r.error) : setH(r))); }, []);
+  if (error) return <Notice kind="error">{error}</Notice>;
+  if (!h) return <p className="muted">Loading real monthly data…</p>;
 
-  // Simulated multi-week seasonal comparison
-  const weeks = Array.from({ length: 20 }, (_, i) => `W${i + 25}`);
-  const casesHistorical = [120, 140, 160, 210, 290, 380, 420, 480, 510, 470, 390, 310, 240, 190, 160, 140, 130, 115, 95, 90];
-  const rainfall = [45, 60, 95, 140, 210, 260, 310, 290, 240, 180, 110, 80, 50, 40, 30, 25, 20, 15, 10, 8];
-  const floodExtent = [5, 7, 12, 19, 28, 35, 42, 45, 40, 32, 22, 14, 9, 6, 5, 4, 3, 3, 2, 2];
+  const byMonth = MONTHS.map((label, i) => {
+    const rows = h.months.filter((m) => Number(m.date.slice(5, 7)) === i + 1);
+    return {
+      label,
+      cases: mean(rows.map((r) => r.cases)),
+      rain: mean(rows.filter((r) => r.precipitation_mm != null).map((r) => r.precipitation_mm)),
+    };
+  });
+  const years = [...new Set(h.months.map((m) => m.date.slice(0, 4)))];
+  const annual = years.map((yr) => ({ label: `'${yr.slice(2)}`, year: yr, value: h.months.filter((m) => m.date.startsWith(yr)).reduce((s, m) => s + m.cases, 0) }));
+  const early = mean(h.months.filter((m) => m.date < '2011').map((m) => m.cases));
+  const late = mean(h.months.filter((m) => m.date >= '2011').map((m) => m.cases));
+  const peakA = byMonth.slice(2, 6).reduce((a, b) => (b.cases > a.cases ? b : a));
+  const peakB = byMonth.slice(7, 11).reduce((a, b) => (b.cases > a.cases ? b : a));
+  const wettest = byMonth.reduce((a, b) => (b.rain > a.rain ? b : a));
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-        <div>
-          <h2>Historical Trends & Bimodal Seasonality</h2>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-            Multi-year seasonal synchrony between monsoon precipitation, GloFAS river discharge, and cholera surges
-          </p>
+      <div style={{ marginBottom: '1.25rem' }}>
+        <h2>Seasonality and long-term trend</h2>
+        <p className="muted" style={{ fontSize: '0.9rem' }}>
+          Real monthly confirmed cholera at icddr,b, {h.first_month} to {h.last_month}, with NASA POWER rainfall at Dhaka.
+        </p>
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginBottom: '1.5rem' }}>
+        <div className="card">
+          <h3 style={{ marginBottom: '0.25rem', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+            <CalendarDays size={18} color="var(--primary)" /> Cases peak in {peakA.label} and again in {peakB.label}
+          </h3>
+          <p className="muted small" style={{ marginBottom: '0.75rem' }}>Mean confirmed cases per calendar month</p>
+          <BarChart data={byMonth.map((m) => ({ label: m.label, value: m.cases }))} unit=" cases"
+            highlight={(d) => d.label === peakA.label || d.label === peakB.label} />
         </div>
-        <div style={{ display: 'flex', gap: '0.5rem' }}>
-          {['cases', 'rainfall', 'flood'].map((m) => (
-            <button
-              key={m}
-              onClick={() => setSelectedMetric(m)}
-              style={{
-                background: selectedMetric === m ? 'var(--primary)' : 'var(--bg-card)',
-                color: selectedMetric === m ? '#fff' : 'var(--text-muted)',
-                border: '1px solid var(--border)',
-                padding: '0.4rem 0.85rem',
-                borderRadius: '6px',
-                fontSize: '0.85rem',
-                textTransform: 'capitalize'
-              }}
-            >
-              {m}
-            </button>
-          ))}
+        <div className="card">
+          <h3 style={{ marginBottom: '0.25rem', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+            <CloudRain size={18} color="var(--info)" /> Rain peaks in {wettest.label}, between the two case peaks
+          </h3>
+          <p className="muted small" style={{ marginBottom: '0.75rem' }}>Mean monthly rainfall at Dhaka (mm)</p>
+          <BarChart data={byMonth.map((m) => ({ label: m.label, value: m.rain }))} unit=" mm" color="#06b6d4"
+            highlight={(d) => d.label === wettest.label} />
         </div>
       </div>
 
       <div className="card" style={{ marginBottom: '1.5rem' }}>
-        <h3 style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <TrendingUp size={18} color="var(--primary)" /> Seasonal Wave Synchronization (Weeks 25 - 44)
+        <h3 style={{ marginBottom: '0.25rem', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+          <BarChart3 size={18} color="var(--primary)" /> Cases fell from {early.toFixed(0)} to {late.toFixed(0)} a month after 2010
         </h3>
-
-        {/* Visual Line Curve / Area Representation */}
-        <div style={{ background: '#0f172a', padding: '1.5rem', borderRadius: '8px', minHeight: '260px', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
-          <div style={{ display: 'flex', alignItems: 'flex-end', gap: '8px', height: '180px', width: '100%' }}>
-            {weeks.map((wk, idx) => {
-              const val = selectedMetric === 'cases' ? casesHistorical[idx] : selectedMetric === 'rainfall' ? rainfall[idx] : floodExtent[idx];
-              const maxVal = selectedMetric === 'cases' ? 550 : selectedMetric === 'rainfall' ? 350 : 50;
-              const heightPct = (val / maxVal) * 100;
-              const barColor = selectedMetric === 'cases' ? '#f43f5e' : selectedMetric === 'rainfall' ? '#0284c7' : '#06b6d4';
-
-              return (
-                <div key={wk} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', height: '100%', justifyContent: 'flex-end' }}>
-                  <div
-                    title={`${wk}: ${val}`}
-                    style={{
-                      width: '100%',
-                      height: `${heightPct}%`,
-                      background: barColor,
-                      borderRadius: '4px 4px 0 0',
-                      transition: 'height 0.3s ease'
-                    }}
-                  />
-                  <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginTop: '6px' }}>{wk}</span>
-                </div>
-              );
-            })}
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '1rem', paddingTop: '0.75rem', borderTop: '1px solid #1e293b', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-            <span>Pre-Monsoon Phase</span>
-            <span style={{ color: 'var(--warning)', fontWeight: 600 }}>Monsoon Peak Surge (Weeks 31-36)</span>
-            <span>Post-Monsoon Wave</span>
-          </div>
-        </div>
+        <p className="muted small" style={{ marginBottom: '0.75rem' }}>Confirmed cases per year (2020–2021 lowered by COVID-19 lockdowns)</p>
+        <BarChart data={annual} unit=" cases" height={240} width={1100} highlight={(d) => d.year < '2011'} />
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.25rem' }}>
         <div className="card">
-          <h4>Bimodal Cholera Seasonality</h4>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>
-            Bangladesh exhibits two distinct epidemiological peaks per calendar year: the summer peak driven by ambient temperatures and water scarcity (April–May), followed by the larger monsoon flood peak (August–October).
+          <h4>Two peaks a year</h4>
+          <p className="muted small" style={{ marginTop: '0.5rem' }}>
+            The first peak comes before the monsoon, in the hot, dry months. The second follows the rains. The seasonal cycle is the strongest signal in the data.
           </p>
         </div>
         <div className="card">
-          <h4>Multi-Week Lag Dynamics</h4>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>
-            Empirical cross-correlation indicates a 3 to 6-week lag between extreme precipitation events (CHIRPS) and hospital AWD admissions at icddr,b surveillance sites, providing a critical window for intervention.
+          <h4>Unusual weather adds little</h4>
+          <p className="muted small" style={{ marginTop: '0.5rem' }}>
+            Once the normal season is accounted for, months that are wetter or hotter than usual do not show significantly more cases (see the Evidence page).
           </p>
         </div>
         <div className="card">
-          <h4>Pre-Monsoon vs Flood Mechanics</h4>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>
-            Early summer cases stem from high pathogen concentration in shrinking water reserves; late monsoon cases arise from sewage overflow and contamination of tube wells during inundation.
+          <h4>A level shift after 2010</h4>
+          <p className="muted small" style={{ marginTop: '0.5rem' }}>
+            Cases roughly halved after 2010. The cause is not identified in this data; forecasting models must adapt to the lower level.
           </p>
         </div>
       </div>
