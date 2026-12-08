@@ -29,7 +29,7 @@ def load_documents(source_dir: Path | None = None) -> list[dict]:
     """
     Load all text documents from the sources directory.
 
-    Supports: .txt, .md, .pdf (via PyPDF2 if available).
+    Supports: .txt, .md, .pdf (via pypdf). README files are skipped.
     Returns list of dicts: {text, source, filename}.
     """
     source_dir = source_dir or SOURCES_DIR
@@ -40,23 +40,37 @@ def load_documents(source_dir: Path | None = None) -> list[dict]:
         return docs
 
     for path in sorted(source_dir.iterdir()):
+        if path.stem.lower() == "readme":
+            continue  # folder notes, not a source to cite
         if path.suffix in (".txt", ".md"):
             text = path.read_text(encoding="utf-8", errors="replace")
             docs.append({"text": text, "source": str(path), "filename": path.name})
 
         elif path.suffix == ".pdf":
-            try:
-                from PyPDF2 import PdfReader
-                reader = PdfReader(str(path))
-                text = "\n".join(page.extract_text() or "" for page in reader.pages)
+            text = _read_pdf(path)
+            if text:
                 docs.append({"text": text, "source": str(path), "filename": path.name})
-            except ImportError:
-                logger.warning("PyPDF2 not installed — skipping %s", path.name)
-            except Exception as e:
-                logger.warning("Failed to read PDF %s: %s", path.name, e)
 
     logger.info("Loaded %d documents from %s", len(docs), source_dir)
     return docs
+
+
+def _read_pdf(path: Path) -> str:
+    """Extract PDF text with pypdf (preferred) or PyPDF2; empty string if neither works."""
+    try:
+        from pypdf import PdfReader
+    except ImportError:
+        try:
+            from PyPDF2 import PdfReader
+        except ImportError:
+            logger.warning("pypdf not installed — skipping %s (pip install pypdf)", path.name)
+            return ""
+    try:
+        reader = PdfReader(str(path))
+        return "\n".join(page.extract_text() or "" for page in reader.pages)
+    except Exception as e:  # corrupt or encrypted PDF
+        logger.warning("Failed to read PDF %s: %s", path.name, e)
+        return ""
 
 
 def chunk_text(text: str, chunk_size: int = 500, overlap: int = 100) -> list[str]:

@@ -19,8 +19,10 @@ Unlike many African countries where cholera outbreaks are strictly unimodal, Ban
 ## 2. Multi-Week Lag Dynamics (RQ1 & H3)
 Empirical epidemiological time-series studies demonstrate that cholera cases do not peak instantaneously on the day of peak rainfall:
 - **0–2 Week Lag:** Initial flash flood events displace populations; localized contamination begins.
-- **3–6 Week Lag:** The statistically dominant correlation window identified by distributed lag non-linear models (DLNM) and TreeSHAP. Reflects environmental contamination, multi-generational bacterial growth, incubation, and clinic presentation.
+- **3–6 Week Lag:** The correlation window most often reported in weekly time-series studies (e.g. distributed lag non-linear models). Reflects environmental contamination, multi-generational bacterial growth, incubation, and clinic presentation.
 - **7–8 Week Lag:** Trailing secondary transmission waves within crowded relief shelters and rural settlements.
+
+> **Note (CholeraWatch, 8 Dec 2026):** these weekly lag windows are a literature summary. They were not reproduced in the project's own monthly icddr,b data, where no climate lag was significant after correction. See `cholerawatch_findings.md`.
 
 ## 3. Vulnerable Sub-Populations and Geographic Hotspots
 - **Haor Wetlands (Northeastern Division — Sylhet, Sunamganj):** Depressed basins where seasonal floodwaters submerge vast landmasses for 4–6 months, isolating communities and cutting off supply routes.

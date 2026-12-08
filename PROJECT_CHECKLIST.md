@@ -178,3 +178,13 @@
 - [x] Git: all work committed on branch `real-data-and-leakage-fixes`. Also fixed `.gitignore` (`models/` was hiding `src/models/`, so the model code had never been on GitHub).
 - [ ] **Push** from your own terminal: `git push -u origin real-data-and-leakage-fixes`, then merge into `main` on GitHub.
 - [ ] Rebuild `app/dashboard/dist` (`npm run build`) if you serve the built version.
+
+### Chatbot (RAG) knowledge and H4 evaluation (2026-12-08, late)
+
+- [x] **New sources:** `sources/cholerawatch_findings.md` (generated from data + results by `scripts/build_findings_source.py`; re-run after new results) and the full Das et al. 2023 paper (`sources/das2023_vibrio_cholerae_bangladesh_2000_2021.pdf`, CC BY 4.0).
+- [x] **Loader fixes** (`src/llm/rag.py`): PDFs were silently skipped (PyPDF2 not installed) → now read with `pypdf` (added to `pyproject.toml`); `sources/README.md` was indexed and cited as a source → now skipped.
+- [x] **Guardrail fixes** (`src/llm/guardrails.py`): any question containing "vaccine" was refused (blocking public-health facts such as oral-vaccine efficacy); substring matching meant "livestock" tripped "stock" and "personal hygiene" tripped "personal". Now whole-word matching and personal-advice phrases only.
+- [x] **Corpus correction:** `bangladesh_cholera_epidemiology.md` claimed a 3–6 week lag was "identified by … TreeSHAP" (the project never produced this). Attribution removed and a note added that the project's monthly data did not reproduce the lag.
+- [x] **H4 evaluation harness:** 48 questions in `data/eval/rag_eval_questions.jsonl` (12 corpus, 12 project findings, 10 from Das 2023, 7 unanswerable, 7 refusal), each with reference answer and key facts. `scripts/evaluate_rag.py run` asks each question with and without retrieval; writes auto metrics and a **blinded** grading sheet; `score` unblinds and runs paired Wilcoxon tests. Tests: **61 passed**.
+- [ ] **On your machine:** `pip install -e ".[dev]"` (adds pypdf) → tunnel to NGW (`.\scripts\ngw-tunnel.ps1`) → `python chatbot.py --build-index` → `python scripts/evaluate_rag.py run` (~96 Qwen calls) → group grades `grading_sheet.csv` (2 people independently, then agree) → `python scripts/evaluate_rag.py score --dir results/rag_eval_<time>`.
+- [ ] Optional: replace the three hand-written summaries in `sources/` (WHO, epidemiology, World Bank) with the real documents (e.g. the WHO cholera fact sheet text), since their figures are not cited to primary sources.

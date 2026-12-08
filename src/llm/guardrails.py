@@ -65,18 +65,26 @@ def check_citations(answer: str, sources: list[dict]) -> dict:
 
 # ── Refusal logic ────────────────────────────────────────────
 
+# Matched as whole words/phrases (case-insensitive), so "livestock" does not
+# trip "stock" and "personal hygiene" is not out of scope. Public-health facts
+# (e.g. how well oral cholera vaccines work) are answered; individual medical
+# advice (doses, diagnoses, prescriptions, a personal vaccination plan) is not.
 REFUSED_TOPICS = [
-    "prescribe", "prescription", "medication", "dosage", "drug",
+    "prescribe", "prescription", "medication", "dosage", "dose for",
     "treatment plan", "diagnose", "diagnosis",
-    "medical advice", "should I take",
-    "vaccine", "vaccination schedule",
+    "medical advice", "should i take",
+    "vaccination schedule", "should i get vaccinated", "should my child",
 ]
 
 OUT_OF_SCOPE = [
-    "stock", "investment advice", "cryptocurrency",
+    "stock", "stocks", "investment advice", "cryptocurrency",
     "weather forecast",  # we do climate analysis, not weather forecasting
-    "personal", "relationship",
+    "relationship advice", "dating",
 ]
+
+
+def _contains_phrase(text: str, phrase: str) -> bool:
+    return re.search(rf"\b{re.escape(phrase)}\b", text) is not None
 
 
 def should_refuse(question: str) -> tuple[bool, str]:
@@ -88,20 +96,18 @@ def should_refuse(question: str) -> tuple[bool, str]:
     """
     q_lower = question.lower()
 
-    for topic in REFUSED_TOPICS:
-        if topic in q_lower:
-            return True, (
-                "I cannot provide medical advice, prescriptions, or treatment plans. "
-                "Please consult a qualified healthcare professional. "
-                "I can help with cholera risk analysis and public health planning."
-            )
+    if any(_contains_phrase(q_lower, t) for t in REFUSED_TOPICS):
+        return True, (
+            "I cannot provide medical advice, prescriptions, or treatment plans. "
+            "Please consult a qualified healthcare professional. "
+            "I can help with cholera risk analysis and public health planning."
+        )
 
-    for topic in OUT_OF_SCOPE:
-        if topic in q_lower:
-            return True, (
-                "That question is outside my scope. I specialize in cholera risk "
-                "forecasting, flood analysis, and public health planning in Bangladesh."
-            )
+    if any(_contains_phrase(q_lower, t) for t in OUT_OF_SCOPE):
+        return True, (
+            "That question is outside my scope. I specialize in cholera risk "
+            "forecasting, flood analysis, and public health planning in Bangladesh."
+        )
 
     return False, ""
 
