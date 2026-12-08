@@ -1,0 +1,6 @@
+{
+  "created_utc": "20261208T1045Z",
+  "n_months": 264,
+  "nb_model": "NB2; month dummies + natural cubic spline(time, df=4) + covid; HAC(3) SEs; one exposure-lag per model; BH-adjusted",
+  "sarimax": "SARIMAX(1,0,1)(1,0,1)12 on log1p counts; exog z-scored, lagged >= lead; same folds as run_two_site.py"
+}

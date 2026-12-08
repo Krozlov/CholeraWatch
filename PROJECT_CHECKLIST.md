@@ -115,3 +115,56 @@
 - [ ] Create 40–60 question RAG evaluation set and run faithfulness comparison (RAG vs. no-RAG baseline for Hypothesis H4)
 - [ ] Create EDA & modeling notebooks in `notebooks/`
 - [ ] Write research paper draft in `paper/` (IMRaD format) using generated figures and evaluation tables
+
+---
+
+## Progress update (2026-12-08): leakage fixes + two-site pipeline
+
+- [x] **Label leakage fixed in CV:** `rolling_origin_splits(..., gap_weeks=lead)` drops `lead` periods between train and test, so no training label falls inside the test window. Test windows are now exactly `test_weeks` long (were one period too long). `run_cv_pipeline` and `run_ablation` apply the gap automatically.
+- [x] **Look-ahead features fixed:** `discharge_anomaly`, `flood_flag` (p90) and `temp_anomaly` now use expanding PAST-only statistics per group (min 12 periods), not the full series.
+- [x] **Outbreak threshold** in `outbreak_metrics` now comes from training targets (`y_train=`); F1/PR-AUC are computed per fold in `run_cv_pipeline`.
+- [x] Ablation "no_flood" now also drops `flood_sanitation_risk_interaction`; scenarios with no matching features are skipped.
+- [x] **Two-site monthly pipeline:** `src/pipeline/two_site.py` (loader + validation for Das et al. 2023 Supp. Table 3, COVID flag, synthetic stand-in for testing), `build_feature_matrix(group_col="site", ...)` monthly mode, `scripts/run_two_site.py` (baselines, XGBoost-Poisson, RF, ablation, saved results under `results/`). Input template: `data/icddrb_monthly_TEMPLATE.csv`.
+- [x] **Keyless climate:** `python -m src.pipeline.ingest_climate_power` → `data/raw/climate_power_monthly.csv` (NASA POWER monthly precip/T2M/RH2M at the two sites). Site coordinates in `src/config.py` (`STUDY_SITES`) are approximate — verify.
+- [x] Tests: **40 passed** (16 new in `tests/test_leakage.py`, `tests/test_two_site.py`).
+- [ ] Obtain Supplementary Table 3 (Supplementary Information file of Das et al. 2023, not the article PDF) and save as `data/raw/icddrb_monthly_cholera.csv`.
+- [ ] Run climate ingest + `python scripts/run_two_site.py --cases ... --climate ...` on real data.
+- [ ] Existing weekly models (`xgboost_4w.pkl`, `rf_4w.pkl`) were trained with the leaky CV/features; retrain before quoting any metric.
+
+### First real-data run (2026-12-08)
+
+- [x] Supplementary Table 3 extracted from the Das et al. (2023) Supplementary Information (.docx) → `data/raw/icddrb_monthly_cholera.csv`. **It is ONE combined series ("Dhaka and Matlab Hospital"), not split by site**; total 8,222 ≈ Dhaka's 8,221. Loaded as site `combined`. Two cells derived (flagged in the `derived` column): Jan 2011 = 3 (source cell reads "this"; fixed by the 2011 year total), and year 2000 = Overall column minus 2001–2021 (341 cases; source table omits 2000). All row/column totals reconcile to 8,222.
+- [x] NASA POWER monthly climate at Dhaka coordinates → `data/raw/climate_power_monthly.csv` (fetched via browser; checksums verified).
+- [x] First run: `results/two_site_20261208T0611Z/`. XGBoost has the lowest mean MAE at every lead (17.1 / 19.1 / 18.7 cases vs seasonal naive 20.1 / 19.9 / 19.8), but paired fold tests are **not significant** (Wilcoxon p = 0.34–0.87), and climate features do **not** significantly improve MAE (p = 0.14–0.57). Outbreak F1 is near zero because cases halved after 2010 (40.4 → 21.9/month), so few test months exceed the training-era 90th percentile.
+- [ ] Next: handle the post-2010 level shift (log/ratio target or trend term), add ENSO/IOD indices and river discharge, add SARIMA baseline, re-run. Per-site data still needs the icddr,b request.
+
+### Second real-data run (2026-12-08, afternoon) — `results/two_site_20261208T0740Z/`
+
+- [x] Added ENSO (NOAA PSL Niño 3.4 anomaly) and IOD (HadISST DMI) monthly indices, 1998–2021 → `data/raw/climate_indices_monthly.csv` (checksums verified); lagged 1–7 months (`add_index_lags`).
+- [x] Added level-relative target option (`run_cv_pipeline(level_col="level_12m")`): models predict change vs. the trailing 12-month mean known at forecast time, to follow the post-2010 drop without a hand-picked breakpoint.
+- [x] Added leak-free SARIMA(1,0,1)(1,0,1)12 on log counts (`baseline.sarima_origin_forecasts`), re-filtered at each forecast origin.
+- [x] Runner now compares all models on identical folds with paired Wilcoxon tests (`p_vs_seasonal_naive`, `p_vs_best`). Tests: **43 passed**.
+- **Findings (MAE, cases/month; mean month = 31 cases):**
+  - **SARIMA is the best model** at all leads: 14.1 / 16.9 / 17.5 vs seasonal naive 20.1 / 19.9 / 19.8. It significantly beats seasonal naive at 1 month (p = 0.001, wins 67% of folds), borderline at 2 months (p = 0.053), not at 3 (p = 0.11). It also beats the best XGBoost at 1 month (p < 0.001) and 2 months (p = 0.035).
+  - **No ML configuration significantly beats seasonal naive** (all p ≥ 0.13). Best ML: XGBoost with local climate (16.6 / 18.6 / 18.4) and RF with indices + level target (17.1 / 17.7 / 17.9).
+  - **ENSO/IOD indices made XGBoost worse** (likely overfitting: 14 extra features on ~250 months).
+  - **Local climate (rainfall/temp/humidity) adds no significant forecast skill** (removing it: p = 0.49–0.67). H1 is not supported *as a forecasting claim* on this pooled monthly series.
+  - Implication for the paper: on 264 pooled monthly counts, a classical seasonal model outperforms tree ML; H2 (ML > classical) is not supported here. This is a reportable result, not a failure.
+- [ ] Next: SARIMAX with lagged rainfall/ENSO as exogenous inputs (tests H1 inside the best model); an explanatory lag analysis (negative binomial distributed-lag model) for RQ1; river discharge (GloFAS, needs CDS key).
+- [ ] **Decision needed (project group):** how to frame H1/H2 given these results, and whether to wait for per-site/weekly data from icddr,b.
+
+### Third run (2026-12-08, evening): climate in the best model, lag analysis, figures
+
+- [x] **SARIMAX** (`scripts/analyze_lags.py`, part A; `results/lag_analysis_20261208T1045Z/sarimax_vs_sarima.csv`): adding rainfall (lagged ≥ lead) to SARIMA changes MAE by < 0.4 cases/month, not significant (p = 0.57–0.89). Adding ENSO/IOD makes it significantly **worse** at 1 and 3 months (p = 0.011, 0.003). → Climate does not improve forecasts of this series.
+- [x] **Negative binomial lag analysis** (part B; `nb_lag_rate_ratios.csv`): one exposure-lag per model, adjusted for month-of-year, smooth time trend and COVID, HAC SEs, Benjamini–Hochberg correction. **No association is significant after correction (all p_BH ≥ 0.45).** Largest effects: temperature at lag 3 (RR 1.62 per SD, 95% CI 0.98–2.68, raw p = 0.059) and ENSO at lag 5 (RR 0.91, 0.81–1.02, raw p = 0.099). Interpretation: the strong seasonal cycle (Fig. 2) is climate-linked, but **year-to-year climate anomalies** do not explain additional variation in this pooled monthly series.
+- [x] **Figures** (`scripts/make_figures.py` → `paper/figures/`): fig1 monthly series, fig2 seasonality vs rainfall, fig3 model comparison, fig4 lag rate ratios. Re-run the script after any new results.
+- [x] **icddr,b request redrafted** → `data/data_request_icddr_b_v2.md` (addressed to Ms. Armana Ahmed; asks for per-site monthly counts + patient denominators, 2000–2021). Placeholders to fill: date, university, course, emails (course lecturer optional).
+- [x] Tests: **44 passed**.
+
+#### TO-DO (people, not code)
+- [ ] **Group meeting** (no supervisor; group project): agree the report's framing given the results (seasonal SARIMA beats ML; no significant climate-anomaly effect on pooled monthly data). Suggested framing: rigorous negative/benchmark result + explanatory lag analysis; per-site data as the planned extension.
+- [ ] **Send the icddr,b request** (fill placeholders; optional course-lecturer endorsement; send from university email).
+- [ ] **Commit and push** all work since 2026-12-08 (code, tests, results, figures). Note `data/raw/` and `models/` are git-ignored by design.
+- [ ] Verify the two hospital coordinates in `src/config.py` (`STUDY_SITES`).
+- [ ] Decide whether to keep the 64-district map in the dashboard (synthetic data) or switch the dashboard to the real monthly series.
+- [ ] Optional: CDS key for ERA5/GloFAS (river discharge as the flood variable).

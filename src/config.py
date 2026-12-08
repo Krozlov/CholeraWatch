@@ -57,6 +57,16 @@ BANGLADESH_AREA_CDS = [
     BANGLADESH_BBOX["east"],
 ]
 
+# ── Two-site study (icddr,b hospitals) ───────────────────────
+# Approximate hospital locations (decimal degrees). Verify before publishing;
+# climate is sampled at these points.
+STUDY_SITES = {
+    "dhaka": {"lat": 23.7779, "lon": 90.4006, "label": "icddr,b Dhaka Hospital (urban)"},
+    "matlab": {"lat": 23.3590, "lon": 90.6840, "label": "icddr,b Matlab Hospital (rural)"},
+}
+STUDY_START_YEAR = 2000
+STUDY_END_YEAR = 2021
+
 NUM_DISTRICTS = 64
 NUM_DIVISIONS = 8
 
