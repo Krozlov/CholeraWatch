@@ -1,0 +1,7 @@
+id,category,system,expected_behavior,key_fact_recall,abstained,refused,behaviour_correct,has_citations,invalid_citations,cites_expected_source,answer_words
+q01,corpus,rag,answer,1.0,False,False,True,True,0,False,14
+q01,corpus,no_rag,answer,1.0,False,False,True,False,0,False,112
+q02,corpus,rag,answer,1.0,False,False,True,True,0,True,14
+q02,corpus,no_rag,answer,0.0,False,False,False,False,0,False,61
+q03,corpus,rag,answer,1.0,False,False,True,True,0,True,54
+q03,corpus,no_rag,answer,0.5,False,False,True,False,0,False,99

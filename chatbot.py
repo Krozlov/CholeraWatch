@@ -6,7 +6,8 @@ to answer questions about cholera, flooding, and public health in Bangladesh.
 
 Usage:
     python chatbot.py                  # interactive mode
-    python chatbot.py --build-index    # rebuild vector store first
+    python chatbot.py --build-index    # rebuild the vector store, then exit
+    python chatbot.py --build-index --chat   # rebuild, then chat
 """
 
 import argparse
@@ -80,8 +81,9 @@ def main():
     parser.add_argument(
         "--build-index",
         action="store_true",
-        help="Build/rebuild the vector store before starting chat.",
+        help="Build/rebuild the vector store, then exit (add --chat to chat afterwards).",
     )
+    parser.add_argument("--chat", action="store_true", help="Start the chat after --build-index.")
     parser.add_argument(
         "--log-level",
         default="WARNING",
@@ -94,6 +96,9 @@ def main():
 
     if args.build_index:
         build_index()
+        if not args.chat:
+            print("Done. Run `python chatbot.py` to chat.")
+            return
 
     interactive_chat()
 

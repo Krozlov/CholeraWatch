@@ -86,3 +86,11 @@ def test_score_refuses_incomplete_grading(tmp_path, monkeypatch):
     out = ev.run(limit=2, model=None, out_root=tmp_path)
     with pytest.raises(SystemExit):
         ev.score(out)
+
+
+def test_citation_check_accepts_several_sources_in_one_bracket():
+    from src.llm.guardrails import check_citations
+    srcs = [{"source": "a.pdf"}, {"source": "b.md"}]
+    r = check_citations("Fact one [Source: a.pdf, b.md]. Fact two [Source: b.md; a.pdf].", srcs)
+    assert r["pass"] and r["invalid_citations"] == [] and r["citation_count"] == 4
+    assert check_citations("Claim [Source: c.md].", srcs)["invalid_citations"] == ["c.md"]

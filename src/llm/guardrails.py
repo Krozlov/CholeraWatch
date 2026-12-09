@@ -33,7 +33,8 @@ def check_citations(answer: str, sources: list[dict]) -> dict:
     # Find all [Source: ...] patterns
     citation_pattern = r"\[Source:\s*([^\]]+)\]"
     cited = re.findall(citation_pattern, answer)
-    cited_clean = [c.strip() for c in cited]
+    # One bracket may name several sources: "[Source: a.pdf, b.md]" or "a.pdf; b.md"
+    cited_clean = [part.strip() for c in cited for part in re.split(r"[,;]", c) if part.strip()]
 
     source_names = {s["source"] for s in sources}
 
