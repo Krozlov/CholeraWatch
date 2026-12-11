@@ -10,6 +10,7 @@
 #   bash scripts/ngw_server.sh eval     # chatbot evaluation + blind AI grading (background, 1-2 h)
 #   bash scripts/ngw_server.sh evallog  # follow the evaluation log
 #   bash scripts/ngw_server.sh update   # refresh live climate data (NASA POWER, NOAA; + river flow if CDS_API_KEY is set)
+#   bash scripts/ngw_server.sh river-study # does river flow help explain or forecast cholera? (~2 min)
 #   bash scripts/ngw_server.sh schedule # refresh live data every day at 06:15 (adds one line to your crontab)
 #
 # The server is bound to 127.0.0.1, so it is reachable only through the SSH
@@ -125,6 +126,10 @@ EOF
     else
       echo "River flow skipped: add CDS_API_KEY=... to .env (free account at ewds.climate.copernicus.eu)"
     fi
+    ;;
+  river-study)
+    need_venv
+    $PY scripts/analyze_river.py 2>&1 | tee logs/river_study.log
     ;;
   schedule)
     line="15 6 * * * cd $(pwd) && bash scripts/ngw_server.sh update >> logs/update.log 2>&1"
