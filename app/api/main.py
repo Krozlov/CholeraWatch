@@ -579,6 +579,19 @@ def monthly_findings():
 
 # ── World Bank overlay ───────────────────────────────────────
 
+@app.get("/api/live/outlook")
+def live_outlook(months: int = 3):
+    """Weather-style seasonal outlook from today plus live climate conditions."""
+    from src.models import live_service
+    from src.models.monthly_service import MonthlyDataMissing
+    try:
+        return live_service.outlook(months)
+    except MonthlyDataMissing as e:
+        raise HTTPException(status_code=503, detail=str(e))
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
 @app.get("/api/worldbank")
 def worldbank_projects():
     """Get World Bank projects for map overlay (supports RQ4)."""

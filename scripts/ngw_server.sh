@@ -8,6 +8,8 @@
 #   bash scripts/ngw_server.sh logs     # follow the API log
 #   bash scripts/ngw_server.sh eval     # chatbot evaluation + blind AI grading (background, 1-2 h)
 #   bash scripts/ngw_server.sh evallog  # follow the evaluation log
+#   bash scripts/ngw_server.sh update   # refresh live climate data (NASA POWER, NOAA; + river flow if CDS_API_KEY is set)
+#   bash scripts/ngw_server.sh schedule # refresh live data every day at 06:15 (adds one line to your crontab)
 #
 # The server is bound to 127.0.0.1, so it is reachable only through the SSH
 # tunnel (scripts/ngw-tunnel.ps1 forwards port 8000). Ollama must be running on
@@ -45,6 +47,7 @@ EOF
     else
       echo "WARNING: ollama command not found on this server"
     fi
+    $PY -m src.pipeline.update_live || echo "WARNING: live climate update failed; the dashboard will show the outlook without live conditions"
     $PY chatbot.py --build-index
     $PY -m pytest -q tests | tail -2
     echo "Setup done. Next: bash scripts/ngw_server.sh start"
@@ -105,6 +108,20 @@ EOF
     ;;
   evallog)
     tail -n 40 -f logs/eval.log
+    ;;
+  update)
+    need_venv
+    $PY -m src.pipeline.update_live
+    if grep -qs '^CDS_API_KEY=.\+' .env; then
+      $PY -m src.pipeline.ingest_glofas --start "$( [ -f data/live/river_discharge_monthly.csv ] && date -d '1 year ago' +%Y || echo 2000 )"
+    else
+      echo "River flow skipped: add CDS_API_KEY=... to .env (free account at ewds.climate.copernicus.eu)"
+    fi
+    ;;
+  schedule)
+    line="15 6 * * * cd $(pwd) && bash scripts/ngw_server.sh update >> logs/update.log 2>&1"
+    ( crontab -l 2>/dev/null | grep -v 'ngw_server.sh update' ; echo "$line" ) | crontab -
+    echo "Daily update scheduled: $line"
     ;;
   *)
     sed -n '2,15p' "$0"; exit 1

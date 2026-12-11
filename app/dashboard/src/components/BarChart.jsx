@@ -1,7 +1,7 @@
 import React from 'react';
 
 /** Simple labelled bar chart. data: [{label, value, title}] */
-export default function BarChart({ data, color = '#38bdf8', unit = '', height = 220, width = 600, highlight }) {
+export default function BarChart({ data, color = 'var(--sky)', unit = '', height = 220, width = 600, highlight }) {
   const W = width, H = height, L = 8, R = 8, T = 20, B = 26;
   const maxV = Math.max(1, ...data.map((d) => d.value));
   const bw = (W - L - R) / data.length;

@@ -58,7 +58,7 @@ The public workbook has cholera counts by district for 2017–2020, annual rathe
 python -m venv .venv-local
 .\.venv-local\Scripts\Activate.ps1
 pip install -e ".[dev]"
-pytest -q                                   # 104 tests
+pytest -q                                   # 116 tests
 ```
 
 **Experiments** (laptop CPU):
@@ -99,6 +99,20 @@ powershell -ExecutionPolicy Bypass -File scripts\ngw-tunnel.ps1 # then open http
 
 `ngw_server.sh` also has `stop`, `status`, `logs`, and `eval` (the full chatbot evaluation with blind AI grading, 1–2 h in the background; follow with `evallog`). Only committed code is deployed.
 
+## Live outlook
+
+The dashboard's home page reads like a weather forecast. It has two parts:
+
+- **Seasonal outlook for the next three months from today:** the typical number of confirmed cases for each calendar month at icddr,b Dhaka in 2011–2021 (median and 10th–90th percentile), shown as low, moderate, elevated or peak season. Case data end in December 2021, so this is a seasonal normal, not a count of this year's cases.
+- **Live conditions at Dhaka:** rainfall and temperature against their 2000–2021 normals (NASA POWER), El Niño and the Indian Ocean Dipole (NOAA PSL), and river flow on the Brahmaputra and Ganges (Copernicus GloFAS). They are shown for awareness only, because climate did not improve the forecasts.
+
+```bash
+python -m src.pipeline.update_live          # refresh NASA POWER + NOAA into data/live/ (no key needed)
+python -m src.pipeline.ingest_glofas        # river flow; needs CDS_API_KEY in .env
+```
+
+On the server, `bash scripts/ngw_server.sh update` does both, and `bash scripts/ngw_server.sh schedule` runs them every day at 06:15. For river flow, create a free account at [ewds.climate.copernicus.eu](https://ewds.climate.copernicus.eu), copy the API key from your profile page, and add `CDS_API_KEY=...` to `.env` on the server (never commit it). `data/live/` is git-ignored; the live update never changes the research data in `data/raw/`.
+
 ## Chatbot evaluation
 
 ```powershell
@@ -121,7 +135,8 @@ src/models/extended.py + benchmark_extended.py   ETS, Prophet, LSTM, coverage / 
         ▼
 results/ ──► paper/figures/ , sources/cholerawatch_findings.md
         ▼
-app/api (FastAPI /api/monthly/*, serves the built dashboard) ──► app/dashboard (React)
+app/api (FastAPI /api/monthly/*, /api/live/outlook; serves the built dashboard) ──► app/dashboard (React)
+src/pipeline/update_live.py, ingest_glofas.py ──► data/live/ (NASA POWER, NOAA, GloFAS)
 src/llm (hybrid BM25 + embeddings, optional reranker, forecast grounding,
          guardrails, Qwen via Ollama) ──► /api/chat
 ```
@@ -135,7 +150,7 @@ scripts/        experiments, figures, evaluations,   app/          FastAPI backe
                 deployment
 data/eval/      chatbot evaluation questions         sources/      chatbot corpus
 results/        time-stamped outputs                 paper/        report, figures, screenshots
-tests/          104 automated tests                  docs/archive/ superseded guides and prototypes
+tests/          116 automated tests                  docs/archive/ superseded guides and prototypes
 ```
 
 ## Research questions

@@ -1,7 +1,8 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
-import Sidebar from './components/Sidebar';
-import Topbar from './components/Topbar';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import Header from './components/Header';
+import Footer from './components/Footer';
+import Outlook from './pages/Outlook';
 import Overview from './pages/Overview';
 import RiskMap from './pages/RiskMap';
 import Trends from './pages/Trends';
@@ -12,43 +13,12 @@ import OutbreakSignals from './pages/OutbreakSignals';
 import Chat from './pages/Chat';
 import Methods from './pages/Methods';
 
-function Layout() {
-  const location = useLocation();
-
-  const getPageTitle = (path) => {
-    switch (path) {
-      case '/': return 'Cholera Forecast Overview (real icddr,b data)';
-      case '/map': return 'District Risk Map (demo, synthetic data)';
-      case '/trends': return 'Seasonality and Long-Term Trend';
-      case '/drivers': return 'Evidence: Model Comparison and Climate Lags';
-      case '/scenario': return 'What-If Scenario (illustrative demo)';
-      case '/investment': return 'World Bank Overlay (demo)';
-      case '/signals': return 'Outbreak Text Signals (demo)';
-      case '/chat': return 'Decision Support Chatbot (RAG + Qwen 2.5)';
-      case '/methods': return 'Methods, Data Sources & Limitations';
-      default: return 'CholeraWatch Dashboard';
-    }
-  };
-
+function Page({ title, sub, children }) {
   return (
-    <div className="dashboard-layout">
-      <Sidebar />
-      <div className="main-content">
-        <Topbar title={getPageTitle(location.pathname)} />
-        <main className="content-body">
-          <Routes>
-            <Route path="/" element={<Overview />} />
-            <Route path="/map" element={<RiskMap />} />
-            <Route path="/trends" element={<Trends />} />
-            <Route path="/drivers" element={<Drivers />} />
-            <Route path="/scenario" element={<ScenarioTool />} />
-            <Route path="/investment" element={<InvestmentOverlay />} />
-            <Route path="/signals" element={<OutbreakSignals />} />
-            <Route path="/chat" element={<Chat />} />
-            <Route path="/methods" element={<Methods />} />
-          </Routes>
-        </main>
-      </div>
+    <div className="page">
+      {title && <h1 className="page-title">{title}</h1>}
+      {sub && <p className="page-sub">{sub}</p>}
+      {children}
     </div>
   );
 }
@@ -56,7 +26,27 @@ function Layout() {
 export default function App() {
   return (
     <BrowserRouter>
-      <Layout />
+      <div className="app-shell">
+        <Header />
+        <main>
+          <Routes>
+            <Route path="/" element={<Outlook />} />
+            <Route path="/history" element={<Page><Trends /></Page>} />
+            <Route path="/research" element={<Page title="The forecasting model" sub="SARIMA forecast from the last observed month, and how it did on years it never saw (2016–2021)."><Overview /></Page>} />
+            <Route path="/evidence" element={<Page><Drivers /></Page>} />
+            <Route path="/chat" element={<Page><Chat /></Page>} />
+            <Route path="/methods" element={<Page><Methods /></Page>} />
+            <Route path="/map" element={<Page title="District risk map" sub="Demo of the original 64-district design (synthetic data)."><RiskMap /></Page>} />
+            <Route path="/scenario" element={<Page title="What-if scenario" sub="Illustrative demo (synthetic data)."><ScenarioTool /></Page>} />
+            <Route path="/investment" element={<Page title="World Bank overlay" sub="Demo (synthetic data)."><InvestmentOverlay /></Page>} />
+            <Route path="/signals" element={<Page title="Outbreak text signals" sub="Demo (synthetic data)."><OutbreakSignals /></Page>} />
+            <Route path="/trends" element={<Navigate to="/history" replace />} />
+            <Route path="/drivers" element={<Navigate to="/evidence" replace />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </main>
+        <Footer />
+      </div>
     </BrowserRouter>
   );
 }

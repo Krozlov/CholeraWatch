@@ -96,7 +96,7 @@ export default function RiskMap() {
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: '0.75rem', padding: '1rem', background: '#0f172a', borderRadius: '8px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: '0.75rem', padding: '1rem', background: 'var(--bg-soft)', borderRadius: '8px' }}>
             {districts.map((d) => {
               const isSelected = d.name === selectedDistrict;
               const color = d.risk === 'very_high' ? 'var(--danger)' : d.risk === 'high' ? 'var(--warning)' : d.risk === 'moderate' ? 'var(--info)' : 'var(--success)';
@@ -107,8 +107,8 @@ export default function RiskMap() {
                   style={{
                     padding: '0.75rem',
                     borderRadius: '8px',
-                    background: isSelected ? '#1e293b' : '#111827',
-                    border: isSelected ? '2px solid var(--primary)' : '1px solid #334155',
+                    background: isSelected ? 'var(--bg-card)' : 'var(--bg-soft)',
+                    border: isSelected ? '2px solid var(--primary)' : '1px solid var(--border)',
                     cursor: 'pointer',
                     transition: 'all 0.15s ease'
                   }}
@@ -137,7 +137,7 @@ export default function RiskMap() {
           </h3>
           {currentDistObj ? (
             <div>
-              <div style={{ background: '#0f172a', padding: '1rem', borderRadius: '8px', marginBottom: '1.25rem' }}>
+              <div style={{ background: 'var(--bg-soft)', padding: '1rem', borderRadius: '8px', marginBottom: '1.25rem' }}>
                 <div style={{ fontSize: '1.2rem', fontWeight: 700 }}>{currentDistObj.name} District</div>
                 <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>{currentDistObj.division} Division</div>
                 <div style={{ marginTop: '0.75rem', display: 'flex', gap: '0.5rem' }}>

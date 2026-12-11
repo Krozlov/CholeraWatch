@@ -61,7 +61,7 @@ export default function Overview() {
         <StatCard
           title="Model"
           value="SARIMA"
-          subtext="Best of 6 models in leak-free cross-validation"
+          subtext="Best of 9 approaches in leak-free cross-validation"
           badge="Seasonal"
           badgeType="info"
         />

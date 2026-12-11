@@ -71,7 +71,7 @@ export default function InvestmentOverlay() {
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           {wbProjects.map((p) => (
-            <div key={p.id} style={{ background: '#0f172a', padding: '1.25rem', borderRadius: '8px', borderLeft: '4px solid #0284c7' }}>
+            <div key={p.id} style={{ background: 'var(--bg-soft)', padding: '1.25rem', borderRadius: '8px', borderLeft: '4px solid #0284c7' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.5rem' }}>
                 <div>
                   <div style={{ fontWeight: 700, fontSize: '1.05rem' }}>{p.name}</div>
@@ -88,7 +88,7 @@ export default function InvestmentOverlay() {
                 <span style={{ fontWeight: 500 }}>{p.districts.join(', ')}</span>
               </div>
 
-              <div style={{ fontSize: '0.825rem', color: 'var(--text-muted)', background: '#111827', padding: '0.75rem', borderRadius: '6px' }}>
+              <div style={{ fontSize: '0.825rem', color: 'var(--text-muted)', background: 'var(--bg-soft)', padding: '0.75rem', borderRadius: '6px' }}>
                 <strong style={{ color: 'var(--text-main)' }}>Key Interventions: </strong>{p.interventions}
               </div>
             </div>

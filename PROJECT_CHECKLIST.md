@@ -4,7 +4,7 @@
 
 ---
 
-## A. Current status (updated 2026-12-11, 17:00)
+## A. Current status (updated 2026-12-11, 19:00)
 
 **Overall: about 95% complete.** The analysis, dashboard and chatbot are built and tested on real data; what remains is mostly evaluation runs, grading, writing and presentation.
 
@@ -16,7 +16,7 @@
 | Dashboard | Overview, Trends, Evidence on real data; 4 demo pages labelled | ~85% | Rebuild `dist/` if serving the built version |
 | Chatbot (RAG) | Hybrid retrieval, optional reranker, forecast-grounded answers, stricter guardrails; evaluated on 104 questions with blind AI grading (A.7) | ~97% | Optional human spot-check |
 | Report and presentation | Full report drafted (Claude Doc), technical report, 4 figures, 4 screenshots | ~60% | Course code, blind grading result, add retrieval comparison, slides |
-| Tests | **104 passing** | — | — |
+| Tests | **116 passing** | — | — |
 
 ### A.1 Data condition
 
@@ -47,6 +47,8 @@
 - [x] 16 held-out questions (`data/eval/rag_eval_questions_heldout.jsonl`), retrieval check script (`scripts/eval_retrieval.py`), two-grader agreement (`score --second`)
 - [x] `.gitignore` fix (`models/` was hiding `src/models/`); 3 commits on branch `real-data-and-leakage-fixes`
 - [x] Final report drafted as a Claude Doc (Network Forensics report structure)
+- [x] **Live tool + dashboard redesign (2026-12-11)** — weather-style Outlook home page (seasonal outlook from today, live rainfall/temperature/ENSO/IOD vs normal, river flow when connected), light theme with top navigation, demo pages under "Demos"; `src/pipeline/update_live.py`, `src/pipeline/ingest_glofas.py`, `src/models/live_service.py`, `/api/live/outlook`; `ngw_server.sh update` / `schedule`.
+- [x] **Branches merged into `main` (2026-12-11)** — groupmate's "dataset updates" kept (district open-data pipeline, Methods page, `/api/kpis`, `/api/boundaries`, `/api/text-signals`, weighted TF-IDF retrieval as `RAG_RETRIEVAL=weighted`); GitHub Actions runs tests + dashboard build on every push.
 - [x] **Extended benchmark (2026-12-11)** — `scripts/benchmark_extended.py` → `results/benchmark_extended_20261211T0720Z/`: ETS, Prophet, LSTM added on the same folds, plus 80% interval coverage, Winkler score and CRPS. See A.6.
 - [x] **Chatbot upgrades (2026-12-11)** — cross-encoder reranker (`src/llm/rerank.py`, off by default, `--rerank`), forecast-grounded answers (`src/llm/forecast_context.py`), guardrails now refuse personal dosing/diagnosis/investment questions phrased without keywords, 104-question set `data/eval/rag_eval_questions_v2.jsonl` (paraphrases, forecast, new findings, more abstain/refuse), blind AI grader `scripts/grade_with_llm.py`, `score --sheet`.
 - [x] **WHO national data checked (2026-12-11)** — WHO GHO has Bangladesh cholera counts only to 2000, so it cannot validate 2000–2021; recorded in findings.
@@ -55,7 +57,11 @@
 
 ### A.3 To-do
 
-**Deploy on NGW** (scripts added 2026-12-11; nothing deployed yet)
+**Live data and river flow**
+- [ ] On the server after deploying: `bash scripts/ngw_server.sh update`, then `bash scripts/ngw_server.sh schedule` (daily refresh)
+- [ ] River flow: free account at ewds.climate.copernicus.eu → API key → `CDS_API_KEY=...` in the server's `.env` → `bash scripts/ngw_server.sh update` (first download takes a while)
+
+**Deploy on NGW** (scripts added 2026-12-11)
 - [x] ~~Deployed 2026-12-11~~ (`~/CholeraWatch` on ngw, API + dashboard on 127.0.0.1:8000, 104 tests pass there). Redeploy after changes: commit, then `.\scripts\deploy_ngw.ps1`. Was: on your PC: `.\scripts\deploy_ngw.ps1` (builds the dashboard, copies code + `data/raw` + `dist` to `~/CholeraWatch` on ngw, runs setup there)
 - [x] Start: `ssh ngw "cd ~/CholeraWatch && bash scripts/ngw_server.sh start"`; open the tunnel (`.\scripts\ngw-tunnel.ps1`) and browse to http://localhost:8000
 - [x] ~~Chatbot evaluation on the server~~ — done 2026-12-11, see A.7. Chatbot evaluation on the server (no tunnel needed): `ssh ngw "cd ~/CholeraWatch && bash scripts/ngw_server.sh eval"`; check with `... ngw_server.sh evallog`; copy results back with `scp -r ngw:~/CholeraWatch/results/rag_eval_* results/`

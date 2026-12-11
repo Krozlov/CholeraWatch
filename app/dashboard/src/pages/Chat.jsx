@@ -71,7 +71,7 @@ export default function Chat() {
               <div style={{ whiteSpace: 'pre-wrap' }}>{m.text}</div>
 
               {m.sources && m.sources.length > 0 && (
-                <div style={{ marginTop: '0.75rem', paddingTop: '0.5rem', borderTop: '1px solid rgba(255,255,255,0.1)', fontSize: '0.75rem' }}>
+                <div style={{ marginTop: '0.75rem', paddingTop: '0.5rem', borderTop: '1px solid var(--border)', fontSize: '0.75rem' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', color: 'var(--info)', fontWeight: 600, marginBottom: '0.25rem' }}>
                     <BookOpen size={13} /> Grounded Sources:
                   </div>

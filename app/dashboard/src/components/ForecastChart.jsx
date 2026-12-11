@@ -46,19 +46,19 @@ export default function ForecastChart({ months, forecast, showLast = 72 }) {
         }}>
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke="#273449" />
+            <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke="var(--grid)" />
             <text x={L - 8} y={y(t) + 4} textAnchor="end" fontSize="11" fill="var(--text-muted)">{t}</text>
           </g>
         ))}
         {yearTicks.map(([p, i]) => (
           <text key={p.key} x={x(i)} y={H - 18} textAnchor="middle" fontSize="11" fill="var(--text-muted)">{p.key.slice(0, 4)}</text>
         ))}
-        {fc.length > 0 && <rect x={x(lastObs)} y={T} width={W - R - x(lastObs)} height={H - T - B} fill="#38bdf8" opacity="0.06" />}
-        {band && <path d={band} fill="#38bdf8" opacity="0.18" />}
-        <path d={path((p) => p.actual)} fill="none" stroke="#cbd5e1" strokeWidth="1.6" />
+        {fc.length > 0 && <rect x={x(lastObs)} y={T} width={W - R - x(lastObs)} height={H - T - B} fill="var(--sky)" opacity="0.06" />}
+        {band && <path d={band} fill="var(--sky)" opacity="0.18" />}
+        <path d={path((p) => p.actual)} fill="none" stroke="#5f7489" strokeWidth="1.6" />
         <path d={path((p) => p.backtest)} fill="none" stroke="#f59e0b" strokeWidth="1.6" strokeDasharray="5 4" />
-        {fcLine && <path d={fcLine} fill="none" stroke="#38bdf8" strokeWidth="2.2" />}
-        {fc.map((f, j) => <circle key={f.month} cx={x(lastObs + 1 + j)} cy={y(f.predicted_cases)} r="4" fill="#38bdf8" stroke="var(--bg-card)" strokeWidth="2" />)}
+        {fcLine && <path d={fcLine} fill="none" stroke="var(--sky)" strokeWidth="2.2" />}
+        {fc.map((f, j) => <circle key={f.month} cx={x(lastObs + 1 + j)} cy={y(f.predicted_cases)} r="4" fill="var(--sky)" stroke="var(--bg-card)" strokeWidth="2" />)}
         {h && <line x1={x(hover)} x2={x(hover)} y1={T} y2={H - B} stroke="#64748b" />}
       </svg>
       {h && (
@@ -78,9 +78,9 @@ export default function ForecastChart({ months, forecast, showLast = 72 }) {
         </div>
       )}
       <div className="legend">
-        <span><i style={{ background: '#cbd5e1' }} />Observed cases</span>
+        <span><i style={{ background: '#5f7489' }} />Observed cases</span>
         <span><i style={{ background: '#f59e0b' }} />Backtest: 1-month-ahead forecast made without future data</span>
-        <span><i style={{ background: '#38bdf8' }} />Forecast with 90% interval</span>
+        <span><i style={{ background: 'var(--sky)' }} />Forecast with 90% interval</span>
       </div>
     </div>
   );

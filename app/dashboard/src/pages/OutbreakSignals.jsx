@@ -73,7 +73,7 @@ export default function OutbreakSignals() {
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           {signalFeed.map((item) => (
-            <div key={item.id} style={{ background: '#0f172a', padding: '1.25rem', borderRadius: '8px' }}>
+            <div key={item.id} style={{ background: 'var(--bg-soft)', padding: '1.25rem', borderRadius: '8px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                   <Newspaper size={16} color="var(--text-muted)" />
@@ -88,7 +88,7 @@ export default function OutbreakSignals() {
 
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
                 {item.tags.map((tag) => (
-                  <span key={tag} style={{ background: '#1e293b', padding: '0.2rem 0.6rem', borderRadius: '4px', fontSize: '0.75rem', color: 'var(--info)' }}>
+                  <span key={tag} style={{ background: 'var(--bg-card)', padding: '0.2rem 0.6rem', borderRadius: '4px', fontSize: '0.75rem', color: 'var(--info)' }}>
                     🏷️ {tag}
                   </span>
                 ))}

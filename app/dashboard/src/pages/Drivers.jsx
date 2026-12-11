@@ -16,14 +16,14 @@ function LagStrip({ rows }) {
     <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="img">
       {[0.5, 1, 2].map((t) => (
         <g key={t}>
-          <line x1={L} x2={W - 4} y1={y(t)} y2={y(t)} stroke={t === 1 ? '#94a3b8' : '#273449'} />
+          <line x1={L} x2={W - 4} y1={y(t)} y2={y(t)} stroke={t === 1 ? 'var(--text-muted)' : 'var(--grid)'} />
           <text x={L - 4} y={y(t) + 4} textAnchor="end" fontSize="11" fill="var(--text-muted)">{t}</text>
         </g>
       ))}
       {rows.map((r, i) => (
         <g key={r.lag_months}>
-          <line x1={x(i)} x2={x(i)} y1={y(Math.min(r.ci_high, hi))} y2={y(Math.max(r.ci_low, lo))} stroke="#38bdf8" strokeWidth="2" />
-          <circle cx={x(i)} cy={y(r.rate_ratio)} r="4" fill="#38bdf8">
+          <line x1={x(i)} x2={x(i)} y1={y(Math.min(r.ci_high, hi))} y2={y(Math.max(r.ci_low, lo))} stroke="var(--sky)" strokeWidth="2" />
+          <circle cx={x(i)} cy={y(r.rate_ratio)} r="4" fill="var(--sky)">
             <title>{`Lag ${r.lag_months}: rate ratio ${r.rate_ratio} (95% CI ${r.ci_low}–${r.ci_high}), corrected p = ${r.p_corrected}`}</title>
           </circle>
           <text x={x(i)} y={H - 6} textAnchor="middle" fontSize="11" fill="var(--text-muted)">{r.lag_months}</text>
@@ -99,7 +99,7 @@ export default function Drivers() {
           {vars.map((v) => {
             const rows = f.lags.filter((l) => l.variable === v).sort((a, b) => a.lag_months - b.lag_months);
             return (
-              <div key={v} style={{ background: '#0f172a', borderRadius: 8, padding: '0.75rem' }}>
+              <div key={v} style={{ background: 'var(--bg-soft)', borderRadius: 8, padding: '0.75rem' }}>
                 <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{NAMES[v] || v}</div>
                 <div className="muted small">1 SD = {rows[0].sd_of_x.toFixed(1)} {UNITS[v] || ''}</div>
                 <LagStrip rows={rows} />

@@ -88,3 +88,14 @@ async function getJson(path) {
 export const fetchMonthlyHistory = () => getJson(`${API_BASE}/monthly/history`);
 export const fetchMonthlyForecast = (months = 3) => getJson(`${API_BASE}/monthly/forecast?months=${months}`);
 export const fetchMonthlyFindings = () => getJson(`${API_BASE}/monthly/findings`);
+
+export async function fetchLiveOutlook(months = 3) {
+  try {
+    const res = await fetch(`${API_BASE}/live/outlook?months=${months}`);
+    const body = await res.json();
+    if (!res.ok) return { error: body.detail || `Server error ${res.status}` };
+    return body;
+  } catch (err) {
+    return { error: `Cannot reach the CholeraWatch server (${err.message}).` };
+  }
+}
