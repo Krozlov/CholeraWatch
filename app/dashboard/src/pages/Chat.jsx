@@ -7,7 +7,7 @@ export default function Chat() {
     {
       id: 1,
       sender: 'bot',
-      text: "Hello! I am CholeraWatch Decision Support, running locally on Qwen 2.5 with citation-grounded RAG. Ask me anything regarding cholera dynamics, flood impacts, icddr,b surveillance, or World Bank disaster investments in Bangladesh.",
+      text: "Hi! I'm the CholeraWatch assistant. Ask me about cholera in Bangladesh: when the busy seasons are, how floods and rain affect it, what the forecast says for the coming months, or how to prevent it.",
       sources: []
     }
   ]);

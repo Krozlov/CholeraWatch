@@ -16,6 +16,7 @@ discharge_m3s (monthly mean of daily discharge).
 Usage:
     python -m src.pipeline.ingest_glofas                 # 2000 to this year
     python -m src.pipeline.ingest_glofas --start 2024    # just refresh recent years
+    python -m src.pipeline.ingest_glofas --check         # quick test of the key and request settings
 
 The consolidated product lags real time by a few months; the current year is
 requested from the "intermediate" product, which is updated more often.
@@ -48,15 +49,18 @@ STATIONS = {
 AREA = [25.4, 88.8, 23.8, 89.9]          # North, West, South, East — covers both gauges
 
 
-def request_for_year(year: int, product_type: str) -> dict:
+SYSTEM_VERSION = os.getenv("GLOFAS_VERSION", "version_4_0")
+
+
+def request_for_year(year: int, product_type: str, months=range(1, 13), days=range(1, 32)) -> dict:
     return {
-        "system_version": ["version_4_0"],
+        "system_version": [SYSTEM_VERSION],
         "hydrological_model": ["lisflood"],
         "product_type": [product_type],
         "variable": ["river_discharge_in_the_last_24_hours"],
         "hyear": [str(year)],
-        "hmonth": [f"{m:02d}" for m in range(1, 13)],
-        "hday": [f"{d:02d}" for d in range(1, 32)],
+        "hmonth": [f"{m:02d}" for m in months],
+        "hday": [f"{d:02d}" for d in days],
         "data_format": "netcdf",
         "download_format": "unarchived",
         "area": AREA,
@@ -88,6 +92,23 @@ def download_year(client, year: int, product_type: str, cache: Path = CACHE) -> 
     return target
 
 
+def check(year: int = 2000) -> None:
+    """Send one tiny request (2 days) and report whether the settings are accepted."""
+    if not CDS_API_KEY:
+        raise SystemExit("CDS_API_KEY is not set in .env")
+    import cdsapi
+    client = cdsapi.Client(url=EWDS_URL, key=CDS_API_KEY, quiet=True)
+    req = request_for_year(year, "consolidated", months=[1], days=[1, 2])
+    print("Request:", req, flush=True)
+    target = CACHE / "check.nc"
+    CACHE.mkdir(parents=True, exist_ok=True)
+    client.retrieve(DATASET, req).download(str(target))
+    import xarray as xr
+    with xr.open_dataset(target) as ds:
+        print(monthly_from_dataset(ds).to_string(index=False))
+    print("OK: GloFAS request accepted and the file opens.")
+
+
 def ingest(start: int = 2000, end: int | None = None, out: Path = OUT) -> pd.DataFrame:
     if not CDS_API_KEY:
         raise SystemExit("CDS_API_KEY is not set. Create a free account at https://ewds.climate.copernicus.eu, "
@@ -103,11 +124,13 @@ def ingest(start: int = 2000, end: int | None = None, out: Path = OUT) -> pd.Dat
         try:
             path = download_year(client, year, product)
         except Exception as exc:
-            if product == "consolidated":
+            # Consolidated data lag ~3 months, so only last year's may be missing; for older
+            # years a failure is a real problem with the request, so show it instead of hiding it.
+            if product == "consolidated" and year >= date.today().year - 1:
                 logger.warning("Consolidated %d not available (%s); trying intermediate.", year, exc)
                 path = download_year(client, year, "intermediate")
             else:
-                raise
+                raise SystemExit(f"GloFAS request for {year} ({product}) failed:\n{exc}") from exc
         with xr.open_dataset(path) as ds:
             frames.append(monthly_from_dataset(ds))
     new = pd.concat(frames, ignore_index=True)
@@ -127,8 +150,12 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Download GloFAS river discharge for Bangladesh's main gauges.")
     ap.add_argument("--start", type=int, default=2000)
     ap.add_argument("--end", type=int, default=None)
+    ap.add_argument("--check", action="store_true", help="send one tiny request to test the key and settings")
     a = ap.parse_args()
-    ingest(a.start, a.end)
+    if a.check:
+        check(a.start)
+    else:
+        ingest(a.start, a.end)
 
 
 if __name__ == "__main__":

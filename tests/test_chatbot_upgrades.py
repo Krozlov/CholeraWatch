@@ -98,3 +98,49 @@ def test_grade_sheet_is_blind_and_complete():
     out = gl.grade_sheet(sheet, ask)
     assert list(out["faithful"]) == [2, 0] and list(out["correct"]) == [2, 1]
     assert not any("rag" in p.lower() for p in seen)        # the grader never sees system names
+
+
+def test_small_talk_gets_a_short_reply_without_sources():
+    from src.llm.guardrails import small_talk_reply, safe_ask
+    for msg in ["hi", "Hello!", "hey there", "good morning", "who are you?", "Thanks!", "thank you so much"]:
+        assert small_talk_reply(msg), msg
+    for msg in ["hi, when is cholera season?", "Hello, how many cases in April?", "what is cholera?"]:
+        assert small_talk_reply(msg) is None, msg
+    r = safe_ask("hello")
+    assert r["sources"] == [] and "2000" not in r["answer"] and "Source" not in r["answer"]
+
+
+def _sample_outlook():
+    return {
+        "as_of": "2026-12-11", "location": "Dhaka, Bangladesh (icddr,b Dhaka Hospital)",
+        "outlook": [{"month": "2027-01", "month_name": "January", "typical_cases": 7, "range_low": 2,
+                     "range_high": 13, "level": "low", "rank_in_year": 12}],
+        "seasonal_cycle": [{"month": 4, "month_name": "April", "typical_cases": 39, "level": "peak"},
+                           {"month": 1, "month_name": "January", "typical_cases": 7, "level": "low"}],
+        "conditions": {"climate": {"month": "2026-11", "rainfall_mm": 31.8, "rainfall_normal_mm": 28.9,
+                                   "rainfall_pct_of_normal": 110, "temp_c": 23.1, "temp_normal_c": 22.5,
+                                   "temp_anomaly_c": 0.6},
+                       "indices": {"nino34_anom": {"month": "2026-10", "value": -0.62, "state": "La Niña"}},
+                       "river": None},
+        "conditions_note": "Conditions are shown for awareness.",
+    }
+
+
+def test_live_questions_get_the_live_outlook_passage():
+    from src.llm.live_context import is_live_question, live_source, LIVE_SOURCE
+    for q in ["hey there what's the condition right now?", "What is the cholera situation this month?",
+              "Is it El Niño now?", "What should we expect in the coming months?"]:
+        assert is_live_question(q), q
+    assert not is_live_question("What serogroups cause cholera?")
+    src = live_source("what's the condition right now?", get_outlook=_sample_outlook)
+    assert src["source"] == LIVE_SOURCE
+    t = src["text"]
+    assert "January 2027" in t and "about 7 cases" in t and "La Niña" in t and "110% of normal" in t
+    assert "April" in t and "not a count" in t
+
+
+def test_live_grounding_fails_soft():
+    from src.llm.live_context import live_source
+    def broken():
+        raise RuntimeError("no data")
+    assert live_source("what is happening now?", get_outlook=broken) is None

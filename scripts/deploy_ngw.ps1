@@ -51,5 +51,5 @@ Invoke-Checked "Setup on $Server" {
 }
 
 Write-Host ""
-Write-Host "Done. Start it with:   ssh $Server `"cd ~/$RemoteDir && bash scripts/ngw_server.sh start`""
+Write-Host "Done. Restart it with:   ssh $Server `"cd ~/$RemoteDir && bash scripts/ngw_server.sh restart`""
 Write-Host "Then open the tunnel (.\scripts\ngw-tunnel.ps1) and browse to http://localhost:8000"

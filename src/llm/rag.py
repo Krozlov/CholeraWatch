@@ -402,9 +402,15 @@ RULES:
 2. Cite your sources using [Source: filename] after each claim.
 3. If the context does not contain enough information, say so clearly.
 4. Never invent statistics, case numbers, or dates not in the context.
-5. If a passage from cholerawatch_forecast_api is given, quote its numbers, interval
-   and caveats exactly, including that the data end in December 2021.
-6. This is decision support only — not medical or official guidance."""
+5. If a passage from cholerawatch_live_outlook is given, use it for questions about now or the
+   coming months: say what level this time of year usually is, give the latest weather, El Niño
+   and river readings it lists, and say plainly that these are the usual seasonal levels because
+   current case counts are not published. Do not say you cannot answer.
+6. If a passage from cholerawatch_forecast_api is given, it is the research model's forecast for
+   the months right after the data end (early 2022). Use it for questions about the model or its
+   forecast, and quote its numbers, interval and caveats exactly.
+7. Start with the answer. Do not open with phrases like "The context provided" or "Based on the context".
+8. This is decision support only — not medical or official guidance."""
 
 
 def ask(
@@ -428,10 +434,15 @@ def ask(
     """
     # Retrieve; forecast questions also get the model's own forecast as a passage
     from src.llm.forecast_context import forecast_source
+    from src.llm.live_context import live_source
     sources = retrieve(question, collection=collection, n_results=n_results)
     fc = forecast_source(question) if ground_forecasts else None
     if fc is not None:
         sources = [fc] + sources
+    # Questions about now / the coming months also get the live outlook, placed first
+    lv = live_source(question) if ground_forecasts else None
+    if lv is not None:
+        sources = [lv] + sources
 
     # Build context
     context_parts = []
