@@ -514,6 +514,16 @@ def dashboard_kpis():
     return payload
 
 
+@app.get("/api/district-annual")
+def district_annual(year: int | None = None):
+    """Real annual district counts (BBS 2017-2020) with per-capita rate and climate."""
+    from src.models import district_service as ds
+    try:
+        return ds.districts(year)
+    except ds.DistrictDataMissing as e:
+        raise HTTPException(status_code=503, detail=f"District data not available: {e}")
+
+
 @app.get("/api/boundaries")
 def district_boundaries():
     """District GeoJSON for map overlay (point centroids until official SHP is added)."""

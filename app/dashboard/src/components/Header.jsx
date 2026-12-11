@@ -10,14 +10,13 @@ const MAIN = [
   { to: '/evidence', label: 'Evidence' },
   { to: '/chat', label: 'Ask' },
   { to: '/methods', label: 'Methods' },
+  { to: '/map', label: 'District map' },
+  { to: '/investment', label: 'World Bank' },
 ];
 
-// Pages from the original 64-district design: synthetic data only.
+// Illustrative pages that need data the project does not have.
 const DEMOS = [
-  { to: '/map', label: 'District risk map' },
   { to: '/scenario', label: 'What-if scenario' },
-  { to: '/investment', label: 'World Bank overlay' },
-  { to: '/signals', label: 'Outbreak text signals' },
 ];
 
 function useTheme() {
