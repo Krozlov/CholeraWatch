@@ -184,38 +184,77 @@ def get_vector_store() -> "chromadb.Collection":
 
 # ── Retrieval ────────────────────────────────────────────────
 
+_BM25_CACHE: dict = {}
+
+
+def _keyword_index(collection):
+    """BM25 index over every chunk in the collection, cached per collection size."""
+    from src.llm.keyword_search import BM25
+    key = (collection.name, collection.count())
+    if key not in _BM25_CACHE:
+        data = collection.get(include=["documents", "metadatas"])
+        _BM25_CACHE.clear()
+        _BM25_CACHE[key] = (data["ids"], data["documents"], data["metadatas"], BM25(data["documents"]))
+    return _BM25_CACHE[key]
+
+
 def retrieve(
     query: str,
     collection=None,
     n_results: int = 5,
+    method: str | None = None,
+    candidates: int = 20,
 ) -> list[dict]:
     """
     Retrieve the most relevant chunks for a query.
 
-    Uses dense (embedding) similarity via ChromaDB.
-    Returns list of dicts: {text, source, score}.
+    method:
+        "hybrid" (default) — dense (embedding) and BM25 keyword rankings merged
+                             by reciprocal rank fusion; finds exact terms in
+                             long PDFs that embeddings alone miss.
+        "dense"            — embedding similarity only (the original behaviour).
+        "bm25"             — keyword ranking only.
+    Default comes from the RAG_RETRIEVAL environment variable, else "hybrid".
+
+    Returns list of dicts: {text, source, score, rank_source}; score is the
+    cosine similarity for dense hits and 0 for keyword-only hits.
     """
+    import os
+    from src.llm.keyword_search import reciprocal_rank_fusion
+
+    method = (method or os.getenv("RAG_RETRIEVAL", "hybrid")).lower()
+    if method not in {"hybrid", "dense", "bm25"}:
+        raise ValueError(f"Unknown retrieval method: {method}")
     if collection is None:
         collection = get_vector_store()
 
-    embed_model = get_embedding_model()
-    query_embedding = embed_model.encode([query]).tolist()
+    ids, docs, metas, bm25 = _keyword_index(collection)
+    pos = {cid: i for i, cid in enumerate(ids)}
+    dense_rank, dense_sim = [], {}
 
-    results = collection.query(
-        query_embeddings=query_embedding,
-        n_results=n_results,
-        include=["documents", "metadatas", "distances"],
-    )
+    if method in {"hybrid", "dense"}:
+        embed_model = get_embedding_model()
+        query_embedding = embed_model.encode([query]).tolist()
+        k = n_results if method == "dense" else min(candidates, len(ids))
+        results = collection.query(query_embeddings=query_embedding, n_results=k,
+                                   include=["distances"])
+        for cid, dist in zip(results["ids"][0], results["distances"][0]):
+            dense_rank.append(pos[cid])
+            dense_sim[pos[cid]] = 1 - dist   # cosine distance -> similarity
 
-    retrieved = []
-    for i in range(len(results["documents"][0])):
-        retrieved.append({
-            "text": results["documents"][0][i],
-            "source": results["metadatas"][0][i].get("source", "unknown"),
-            "score": 1 - results["distances"][0][i],  # cosine distance → similarity
-        })
+    if method == "dense":
+        order = dense_rank
+    elif method == "bm25":
+        order = bm25.top(query, n_results)
+    else:
+        order = reciprocal_rank_fusion([dense_rank, bm25.top(query, candidates)])
 
-    return retrieved
+    return [{
+        "text": docs[i],
+        "source": (metas[i] or {}).get("source", "unknown"),
+        "score": float(dense_sim.get(i, 0.0)),
+        "rank_source": "dense" if i in dense_sim else "keyword",
+    } for i in order[:n_results]]
 
 
 # ── LLM generation via Ollama ────────────────────────────────
@@ -296,7 +335,7 @@ def ask(
     # Build context
     context_parts = []
     for i, src in enumerate(sources, 1):
-        context_parts.append(f"[{i}] (Source: {src['source']}, relevance: {src['score']:.2f})\n{src['text']}")
+        context_parts.append(f"[{i}] (Source: {src['source']})\n{src['text']}")
     context = "\n\n---\n\n".join(context_parts)
 
     # Build prompt

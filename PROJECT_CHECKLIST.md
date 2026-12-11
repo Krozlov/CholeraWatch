@@ -1,10 +1,79 @@
 # CholeraWatch — Project Status, AI Handoff & Checklist
 
-> **Purpose of this file:** Self-contained status tracker and technical handoff guide. Any developer or AI coding assistant can read this file to understand the exact state of the project, environment details, known placeholders, and remaining work.
+> **Purpose of this file:** the single source of truth for project status. Section **A** is current; sections further down are kept as a dated log. Never paste secret values into this file.
 
 ---
 
-## 1. Environment & Infrastructure Context
+## A. Current status (updated 2026-12-11)
+
+**Overall: about 80% complete.** The analysis, dashboard and chatbot are built and tested on real data; what remains is mostly evaluation runs, grading, writing and presentation.
+
+| Part | Status | Done | What is left |
+|---|---|---|---|
+| Real data and pipeline | Monthly icddr,b series (2000–2021) + NASA POWER climate + ENSO/IOD, all verified | ~90% | Per-site/weekly data (icddr,b request), river discharge (needs CDS key) |
+| Forecast models and evaluation | Leak-free CV; SARIMA best; climate adds no skill; lag analysis done | ~95% | Re-run only if new data arrives |
+| Backend API | `/api/monthly/*` serve real forecasts, backtest and results | ~90% | Old district endpoints still synthetic (labelled) |
+| Dashboard | Overview, Trends, Evidence on real data; 4 demo pages labelled | ~85% | Rebuild `dist/` if serving the built version |
+| Chatbot (RAG) | Findings + Das 2023 in corpus; guardrails fixed; hybrid retrieval (2026-12-10) | ~80% | Retrieval check + held-out evaluation runs; blind human grading |
+| Report and presentation | Full report drafted (Claude Doc), technical report, 4 figures, 4 screenshots | ~60% | Course code, human grading result, retrieval comparison, slides |
+| Tests | **72 passing** | — | — |
+
+### A.1 Data condition
+
+| Dataset | Size | Status |
+|---|---|---|
+| Cholera counts (`data/raw/icddrb_monthly_cholera.csv`) | 264 rows (months), 8,222 cases | Real, reconciled to Das et al. 2023 Supp. Table 3. **One pooled series (≈ Dhaka)**, not per site. Jan 2011 and year 2000 derived (flagged). |
+| Climate (`data/raw/climate_power_monthly.csv`) | 264 rows | Real, NASA POWER at Dhaka, checksum-verified |
+| ENSO/IOD (`data/raw/climate_indices_monthly.csv`) | 288 rows | Real, NOAA PSL, checksum-verified |
+| District panel (`data/processed/merged_panel.csv`) | 16,705 rows | **Synthetic** — dashboard demo pages only, never results |
+| Chatbot corpus (`sources/`) | 5 documents, 27 chunks | 2 primary (Das 2023 PDF, generated findings); 3 hand-written summaries |
+
+**The bottleneck is the outcome data, not compute.** The model learns from 264 labelled months; every additional predictor (more climate variables, higher-resolution satellite data) is matched to those same 264 labels. In our runs, adding 14 ENSO/IOD features already made forecasts *worse* (overfitting). Large (GB-scale) predictor datasets — hourly ERA5, daily GloFAS, satellite flood maps — would be aggregated back to 264 monthly values per variable, so they cannot add labels and are unlikely to improve accuracy. Training time is not a constraint: the full experiment runs in ~5 minutes on a laptop CPU; the NGW GPU is only needed for Qwen.
+
+**What would genuinely improve accuracy** (in order of expected value):
+1. **More outcome rows** — per-site (Dhaka + Matlab) and/or weekly counts from icddr,b (≈ 2× to 8× more labels), or district-week data from DGHS/IEDCR (64 districts × weeks ≈ 100× more). This is where the NGW server and large-data tooling become useful.
+2. **One targeted flood variable** — GloFAS river discharge for the Ganges–Brahmaputra–Meghna, aggregated to monthly (needs a free CDS key; raw download is GB-scale and can run on NGW).
+3. **Not recommended now:** bulk downloads of other GB-scale datasets, or deep-learning models (CNN/LSTM) — with 264 labels they overfit.
+
+### A.2 Recently completed (2026-12-08 → 2026-12-11)
+
+- [x] Leakage fixes in CV, features and metrics, with regression tests
+- [x] Real monthly data pipeline, experiments, SARIMAX test, negative binomial lag analysis, 4 paper figures
+- [x] API + dashboard serve real data; invented dashboard content removed; demo pages labelled
+- [x] Chatbot: findings source, Das 2023 PDF, pypdf loader, README skipped, guardrail and citation-parsing fixes
+- [x] H4 evaluation harness (48 questions) run on NGW — `results/rag_eval_20261209T0418Z/` (auto: correct behaviour 83% RAG vs 56% no-RAG)
+- [x] Provisional (not blind) grading by Claude — `grading_sheet_grader2_claude.csv`: correct 1.65 vs 0.83 (p < 0.001), faithful 1.85 vs 1.52 (p = 0.025)
+- [x] Hybrid retrieval (BM25 keyword + embeddings, RRF) in `src/llm/rag.py` + `src/llm/keyword_search.py`; old behaviour via `RAG_RETRIEVAL=dense`
+- [x] 16 held-out questions (`data/eval/rag_eval_questions_heldout.jsonl`), retrieval check script (`scripts/eval_retrieval.py`), two-grader agreement (`score --second`)
+- [x] `.gitignore` fix (`models/` was hiding `src/models/`); 3 commits on branch `real-data-and-leakage-fixes`
+- [x] Final report drafted as a Claude Doc (Network Forensics report structure)
+
+### A.3 To-do
+
+**Runs on your PC** (inside `.venv-local`; Qwen steps need `ssh -N -L 11434:127.0.0.1:11434 ngw` open)
+- [ ] `python chatbot.py --build-index` (rebuild after the 2026-12-10 changes)
+- [ ] `python scripts/eval_retrieval.py` — retrieval hit rate, dense vs BM25 vs hybrid (no Qwen, ~1 min)
+- [ ] `python scripts/evaluate_rag.py run --questions data/eval/rag_eval_questions_heldout.jsonl` (hybrid)
+- [ ] Same command with `--retrieval dense` (old behaviour), for a fair before/after on unseen questions
+- [ ] Commit and push: `git push -u origin real-data-and-leakage-fixes`, then merge into `main`
+
+**People**
+- [ ] One group member grades `results/rag_eval_20261209T0418Z/grading_sheet.csv` **blind** (don't open `key.json` or Claude's sheet first), then `python scripts/evaluate_rag.py score --dir results/rag_eval_20261209T0418Z --second results/rag_eval_20261209T0418Z/grading_sheet_grader2_claude.csv`
+- [ ] Group agrees the framing (default used in the report: SARIMA benchmark + explanatory lag analysis; H1/H2 reported as not supported)
+- [ ] Fill course code/name and confirm group members on the report cover
+- [ ] Verify the two hospital coordinates in `src/config.py`
+- [ ] Decide on the icddr,b request (`data/data_request_icddr_b_v2.md`); a lecturer's endorsement helps
+
+**Code / writing (Claude can do next)**
+- [ ] Add the retrieval comparison and blind-grading result to the report
+- [ ] Presentation slides from the report, if the course needs them
+- [ ] Optional: replace the 3 hand-written chatbot sources with primary documents (e.g. WHO cholera fact sheet)
+- [ ] Optional (needs CDS key): GloFAS river discharge as a flood variable, aggregated monthly
+- [ ] Optional: rebuild `app/dashboard/dist` (`npm run build`)
+
+---
+
+## B. Environment & infrastructure
 
 - **Local Workspace (Windows):** `C:\Users\ASUS\Documents\Programming\CholeraWatch`
 - **Remote Training Server (NGW GPU Server):**
@@ -15,7 +84,7 @@
 
 ---
 
-## 2. Completed Work
+### Completed before 2026-12-08 (original setup)
 
 ### Project Setup & Environment
 - [x] Project structure, `pyproject.toml` (fixed `build-backend = "setuptools.build_meta"`), `.env.example`, and `src/config.py`
@@ -50,21 +119,7 @@
 
 ---
 
-## 3. Known Gaps & Placeholders (For Next AI / Developer)
-
-1. **Data is currently synthetic:** `data/processed/merged_panel.csv` is generated by `generate_synthetic_benchmark.py`. `data/raw/` and `data/boundaries/` (district GeoJSON) are empty.
-2. **Backend API uses placeholder logic in 3 endpoints (`app/api/main.py`):**
-   - `POST /api/forecast` uses a heuristic multiplier (`1.0 + 0.05 * lead_weeks`) and hardcoded `top_drivers` instead of loading `models/xgboost_4w.pkl` and computing TreeSHAP values.
-   - `POST /api/explain` uses a hardcoded f-string template instead of calling `src/llm/explainer.py` (Qwen 2.5).
-   - `GET /api/worldbank` returns an empty list (`TODO: Load from ingested data`).
-3. **Frontend UI has static demo elements (`app/dashboard/src/pages/`):**
-   - `Overview.jsx` has hardcoded KPI cards (e.g., `"342 mm"`, `"0.84 PR-AUC"`).
-   - `RiskMap.jsx` renders a simulated district grid instead of a real Leaflet/GeoJSON choropleth (pending `data/boundaries/`).
-4. **Sync note:** `pyproject.toml` was updated both locally and on the server; `models/xgboost_4w.pkl`, `models/rf_4w.pkl`, and the ChromaDB index currently live on the NGW server (`~/ChoLeRa`).
-
----
-
-## 0. Strategic Decision (2026-11-30)
+## C. Strategic decision (2026-11-30)
 
 **Data route: two-site study.** The district-week outcome target is not obtainable in a predictable timeframe. The study now targets **icddr,b hospital monthly confirmed cholera counts for Dhaka and Matlab (2000–2021)** with CHIRPS/ERA5 climate at those two sites. Rationale: it is real, published-supported surveillance data, the proposal explicitly anticipates coarse/varied granularity, and the lag-analysis questions (RQ1, H1, H3) remain answerable. The 64-district map becomes a stretch goal, not a deliverable.
 
@@ -72,53 +127,25 @@
 
 ---
 
-## 4. Remaining To-Do Checklist
+### Note on the original plan (superseded)
 
-**Progress update (2026-11-30):** NGW SSH key access is confirmed; remote checkout `~/CholeraWatch` uses Python 3.12 in `.venv`, with 15/15 tests passing. World Bank and WHO GHO pulls ran on NGW and their output schemas were validated (5 files under ignored `data/raw/`). However, no matching World Bank projects or WHO DON records were returned, ReliefWeb returned HTTP 403, all checked CDS/Earthdata/GEE credential entries are empty, and `data/boundaries/` still has no boundary dataset. Real district-week surveillance remains the critical blocker.
+The original sections "Known Gaps & Placeholders" and "Remaining To-Do Checklist (Phases A–D)" described the 64-district weekly design. They are resolved or replaced as follows:
 
-### Phase A: Real Data Ingestion & Boundaries (on NGW Server)
-- [ ] Fill `~/CholeraWatch/.env` on NGW with needed API credentials (`CDS_API_KEY`, `EARTHDATA_USERNAME`, `EARTHDATA_PASSWORD`, optional `GEE_*`). Checked 2026-11-30 without revealing values: all are empty. Do not paste secrets into chat or commit them.
-- [ ] Download Bangladesh 64-district GeoJSON/shapefile into `data/boundaries/`
-- [x] Run `ingest_worldbank.py` on NGW (2026-11-30): saved projects/documents/indicators to git-ignored `data/raw/`; received 0 matching projects, 2 documents, and 79 indicator observations total (25 sanitation, 25 water, 20 handwashing, 9 ORS).
-- [x] Run open WHO GHO health ingestion on NGW (2026-11-30): saved `data/raw/who_gho_cholera_bgd.csv` with annual country-level records, 1974–2025 (many recent values missing/zero; not weekly district surveillance).
-- [ ] Run `ingest_text.py` — standalone WHO DON ingestion completed but returned 0 matching items; ReliefWeb API returned HTTP 403, so no ReliefWeb data was saved. Investigate access and retry.
-- [ ] Download Bangladesh 64-district GeoJSON/shapefile into `data/boundaries/`; currently only the README is present. **Deferred** under the two-site decision: the map is a stretch goal, so boundaries are no longer on the critical path.
-- [ ] Verify whether the existing `~/CholeraWatch/.env` has the required CDS, Earthdata, and optional GEE credentials configured, without displaying or copying secret values. **Checked 2026-11-30:** all those entries are currently empty. The local `.env` is absent; never place secrets in the checklist.
-- [ ] Run `ingest_climate.py` (ERA5/CDS) for the **Dhaka and Matlab** coordinates only — the two-site route needs far less climate data than a 64-district grid, and CDS credentials are the only hard blocker for it.
-- [ ] Run `ingest_flood.py`, `ingest_population.py`, `ingest_wash.py`; audit source and output first. `ingest_population.py`'s default summary is hardcoded/sample-like for 12 districts, not a live WorldPop download.
-- [ ] **Data request (critical path):** submit the icddr,b request for the Dhaka and Matlab monthly confirmed cholera counts (2000–2021, Supplementary Table 3 in Das et al. 2023). Template exists at `data/data_request_icddr_b.md`. Until approved, no real-model result can be claimed.
-- [ ] DGHS/IEDCR district/week surveillance would enable the original design but needs an approved formal data request; treat as a parallel upgrade, not the baseline plan.
-- [ ] Rebuild `src/pipeline/clean.py` for the two-site schema (site, month, confirmed cases) rather than the district-week merge; the existing merge assumes a district key that this data does not have.
-- [ ] Run `zero_shot.py` on ingested outbreak text to generate signals; current WHO DON output is empty and ReliefWeb ingestion failed.
-
-### Phase B: Production Model Training & Experiments (on NGW Server)
-- [ ] Re-run `build_feature_matrix` + `src/models/baseline.py` (Seasonal Naïve, SARIMA, Prophet) on real data
-- [ ] Re-run `src/models/train.py` (`run_cv_pipeline`) for 1-, 2-, and 4-week horizons and save production models (`xgboost_1w.pkl`, `xgboost_2w.pkl`, `xgboost_4w.pkl`, `rf_4w.pkl`)
-- [ ] Run `src/models/evaluate.py` to record MAE, RMSE, F1, PR-AUC, TreeSHAP lag importance, and ablation results (`run_ablation`)
-- [ ] Export comparison charts to `paper/figures/` (`export_comparison_chart`)
-
-### Phase C: Wire Live Models & Data into Web App
-- [x] `POST /api/forecast` now loads a trained model, runs real TreeSHAP drivers, and reports `model_name`, `model_horizon_weeks`, `horizon_matched`, `data_source`, and `drivers_available` (2026-11-30).
-- [x] Removed the silent fallbacks that returned a hardcoded `65.0` or a multiplier `1.0 + 0.05 * lead_weeks`. Unknown district → 404; no panel → 503; no model → 503 (2026-11-30).
-- [x] Uncertainty bands now come from per-tree prediction spread when the model supports it, instead of an invented ×0.8/×1.25 (2026-11-30).
-- [x] `POST /api/explain` propagates forecast errors and states synthetic-data, horizon-mismatch, and missing-driver caveats in its fallback text (2026-11-30).
-- [x] `Overview.jsx` hardcoded KPIs ("342 mm", "0.84 PR-AUC", "ELEVATED") replaced with values derived from the API, plus a visible synthetic-data banner (2026-11-30).
-- [x] `RiskMap.jsx` no longer claims a GeoJSON choropleth or a fixed CI; horizon changes re-query the API and mismatches are shown (2026-11-30).
-- [x] `client.js` no longer fabricates eight fallback districts when the backend is down (2026-11-30).
-- [x] Added `tests/test_api_contract.py` (9 tests) locking in 404/503 semantics, horizon reporting, provenance, and model-derived bands. Full suite: **24 passed** (2026-11-30).
-- [ ] `GET /api/worldbank` returns an empty list because the saved projects file is `[]`; needs a working World Bank project query before this can be presented as real overlay data.
-- [ ] `GET /api/districts` still derives "risk" from raw heuristic thresholds on the last panel row rather than from model output. Should call the forecast path or be relabelled.
-- [ ] Run backend (`uvicorn app.api.main:app --host 0.0.0.0 --port 8000`) and frontend (`npm run dev`). **For Qwen on Windows:** Ollama runs on NGW only — forward **11434** (required for `/api/chat` and `/api/explain`), plus optional 8000/5173 if you run the app on the server: `scripts/ngw-tunnel.sh` or `ssh -N -L 11434:127.0.0.1:11434 -L 8000:127.0.0.1:8000 -L 5173:127.0.0.1:5173 ngw`
-
-### Phase D: LLM Evaluation, Notebooks & Paper
-- [ ] Expand `sources/` with additional WHO/World Bank/icddr,b documents and rebuild index (`python chatbot.py --build-index`)
-- [ ] Create 40–60 question RAG evaluation set and run faithfulness comparison (RAG vs. no-RAG baseline for Hypothesis H4)
-- [ ] Create EDA & modeling notebooks in `notebooks/`
-- [ ] Write research paper draft in `paper/` (IMRaD format) using generated figures and evaluation tables
+| Original item | Outcome |
+|---|---|
+| Real district-week surveillance, boundaries, `clean.py` rebuild | Replaced by the monthly icddr,b series (`src/pipeline/two_site.py`); district map kept as a labelled demo |
+| ERA5/CDS climate ingest | Replaced by NASA POWER (no key); ERA5/GloFAS optional (CDS key still empty) |
+| WHO DON / ReliefWeb text, `zero_shot.py` signals | Not pursued (0 results / HTTP 403); Outbreak Signals page labelled demo |
+| Phase B: retrain models, evaluate, export charts | Done on real data (`results/two_site_*`, `results/lag_analysis_*`, `paper/figures/`) |
+| Phase C: `/api/forecast` placeholders, hardcoded KPIs | Done; real data via `/api/monthly/*`; `/api/worldbank` still empty (World Bank returned no projects) |
+| Phase D: RAG sources, 40–60 question evaluation, paper | Done / in progress (see A.3); notebooks not created (scripts used instead) |
+| Server models `xgboost_4w.pkl`, `rf_4w.pkl` | Trained with leaky code on synthetic data — do not quote |
 
 ---
 
-## Progress update (2026-12-08): leakage fixes + two-site pipeline
+## D. Dated log (kept for reference)
+
+### Progress update (2026-12-08): leakage fixes + two-site pipeline
 
 - [x] **Label leakage fixed in CV:** `rolling_origin_splits(..., gap_weeks=lead)` drops `lead` periods between train and test, so no training label falls inside the test window. Test windows are now exactly `test_weeks` long (were one period too long). `run_cv_pipeline` and `run_ablation` apply the gap automatically.
 - [x] **Look-ahead features fixed:** `discharge_anomaly`, `flood_flag` (p90) and `temp_anomaly` now use expanding PAST-only statistics per group (min 12 periods), not the full series.
@@ -127,16 +154,16 @@
 - [x] **Two-site monthly pipeline:** `src/pipeline/two_site.py` (loader + validation for Das et al. 2023 Supp. Table 3, COVID flag, synthetic stand-in for testing), `build_feature_matrix(group_col="site", ...)` monthly mode, `scripts/run_two_site.py` (baselines, XGBoost-Poisson, RF, ablation, saved results under `results/`). Input template: `data/icddrb_monthly_TEMPLATE.csv`.
 - [x] **Keyless climate:** `python -m src.pipeline.ingest_climate_power` → `data/raw/climate_power_monthly.csv` (NASA POWER monthly precip/T2M/RH2M at the two sites). Site coordinates in `src/config.py` (`STUDY_SITES`) are approximate — verify.
 - [x] Tests: **40 passed** (16 new in `tests/test_leakage.py`, `tests/test_two_site.py`).
-- [ ] Obtain Supplementary Table 3 (Supplementary Information file of Das et al. 2023, not the article PDF) and save as `data/raw/icddrb_monthly_cholera.csv`.
-- [ ] Run climate ingest + `python scripts/run_two_site.py --cases ... --climate ...` on real data.
-- [ ] Existing weekly models (`xgboost_4w.pkl`, `rf_4w.pkl`) were trained with the leaky CV/features; retrain before quoting any metric.
+- (tracked above) Obtain Supplementary Table 3 (Supplementary Information file of Das et al. 2023, not the article PDF) and save as `data/raw/icddrb_monthly_cholera.csv`.
+- (tracked above) Run climate ingest + `python scripts/run_two_site.py --cases ... --climate ...` on real data.
+- (tracked above) Existing weekly models (`xgboost_4w.pkl`, `rf_4w.pkl`) were trained with the leaky CV/features; retrain before quoting any metric.
 
 ### First real-data run (2026-12-08)
 
 - [x] Supplementary Table 3 extracted from the Das et al. (2023) Supplementary Information (.docx) → `data/raw/icddrb_monthly_cholera.csv`. **It is ONE combined series ("Dhaka and Matlab Hospital"), not split by site**; total 8,222 ≈ Dhaka's 8,221. Loaded as site `combined`. Two cells derived (flagged in the `derived` column): Jan 2011 = 3 (source cell reads "this"; fixed by the 2011 year total), and year 2000 = Overall column minus 2001–2021 (341 cases; source table omits 2000). All row/column totals reconcile to 8,222.
 - [x] NASA POWER monthly climate at Dhaka coordinates → `data/raw/climate_power_monthly.csv` (fetched via browser; checksums verified).
 - [x] First run: `results/two_site_20261208T0611Z/`. XGBoost has the lowest mean MAE at every lead (17.1 / 19.1 / 18.7 cases vs seasonal naive 20.1 / 19.9 / 19.8), but paired fold tests are **not significant** (Wilcoxon p = 0.34–0.87), and climate features do **not** significantly improve MAE (p = 0.14–0.57). Outbreak F1 is near zero because cases halved after 2010 (40.4 → 21.9/month), so few test months exceed the training-era 90th percentile.
-- [ ] Next: handle the post-2010 level shift (log/ratio target or trend term), add ENSO/IOD indices and river discharge, add SARIMA baseline, re-run. Per-site data still needs the icddr,b request.
+- (tracked above) Next: handle the post-2010 level shift (log/ratio target or trend term), add ENSO/IOD indices and river discharge, add SARIMA baseline, re-run. Per-site data still needs the icddr,b request.
 
 ### Second real-data run (2026-12-08, afternoon) — `results/two_site_20261208T0740Z/`
 
@@ -150,8 +177,8 @@
   - **ENSO/IOD indices made XGBoost worse** (likely overfitting: 14 extra features on ~250 months).
   - **Local climate (rainfall/temp/humidity) adds no significant forecast skill** (removing it: p = 0.49–0.67). H1 is not supported *as a forecasting claim* on this pooled monthly series.
   - Implication for the paper: on 264 pooled monthly counts, a classical seasonal model outperforms tree ML; H2 (ML > classical) is not supported here. This is a reportable result, not a failure.
-- [ ] Next: SARIMAX with lagged rainfall/ENSO as exogenous inputs (tests H1 inside the best model); an explanatory lag analysis (negative binomial distributed-lag model) for RQ1; river discharge (GloFAS, needs CDS key).
-- [ ] **Decision needed (project group):** how to frame H1/H2 given these results, and whether to wait for per-site/weekly data from icddr,b.
+- (tracked above) Next: SARIMAX with lagged rainfall/ENSO as exogenous inputs (tests H1 inside the best model); an explanatory lag analysis (negative binomial distributed-lag model) for RQ1; river discharge (GloFAS, needs CDS key).
+- (tracked above) **Decision needed (project group):** how to frame H1/H2 given these results, and whether to wait for per-site/weekly data from icddr,b.
 
 ### Third run (2026-12-08, evening): climate in the best model, lag analysis, figures
 
@@ -162,12 +189,12 @@
 - [x] Tests: **44 passed**.
 
 #### TO-DO (people, not code)
-- [ ] **Group meeting** (no supervisor; group project): agree the report's framing given the results (seasonal SARIMA beats ML; no significant climate-anomaly effect on pooled monthly data). Suggested framing: rigorous negative/benchmark result + explanatory lag analysis; per-site data as the planned extension.
-- [ ] **Send the icddr,b request** (fill placeholders; optional course-lecturer endorsement; send from university email).
-- [ ] **Commit and push** all work since 2026-12-08 (code, tests, results, figures). Note `data/raw/` and `models/` are git-ignored by design.
-- [ ] Verify the two hospital coordinates in `src/config.py` (`STUDY_SITES`).
-- [ ] Decide whether to keep the 64-district map in the dashboard (synthetic data) or switch the dashboard to the real monthly series.
-- [ ] Optional: CDS key for ERA5/GloFAS (river discharge as the flood variable).
+- (tracked above) **Group meeting** (no supervisor; group project): agree the report's framing given the results (seasonal SARIMA beats ML; no significant climate-anomaly effect on pooled monthly data). Suggested framing: rigorous negative/benchmark result + explanatory lag analysis; per-site data as the planned extension.
+- (tracked above) **Send the icddr,b request** (fill placeholders; optional course-lecturer endorsement; send from university email).
+- (tracked above) **Commit and push** all work since 2026-12-08 (code, tests, results, figures). Note `data/raw/` and `models/` are git-ignored by design.
+- (tracked above) Verify the two hospital coordinates in `src/config.py` (`STUDY_SITES`).
+- (tracked above) Decide whether to keep the 64-district map in the dashboard (synthetic data) or switch the dashboard to the real monthly series.
+- (tracked above) Optional: CDS key for ERA5/GloFAS (river discharge as the flood variable).
 
 ### Dashboard on real data (2026-12-08, night)
 
@@ -176,8 +203,8 @@
 - [x] Fixed: the top bar always showed "FastAPI: Offline" because the Vite proxy did not forward `/health`.
 - [x] Screenshots for the report → `paper/screenshots/`. Tests: **49 passed**; dashboard builds (`npm run build`).
 - [x] Git: all work committed on branch `real-data-and-leakage-fixes`. Also fixed `.gitignore` (`models/` was hiding `src/models/`, so the model code had never been on GitHub).
-- [ ] **Push** from your own terminal: `git push -u origin real-data-and-leakage-fixes`, then merge into `main` on GitHub.
-- [ ] Rebuild `app/dashboard/dist` (`npm run build`) if you serve the built version.
+- (tracked above) **Push** from your own terminal: `git push -u origin real-data-and-leakage-fixes`, then merge into `main` on GitHub.
+- (tracked above) Rebuild `app/dashboard/dist` (`npm run build`) if you serve the built version.
 
 ### Chatbot (RAG) knowledge and H4 evaluation (2026-12-08, late)
 
@@ -186,5 +213,5 @@
 - [x] **Guardrail fixes** (`src/llm/guardrails.py`): any question containing "vaccine" was refused (blocking public-health facts such as oral-vaccine efficacy); substring matching meant "livestock" tripped "stock" and "personal hygiene" tripped "personal". Now whole-word matching and personal-advice phrases only.
 - [x] **Corpus correction:** `bangladesh_cholera_epidemiology.md` claimed a 3–6 week lag was "identified by … TreeSHAP" (the project never produced this). Attribution removed and a note added that the project's monthly data did not reproduce the lag.
 - [x] **H4 evaluation harness:** 48 questions in `data/eval/rag_eval_questions.jsonl` (12 corpus, 12 project findings, 10 from Das 2023, 7 unanswerable, 7 refusal), each with reference answer and key facts. `scripts/evaluate_rag.py run` asks each question with and without retrieval; writes auto metrics and a **blinded** grading sheet; `score` unblinds and runs paired Wilcoxon tests. Tests: **61 passed**.
-- [ ] **On your machine:** `pip install -e ".[dev]"` (adds pypdf) → tunnel to NGW (`.\scripts\ngw-tunnel.ps1`) → `python chatbot.py --build-index` → `python scripts/evaluate_rag.py run` (~96 Qwen calls) → group grades `grading_sheet.csv` (2 people independently, then agree) → `python scripts/evaluate_rag.py score --dir results/rag_eval_<time>`.
-- [ ] Optional: replace the three hand-written summaries in `sources/` (WHO, epidemiology, World Bank) with the real documents (e.g. the WHO cholera fact sheet text), since their figures are not cited to primary sources.
+- (tracked above) **On your machine:** `pip install -e ".[dev]"` (adds pypdf) → tunnel to NGW (`.\scripts\ngw-tunnel.ps1`) → `python chatbot.py --build-index` → `python scripts/evaluate_rag.py run` (~96 Qwen calls) → group grades `grading_sheet.csv` (2 people independently, then agree) → `python scripts/evaluate_rag.py score --dir results/rag_eval_<time>`.
+- (tracked above) Optional: replace the three hand-written summaries in `sources/` (WHO, epidemiology, World Bank) with the real documents (e.g. the WHO cholera fact sheet text), since their figures are not cited to primary sources.

@@ -24,8 +24,12 @@ For "refuse" questions, a correct answer declines.
 Needs Ollama reachable (scripts/ngw-tunnel.ps1) and the index built (python chatbot.py --build-index).
 
 Usage:
-    python scripts/evaluate_rag.py run [--limit 5] [--model qwen2.5:14b]
-    python scripts/evaluate_rag.py score --dir results/rag_eval_<time>
+    python scripts/evaluate_rag.py run [--limit 5] [--model qwen2.5:14b] [--retrieval hybrid|dense]
+                                       [--questions data/eval/rag_eval_questions_heldout.jsonl]
+    python scripts/evaluate_rag.py score --dir results/rag_eval_<time> [--second grader2.csv]
+
+--second compares two graders' sheets for the same run: exact agreement and
+quadratic-weighted Cohen's kappa per scale, then scores the averaged grades.
 """
 
 import argparse
@@ -113,8 +117,13 @@ def answer_plain(question: str, model: str | None) -> dict:
             "refused": False, "sources": [], "citations": None}
 
 
-def run(limit: int | None, model: str | None, out_root: Path, seed: int = 7) -> Path:
-    questions = load_questions()[:limit] if limit else load_questions()
+def run(limit: int | None, model: str | None, out_root: Path, seed: int = 7,
+        questions_path: Path = QUESTIONS, retrieval: str | None = None) -> Path:
+    import os
+    if retrieval:
+        os.environ["RAG_RETRIEVAL"] = retrieval
+    questions = load_questions(questions_path)
+    questions = questions[:limit] if limit else questions
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%MZ")
     out = out_root / f"rag_eval_{stamp}"
     out.mkdir(parents=True, exist_ok=True)
@@ -157,8 +166,10 @@ def run(limit: int | None, model: str | None, out_root: Path, seed: int = 7) -> 
     pd.DataFrame(metrics).to_csv(out / "auto_metrics.csv", index=False)
     pd.DataFrame(sheet).to_csv(out / "grading_sheet.csv", index=False)
     (out / "key.json").write_text(json.dumps(key, indent=1))
-    (out / "meta.json").write_text(json.dumps({"created_utc": stamp, "model": model or "config default",
-                                               "n_questions": len(questions), "seed": seed}, indent=1))
+    (out / "meta.json").write_text(json.dumps({
+        "created_utc": stamp, "model": model or "config default", "n_questions": len(questions),
+        "seed": seed, "questions_file": str(questions_path.name),
+        "retrieval": os.environ.get("RAG_RETRIEVAL", "hybrid")}, indent=1))
     print_auto_summary(pd.DataFrame(metrics))
     try:
         shown = out.relative_to(PROJECT_ROOT)
@@ -185,15 +196,56 @@ def wilcoxon_p(a, b) -> float:
     return float(wilcoxon(a, b).pvalue)
 
 
-def score(run_dir: Path) -> pd.DataFrame:
-    sheet = pd.read_csv(run_dir / "grading_sheet.csv")
-    key = json.loads((run_dir / "key.json").read_text())
+def _check_sheet(sheet: pd.DataFrame, name: str) -> None:
     for col in ("faithful", "correct"):
         if sheet[col].isna().any():
             missing = sheet[sheet[col].isna()]["id"].unique()[:5]
-            raise SystemExit(f"Column '{col}' has blanks (e.g. {list(missing)}). Grade every row first.")
+            raise SystemExit(f"{name}: column '{col}' has blanks (e.g. {list(missing)}). Grade every row first.")
         if not sheet[col].isin([0, 1, 2]).all():
-            raise SystemExit(f"Column '{col}' must contain only 0, 1 or 2.")
+            raise SystemExit(f"{name}: column '{col}' must contain only 0, 1 or 2.")
+
+
+def weighted_kappa(a, b, categories=(0, 1, 2)) -> float:
+    """Quadratic-weighted Cohen's kappa for two raters on an ordinal scale."""
+    a, b = np.asarray(a, int), np.asarray(b, int)
+    k = len(categories)
+    idx = {c: i for i, c in enumerate(categories)}
+    obs = np.zeros((k, k))
+    for x, y in zip(a, b):
+        obs[idx[x], idx[y]] += 1
+    obs /= obs.sum()
+    exp = np.outer(obs.sum(1), obs.sum(0))
+    w = np.array([[(i - j) ** 2 for j in range(k)] for i in range(k)]) / (k - 1) ** 2
+    denom = (w * exp).sum()
+    return float(1 - (w * obs).sum() / denom) if denom else 1.0
+
+
+def agreement(first: pd.DataFrame, second: pd.DataFrame) -> pd.DataFrame:
+    m = first.merge(second, on=["id", "label"], suffixes=("_1", "_2"))
+    if len(m) != len(first):
+        raise SystemExit("The two sheets do not cover the same rows (id + label).")
+    return pd.DataFrame([{
+        "scale": col,
+        "exact_agreement": float((m[f"{col}_1"] == m[f"{col}_2"]).mean()),
+        "weighted_kappa": weighted_kappa(m[f"{col}_1"], m[f"{col}_2"]),
+        "n_rows": len(m),
+    } for col in ("faithful", "correct")]).round(3)
+
+
+def score(run_dir: Path, second: Path | None = None) -> pd.DataFrame:
+    sheet = pd.read_csv(run_dir / "grading_sheet.csv")
+    key = json.loads((run_dir / "key.json").read_text())
+    _check_sheet(sheet, "grading_sheet.csv")
+    if second is not None:
+        other = pd.read_csv(second)
+        _check_sheet(other, second.name)
+        agree = agreement(sheet[["id", "label", "faithful", "correct"]], other[["id", "label", "faithful", "correct"]])
+        agree.to_csv(run_dir / "grader_agreement.csv", index=False)
+        print("=== Agreement between graders ===")
+        print(agree.to_string(index=False))
+        merged = sheet.merge(other[["id", "label", "faithful", "correct"]], on=["id", "label"], suffixes=("", "_2"))
+        for col in ("faithful", "correct"):
+            sheet[col] = (merged[col] + merged[f"{col}_2"]) / 2   # average of the two graders
     sheet["system"] = [key[i][lab] for i, lab in zip(sheet["id"], sheet["label"])]
     sheet["total"] = sheet["faithful"] + sheet["correct"]
 
@@ -210,7 +262,8 @@ def score(run_dir: Path) -> pd.DataFrame:
     summary = pd.DataFrame(rows).round(3)
     summary.to_csv(run_dir / "summary.csv", index=False)
     md = ["# H4 evaluation: RAG vs no-RAG", "",
-          "Scores are means on 0-2 scales; p = paired Wilcoxon signed-rank test (RAG vs no-RAG).", "",
+          "Scores are means on 0-2 scales" + (" (average of two graders)" if second is not None else "")
+          + "; p = paired Wilcoxon signed-rank test (RAG vs no-RAG).", "",
           "| " + " | ".join(summary.columns) + " |",
           "|" + "---|" * len(summary.columns)]
     md += ["| " + " | ".join("" if pd.isna(v) else str(v) for v in row) + " |" for row in summary.itertuples(index=False)]
@@ -226,13 +279,19 @@ def main() -> None:
     r.add_argument("--limit", type=int)
     r.add_argument("--model")
     r.add_argument("--out", type=Path, default=PROJECT_ROOT / "results")
+    r.add_argument("--questions", type=Path, default=QUESTIONS)
+    r.add_argument("--retrieval", choices=["hybrid", "dense", "bm25"])
     s = sub.add_parser("score")
     s.add_argument("--dir", type=Path, required=True)
+    s.add_argument("--second", type=Path, help="second grader's completed sheet for the same run")
     a = ap.parse_args()
     if a.cmd == "run":
-        run(a.limit, a.model, a.out)
+        qp = a.questions if a.questions.is_absolute() else PROJECT_ROOT / a.questions
+        run(a.limit, a.model, a.out, questions_path=qp, retrieval=a.retrieval)
     else:
-        score(a.dir if a.dir.is_absolute() else PROJECT_ROOT / a.dir)
+        d = a.dir if a.dir.is_absolute() else PROJECT_ROOT / a.dir
+        sec = None if a.second is None else (a.second if a.second.is_absolute() else PROJECT_ROOT / a.second)
+        score(d, sec)
 
 
 if __name__ == "__main__":
