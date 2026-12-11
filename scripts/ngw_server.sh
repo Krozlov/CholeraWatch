@@ -48,7 +48,7 @@ EOF
     nohup .venv/bin/uvicorn app.api.main:app --host 127.0.0.1 --port "$PORT" > logs/api.log 2>&1 &
     echo $! > logs/api.pid
     sleep 4
-    "$0" status
+    bash "$0" status
     ;;
   status)
     if [ -f logs/api.pid ] && kill -0 "$(cat logs/api.pid)" 2>/dev/null; then
