@@ -129,3 +129,12 @@ def test_glofas_requires_key(monkeypatch):
     monkeypatch.setattr(ig, "CDS_API_KEY", "")
     with pytest.raises(SystemExit):
         ig.ingest(2026, 2026)
+
+
+def test_glofas_request_uses_current_catalogue_names():
+    from src.pipeline.ingest_glofas import request_for_year
+    r = request_for_year(2000, "consolidated")
+    assert r["variable"] == ["average_river_discharge_in_the_last_24_hours"]
+    assert r["year"] == ["2000"] and len(r["month"]) == 12 and len(r["day"]) == 31
+    assert not any(k in r for k in ("hyear", "hmonth", "hday"))
+    assert r["timespan"] == ["time_mean"] and "timespan" not in request_for_year(2000, "consolidated", with_timespan=False)
