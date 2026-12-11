@@ -491,6 +491,20 @@ def worldbank_projects():
     return {"projects": projects, "count": len(projects)}
 
 
+# ── Built dashboard (server deployment) ─────────────────────
+# Registered last so it never shadows an API route. No-op without a build.
+
+def _mount_dashboard() -> None:
+    import os
+    from app.api.static_dashboard import mount_dashboard
+    dist = Path(os.getenv("DASHBOARD_DIST", Path(__file__).resolve().parents[1] / "dashboard" / "dist"))
+    if mount_dashboard(app, dist):
+        logger.info("Serving dashboard from %s", dist)
+
+
+_mount_dashboard()
+
+
 # ── Entry point ──────────────────────────────────────────────
 
 if __name__ == "__main__":

@@ -16,7 +16,7 @@
 | Dashboard | Overview, Trends, Evidence on real data; 4 demo pages labelled | ~85% | Rebuild `dist/` if serving the built version |
 | Chatbot (RAG) | Hybrid retrieval, optional reranker, forecast-grounded answers, stricter guardrails; 104-question test set; blind AI grader script | ~90% | Run v2 evaluation + AI grading on PC |
 | Report and presentation | Full report drafted (Claude Doc), technical report, 4 figures, 4 screenshots | ~60% | Course code, blind grading result, add retrieval comparison, slides |
-| Tests | **100 passing** | — | — |
+| Tests | **104 passing** | — | — |
 
 ### A.1 Data condition
 
@@ -54,6 +54,11 @@
 - [x] **Retrieval comparison (2026-12-11)** — `results/retrieval_eval_20261211T0227Z/`, `results/rag_eval_20261211T0227Z/` (hybrid), `results/rag_eval_20261211T0311Z/` (dense). See A.4.
 
 ### A.3 To-do
+
+**Deploy on NGW** (scripts added 2026-12-11; nothing deployed yet)
+- [ ] Commit, then on your PC: `.\scripts\deploy_ngw.ps1` (builds the dashboard, copies code + `data/raw` + `dist` to `~/CholeraWatch` on ngw, runs setup there)
+- [ ] Start: `ssh ngw "cd ~/CholeraWatch && bash scripts/ngw_server.sh start"`; open the tunnel (`.\scripts\ngw-tunnel.ps1`) and browse to http://localhost:8000
+- [ ] Chatbot evaluation on the server (no tunnel needed): `ssh ngw "cd ~/CholeraWatch && bash scripts/ngw_server.sh eval"`; check with `... ngw_server.sh evallog`; copy results back with `scp -r ngw:~/CholeraWatch/results/rag_eval_* results/`
 
 **Runs on your PC**
 - [x] ~~Rebuild index, retrieval check, held-out runs (hybrid and dense)~~ — done 2026-12-11
