@@ -14,8 +14,9 @@ const TEXT_W = PAGE_W - 2 * M_LR;                     // 9864
 const COL_GAP = 360;
 const COL_W = (TEXT_W - COL_GAP) / 2;                 // 4752
 const PX_PER_DXA = 96 / 1440;
-const FIG = "/home/claude/cw/paper/figures/";
-const SHOT = "/home/claude/cw/paper/screenshots/";
+const path = require("path");
+const FIG = path.join(__dirname, "figures") + "/";
+const SHOT = path.join(__dirname, "screenshots") + "/";
 
 // ── inline markup: **bold**, *italic*, `code`, _{sub}, ^{sup} ─────────────
 function runs(text, base = {}) {
@@ -320,8 +321,8 @@ const body = [
   H2("Dashboard"),
   P("The dashboard opens on an Outlook page styled like a weather forecast (Fig. 5): the usual cholera level for the next three months, the latest weather, El Niño and river readings, and charts of the cholera year and recent rainfall. History shows the 22-year series, Model shows the SARIMA forecast and its 2016–2021 backtest, and Evidence (Fig. 6) reads the model comparison and lag results directly from saved result files. A District map shows the yearly district counts for 2017–2020 with cases per 100,000 people, and a World Bank page lists the Bank's Bangladesh projects. Ask opens the chatbot and Methods states the data, tests and limits. Every page has a light and a dark theme."),
   P("The system runs on the NGW server at BINUS. The API and dashboard listen only on the server's local address and Qwen runs there through Ollama, so users reach both through an SSH tunnel. One script deploys committed code, and GitHub Actions runs the test suite and the dashboard build on every push."),
-  ...figure(SHOT + "dashboard_outlook.png", 1440, 1300, "Dashboard Outlook page: usual level for the coming months and the latest conditions at Dhaka."),
-  ...figure(SHOT + "dashboard_evidence.png", 1440, 1300, "Dashboard Evidence page: model comparison and climate lags from saved results."),
+  ...figure(SHOT + "dashboard_outlook.png", 1440, 900, "Dashboard Outlook page: usual level for the coming months and the latest conditions at Dhaka."),
+  ...figure(SHOT + "dashboard_evidence.png", 1440, 900, "Dashboard Evidence page: model comparison and climate lags from saved results."),
   H2("Chatbot Evaluation (H4)"),
   P("Retrieval roughly tripled the share of expected key facts in answers to general and project questions (Table VIII). The gain on the Das et al. paper was small, because embedding-only retrieval often returned the wrong part of the paper. Every RAG answer that was not refused carried a citation, and none cited a document that had not been retrieved."),
   ...tableBlock("Automatic Evaluation, 48 Questions", ["Question type", "n", "Recall RAG", "Recall none", "Behav. RAG", "Behav. none"], [
@@ -533,6 +534,6 @@ const doc = new Document({
 });
 
 Packer.toBuffer(doc).then((buf) => {
-  fs.writeFileSync("/home/claude/final/CholeraWatch Final Report.docx", buf);
+  fs.writeFileSync(path.join(__dirname, "CholeraWatch Final Report.docx"), buf);
   console.log("written", buf.length);
 });
