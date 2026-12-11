@@ -16,7 +16,7 @@
 | Dashboard | Overview, Trends, Evidence on real data; 4 demo pages labelled | ~85% | Rebuild `dist/` if serving the built version |
 | Chatbot (RAG) | Findings + Das 2023 in corpus; guardrails fixed; hybrid retrieval tested on held-out questions | ~90% | Blind human grading |
 | Report and presentation | Full report drafted (Claude Doc), technical report, 4 figures, 4 screenshots | ~60% | Course code, blind grading result, add retrieval comparison, slides |
-| Tests | **73 passing** | — | — |
+| Tests | **76 passing** | — | — |
 
 ### A.1 Data condition
 
@@ -47,6 +47,7 @@
 - [x] 16 held-out questions (`data/eval/rag_eval_questions_heldout.jsonl`), retrieval check script (`scripts/eval_retrieval.py`), two-grader agreement (`score --second`)
 - [x] `.gitignore` fix (`models/` was hiding `src/models/`); 3 commits on branch `real-data-and-leakage-fixes`
 - [x] Final report drafted as a Claude Doc (Network Forensics report structure)
+- [x] **Train vs test accuracy (2026-12-11)** — `scripts/train_test_metrics.py` → `results/train_test_20261211T0344Z/`. See A.5.
 - [x] **Retrieval comparison (2026-12-11)** — `results/retrieval_eval_20261211T0227Z/`, `results/rag_eval_20261211T0227Z/` (hybrid), `results/rag_eval_20261211T0311Z/` (dense). See A.4.
 
 ### A.3 To-do
@@ -81,6 +82,17 @@ Share of questions whose top-5 retrieved chunks include a passage containing the
 Hybrid never missed a passage that dense found. End-to-end on the 16 held-out questions (Qwen 2.5, RAG answers): key-fact recall **75% hybrid vs 59% dense**, correct behaviour **81% vs 69%**; hybrid better on 3 questions, worse on 0 (Wilcoxon p = 0.10 — too few questions to be significant). No-RAG recall on the same questions: 12%.
 
 Caveat: evaluation questions were written from the documents, so they share their wording, which favours keyword search; real users paraphrase, which favours embeddings. That is why hybrid (not BM25 alone) stays the default. A possible next step is to weight the keyword ranking more in the fusion — test it on a new question set, not these.
+
+### A.5 Train vs test accuracy (2026-12-11)
+
+SARIMA fitted on 2000–2015, tested one month ahead on 2016–2021 (parameters frozen). Train scores exclude a 13-month warm-up.
+
+| Set | Months | Mean cases | MAE | RMSE | R² | Seasonal-naive MAE |
+|---|---|---|---|---|---|---|
+| Train (2001-02 – 2015-12) | 179 | 35.5 | 14.3 | 21.5 | 0.50 | 20.3 |
+| Test (2016-01 – 2021-12) | 72 | 21.1 | 10.4 | 15.4 | 0.47 | 16.6 |
+
+No overfitting (R² 0.50 → 0.47). On test, SARIMA is 38% below the seasonal baseline and closer in 65% of months (Wilcoxon p = 0.0006). Outbreak accuracy (months > 77.5 cases) looks high — 90.5% train, 97.2% test — but always answering "no" scores 88.8% and 97.2%; recall is 7/20 on train and 0/2 on test. Use MAE/R² as the accuracy measures; report outbreak detection as a limitation. Details: [Model accuracy and data sources](https://claude.ai/artifact/LZV2cmw6LVozKYGiSu4MuE).
 
 ---
 
