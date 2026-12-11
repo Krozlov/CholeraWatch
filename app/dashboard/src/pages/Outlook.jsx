@@ -31,7 +31,7 @@ function TipCard() {
   const [title, text] = TIPS[i];
   return (
     <div className="card tip-card">
-      <Drip mood="low" size={64} />
+      <Drip mood="low" size={52} animate={false} />
       <div style={{ flex: 1 }}>
         <div className="kpi-title">Drip's tip</div>
         <div className="tip-title">{title}</div>
@@ -87,7 +87,7 @@ export default function Outlook() {
       <section className={`hero hero-${first.level}`} aria-labelledby="hero-month">
         <SkyScene level={first.level} />
         <div className="hero-mascot">
-          <Drip mood={first.level} size={80} />
+          <Drip mood={first.level} size={64} />
           <div className="bubble">{BUBBLE[first.level]}</div>
         </div>
         <div className="hero-grid">
@@ -119,7 +119,6 @@ export default function Outlook() {
       <div className="days">
         {data.outlook.map((m) => (
           <div className="card day" key={m.month}>
-            <span className="day-face"><Drip mood={m.level} size={30} animate={false} title={`${m.month_name}: ${m.level}`} /></span>
             <div className="day-name">{m.month_name}</div>
             <div className="day-year">{m.month.slice(0, 4)}</div>
             <div className="day-icon"><WeatherIcon level={m.level} size={44} /></div>
