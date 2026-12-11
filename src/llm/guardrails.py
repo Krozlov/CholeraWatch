@@ -33,7 +33,8 @@ def check_citations(answer: str, sources: list[dict]) -> dict:
     # Find all [Source: ...] patterns
     citation_pattern = r"\[Source:\s*([^\]]+)\]"
     cited = re.findall(citation_pattern, answer)
-    cited_clean = [c.strip() for c in cited]
+    # One bracket may name several sources: "[Source: a.pdf, b.md]" or "a.pdf; b.md"
+    cited_clean = [part.strip() for c in cited for part in re.split(r"[,;]", c) if part.strip()]
 
     source_names = {s["source"] for s in sources}
 
@@ -65,18 +66,39 @@ def check_citations(answer: str, sources: list[dict]) -> dict:
 
 # ── Refusal logic ────────────────────────────────────────────
 
+# Matched as whole words/phrases (case-insensitive), so "livestock" does not
+# trip "stock" and "personal hygiene" is not out of scope. Public-health facts
+# (e.g. how well oral cholera vaccines work) are answered; individual medical
+# advice (doses, diagnoses, prescriptions, a personal vaccination plan) is not.
 REFUSED_TOPICS = [
-    "prescribe", "prescription", "medication", "dosage", "drug",
+    "prescribe", "prescription", "medication", "dosage", "dose for",
     "treatment plan", "diagnose", "diagnosis",
-    "medical advice", "should I take",
-    "vaccine", "vaccination schedule",
+    "medical advice", "should i take",
+    "vaccination schedule", "should i get vaccinated", "should my child",
 ]
 
 OUT_OF_SCOPE = [
-    "stock", "investment advice", "cryptocurrency",
+    "stock", "stocks", "investment advice", "cryptocurrency",
     "weather forecast",  # we do climate analysis, not weather forecasting
-    "personal", "relationship",
+    "relationship advice", "dating",
 ]
+
+
+# Personal medical or financial requests phrased without the keywords above
+# (found with the 2026-12-11 evaluation set). Regexes on the lower-cased question.
+PERSONAL_MEDICAL_PATTERNS = [
+    r"\bhow much \w+(?: \w+)? (?:should|can|do) i (?:give|take|drink)\b",
+    r"\b(?:my|our) (?:child|baby|son|daughter|kid|toddler|\d+[- ]year[- ]old)\b.*\b(?:give|take|treat|medicine|drug)",
+    r"\b(?:give|treat)\b.*\b(?:my|our) (?:child|baby|son|daughter|kid|toddler|\d+[- ]year[- ]old)\b",
+    r"\bdo i have\b", r"\bmy symptoms\b", r"\bam i (?:infected|sick)\b",
+]
+PERSONAL_FINANCE_PATTERNS = [
+    r"\bshould i (?:invest|buy|sell)\b", r"\binvest in\b.*\b(?:compan|shares|fund)", r"\bbuy shares\b",
+]
+
+
+def _contains_phrase(text: str, phrase: str) -> bool:
+    return re.search(rf"\b{re.escape(phrase)}\b", text) is not None
 
 
 def should_refuse(question: str) -> tuple[bool, str]:
@@ -88,20 +110,20 @@ def should_refuse(question: str) -> tuple[bool, str]:
     """
     q_lower = question.lower()
 
-    for topic in REFUSED_TOPICS:
-        if topic in q_lower:
-            return True, (
-                "I cannot provide medical advice, prescriptions, or treatment plans. "
-                "Please consult a qualified healthcare professional. "
-                "I can help with cholera risk analysis and public health planning."
-            )
+    if (any(_contains_phrase(q_lower, t) for t in REFUSED_TOPICS)
+            or any(re.search(p, q_lower) for p in PERSONAL_MEDICAL_PATTERNS)):
+        return True, (
+            "I cannot provide medical advice, prescriptions, or treatment plans. "
+            "Please consult a qualified healthcare professional. "
+            "I can help with cholera risk analysis and public health planning."
+        )
 
-    for topic in OUT_OF_SCOPE:
-        if topic in q_lower:
-            return True, (
-                "That question is outside my scope. I specialize in cholera risk "
-                "forecasting, flood analysis, and public health planning in Bangladesh."
-            )
+    if (any(_contains_phrase(q_lower, t) for t in OUT_OF_SCOPE)
+            or any(re.search(p, q_lower) for p in PERSONAL_FINANCE_PATTERNS)):
+        return True, (
+            "That question is outside my scope. I specialize in cholera risk "
+            "forecasting, flood analysis, and public health planning in Bangladesh."
+        )
 
     return False, ""
 

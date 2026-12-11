@@ -22,7 +22,7 @@ data/boundaries/*.prj
 *.hdf5
 *.tif
 *.tiff
-models/
+/models/
 *.pkl
 *.joblib
 *.onnx

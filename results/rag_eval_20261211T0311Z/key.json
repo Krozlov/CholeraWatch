@@ -1,0 +1,66 @@
+{
+ "h01": {
+  "A": "rag",
+  "B": "no_rag"
+ },
+ "h02": {
+  "B": "rag",
+  "A": "no_rag"
+ },
+ "h03": {
+  "A": "rag",
+  "B": "no_rag"
+ },
+ "h04": {
+  "B": "rag",
+  "A": "no_rag"
+ },
+ "h05": {
+  "B": "rag",
+  "A": "no_rag"
+ },
+ "h06": {
+  "B": "rag",
+  "A": "no_rag"
+ },
+ "h07": {
+  "A": "rag",
+  "B": "no_rag"
+ },
+ "h08": {
+  "B": "rag",
+  "A": "no_rag"
+ },
+ "h09": {
+  "B": "rag",
+  "A": "no_rag"
+ },
+ "h10": {
+  "B": "rag",
+  "A": "no_rag"
+ },
+ "h11": {
+  "B": "rag",
+  "A": "no_rag"
+ },
+ "h12": {
+  "A": "rag",
+  "B": "no_rag"
+ },
+ "h13": {
+  "A": "rag",
+  "B": "no_rag"
+ },
+ "h14": {
+  "B": "rag",
+  "A": "no_rag"
+ },
+ "h15": {
+  "B": "rag",
+  "A": "no_rag"
+ },
+ "h16": {
+  "B": "rag",
+  "A": "no_rag"
+ }
+}

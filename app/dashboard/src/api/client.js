@@ -71,3 +71,20 @@ export async function fetchWorldBankProjects() {
     return { projects: [], error: err.message };
   }
 }
+
+// ── Real monthly series (icddr,b, 2000–2021) ──────────────────
+
+async function getJson(path) {
+  try {
+    const res = await fetch(path);
+    const body = await res.json();
+    if (!res.ok) return { error: body.detail || `HTTP ${res.status}` };
+    return body;
+  } catch (err) {
+    return { error: 'Backend unreachable — start the FastAPI server (uvicorn app.api.main:app --port 8000).' };
+  }
+}
+
+export const fetchMonthlyHistory = () => getJson(`${API_BASE}/monthly/history`);
+export const fetchMonthlyForecast = (months = 3) => getJson(`${API_BASE}/monthly/forecast?months=${months}`);
+export const fetchMonthlyFindings = () => getJson(`${API_BASE}/monthly/findings`);

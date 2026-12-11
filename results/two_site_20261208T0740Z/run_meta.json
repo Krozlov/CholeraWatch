@@ -1,0 +1,61 @@
+{
+  "data_source": "icddrb_das2023_supp_table3",
+  "is_synthetic": false,
+  "created_utc": "20261208T0740Z",
+  "n_months": 264,
+  "sites": [
+    "combined"
+  ],
+  "date_range": [
+    "2000-01-01",
+    "2021-12-01"
+  ],
+  "leads_months": [
+    1,
+    2,
+    3
+  ],
+  "split": {
+    "min_train_weeks": 60,
+    "test_weeks": 3,
+    "step_weeks": 3
+  },
+  "configs": [
+    "local",
+    "+idx",
+    "+idx+level"
+  ],
+  "best_config": "xgboost[local]",
+  "local_climate_features": [
+    "precipitation_mm",
+    "temp_c",
+    "rh_pct",
+    "rainfall_lag_1",
+    "rainfall_lag_2",
+    "rainfall_lag_3",
+    "rainfall_cumulative_3p",
+    "temp_anomaly",
+    "rh_lag_1"
+  ],
+  "index_features": [
+    "nino34_anom_lag_1",
+    "nino34_anom_lag_2",
+    "nino34_anom_lag_3",
+    "nino34_anom_lag_4",
+    "nino34_anom_lag_5",
+    "nino34_anom_lag_6",
+    "nino34_anom_lag_7",
+    "dmi_lag_1",
+    "dmi_lag_2",
+    "dmi_lag_3",
+    "dmi_lag_4",
+    "dmi_lag_5",
+    "dmi_lag_6",
+    "dmi_lag_7"
+  ],
+  "saved_models": [
+    "two_site_xgboost_1m",
+    "two_site_xgboost_2m",
+    "two_site_xgboost_3m"
+  ]
+}

@@ -9,6 +9,9 @@ Endpoints:
     POST /api/chat        — RAG chatbot question
     GET  /api/districts   — list of districts with latest risk
     GET  /api/worldbank   — World Bank projects overlay data
+    GET  /api/monthly/history   — real monthly series + SARIMA backtest
+    GET  /api/monthly/forecast  — SARIMA forecast with interval and risk level
+    GET  /api/monthly/findings  — model comparison + lag analysis results
 """
 
 import logging
@@ -544,6 +547,36 @@ def text_signals():
     return {"data": df.to_dict(orient="records"), "count": len(df)}
 
 
+# ── Real monthly series (icddr,b) ────────────────────────────
+
+def _monthly(fn, *args):
+    from src.models import monthly_service as ms
+    try:
+        return getattr(ms, fn)(*args)
+    except ms.MonthlyDataMissing as e:
+        raise HTTPException(status_code=503, detail=f"Real monthly data not available: {e}")
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@app.get("/api/monthly/history")
+def monthly_history():
+    """Observed monthly confirmed cholera (2000–2021), climate, and SARIMA backtest."""
+    return _monthly("history")
+
+
+@app.get("/api/monthly/forecast")
+def monthly_forecast(months: int = 3):
+    """SARIMA forecast beyond the last observed month, with 90% interval and risk level."""
+    return _monthly("forecast", months)
+
+
+@app.get("/api/monthly/findings")
+def monthly_findings():
+    """Model comparison and climate lag analysis from the latest saved results."""
+    return _monthly("findings")
+
+
 # ── World Bank overlay ───────────────────────────────────────
 
 @app.get("/api/worldbank")
@@ -563,6 +596,20 @@ def worldbank_projects():
         projects = json.load(f)
 
     return {"projects": projects, "count": len(projects)}
+
+
+# ── Built dashboard (server deployment) ─────────────────────
+# Registered last so it never shadows an API route. No-op without a build.
+
+def _mount_dashboard() -> None:
+    import os
+    from app.api.static_dashboard import mount_dashboard
+    dist = Path(os.getenv("DASHBOARD_DIST", Path(__file__).resolve().parents[1] / "dashboard" / "dist"))
+    if mount_dashboard(app, dist):
+        logger.info("Serving dashboard from %s", dist)
+
+
+_mount_dashboard()
 
 
 # ── Entry point ──────────────────────────────────────────────

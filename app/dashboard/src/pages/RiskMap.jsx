@@ -1,3 +1,4 @@
+import DemoBanner from '../components/DemoBanner';
 import React, { useState, useEffect } from 'react';
 import { fetchDistricts, runForecast } from '../api/client';
 import { MapPin, Calendar, Info, Play } from 'lucide-react';
@@ -44,6 +45,7 @@ export default function RiskMap() {
 
   return (
     <div>
+      <DemoBanner />
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
         <div>
           <h2>District Cholera / AWD Risk Choropleth</h2>

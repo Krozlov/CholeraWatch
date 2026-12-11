@@ -29,7 +29,7 @@ def load_documents(source_dir: Path | None = None) -> list[dict]:
     """
     Load all text documents from the sources directory.
 
-    Supports: .txt, .md, .pdf (via PyPDF2 if available).
+    Supports: .txt, .md, .pdf (via pypdf). README files are skipped.
     Returns list of dicts: {text, source, filename}.
     """
     source_dir = source_dir or SOURCES_DIR
@@ -40,23 +40,37 @@ def load_documents(source_dir: Path | None = None) -> list[dict]:
         return docs
 
     for path in sorted(source_dir.iterdir()):
+        if path.stem.lower() == "readme":
+            continue  # folder notes, not a source to cite
         if path.suffix in (".txt", ".md"):
             text = path.read_text(encoding="utf-8", errors="replace")
             docs.append({"text": text, "source": str(path), "filename": path.name})
 
         elif path.suffix == ".pdf":
-            try:
-                from PyPDF2 import PdfReader
-                reader = PdfReader(str(path))
-                text = "\n".join(page.extract_text() or "" for page in reader.pages)
+            text = _read_pdf(path)
+            if text:
                 docs.append({"text": text, "source": str(path), "filename": path.name})
-            except ImportError:
-                logger.warning("PyPDF2 not installed — skipping %s", path.name)
-            except Exception as e:
-                logger.warning("Failed to read PDF %s: %s", path.name, e)
 
     logger.info("Loaded %d documents from %s", len(docs), source_dir)
     return docs
+
+
+def _read_pdf(path: Path) -> str:
+    """Extract PDF text with pypdf (preferred) or PyPDF2; empty string if neither works."""
+    try:
+        from pypdf import PdfReader
+    except ImportError:
+        try:
+            from PyPDF2 import PdfReader
+        except ImportError:
+            logger.warning("pypdf not installed — skipping %s (pip install pypdf)", path.name)
+            return ""
+    try:
+        reader = PdfReader(str(path))
+        return "\n".join(page.extract_text() or "" for page in reader.pages)
+    except Exception as e:  # corrupt or encrypted PDF
+        logger.warning("Failed to read PDF %s: %s", path.name, e)
+        return ""
 
 
 def chunk_text(text: str, chunk_size: int = 500, overlap: int = 100) -> list[str]:
@@ -170,6 +184,21 @@ def get_vector_store() -> "chromadb.Collection":
 
 # ── Retrieval ────────────────────────────────────────────────
 
+_BM25_CACHE: dict = {}
+
+
+def _keyword_index(collection):
+    """BM25 index over every chunk in the collection, cached per collection size."""
+    from src.llm.keyword_search import BM25
+    key = (collection.name, collection.count())
+    if key not in _BM25_CACHE:
+        data = collection.get(include=["documents", "metadatas"])
+        _BM25_CACHE.clear()
+        _BM25_CACHE[key] = (data["ids"], data["documents"], data["metadatas"], BM25(data["documents"]))
+    return _BM25_CACHE[key]
+
+
+# ── Alternative: weighted dense + TF-IDF (contributed on main) ──
 
 def _dense_retrieve(query: str, collection, n_results: int) -> list[dict]:
     embed_model = get_embedding_model()
@@ -225,7 +254,10 @@ def hybrid_retrieve(
     dense_weight: float = 0.65,
 ) -> list[dict]:
     """
-    Hybrid retrieval: dense ChromaDB + sparse TF-IDF, merged by source+text key (Proposal §11).
+    Alternative hybrid retrieval: dense ChromaDB + sparse TF-IDF, merged by a
+    weighted score (Proposal §11). Selected with RAG_RETRIEVAL=weighted; the
+    default "hybrid" method (BM25 + embeddings, reciprocal rank fusion) is the
+    one evaluated in the report.
     """
     if collection is None:
         collection = get_vector_store()
@@ -250,20 +282,73 @@ def retrieve(
     query: str,
     collection=None,
     n_results: int = 5,
-    hybrid: bool = True,
+    method: str | None = None,
+    candidates: int = 20,
+    rerank: bool | None = None,
 ) -> list[dict]:
     """
-    Retrieve relevant chunks. Default: hybrid dense + sparse (H4 / Feldman et al. 2026).
-    """
-    if hybrid:
-        try:
-            return hybrid_retrieve(query, collection=collection, n_results=n_results)
-        except Exception as e:
-            logger.warning("Hybrid retrieval failed (%s); using dense only.", e)
+    Retrieve the most relevant chunks for a query.
 
+    rerank: re-order the top ``candidates`` with a cross-encoder before keeping
+        ``n_results`` (src/llm/rerank.py). Default from RAG_RERANK ("1" = on), else off.
+
+    method:
+        "hybrid" (default) — dense (embedding) and BM25 keyword rankings merged
+                             by reciprocal rank fusion; finds exact terms in
+                             long PDFs that embeddings alone miss.
+        "dense"            — embedding similarity only (the original behaviour).
+        "bm25"             — keyword ranking only.
+    Default comes from the RAG_RETRIEVAL environment variable, else "hybrid".
+
+    Returns list of dicts: {text, source, score, rank_source}; score is the
+    cosine similarity for dense hits and 0 for keyword-only hits.
+    """
+    import os
+    from src.llm.keyword_search import reciprocal_rank_fusion
+
+    method = (method or os.getenv("RAG_RETRIEVAL", "hybrid")).lower()
+    if method not in {"hybrid", "dense", "bm25", "weighted"}:
+        raise ValueError(f"Unknown retrieval method: {method}")
+    if method == "weighted":
+        return hybrid_retrieve(query, collection=collection, n_results=n_results)
     if collection is None:
         collection = get_vector_store()
-    return _dense_retrieve(query, collection, n_results)
+
+    if rerank is None:
+        rerank = os.getenv("RAG_RERANK", "0").strip().lower() in {"1", "true", "yes", "on"}
+    ids, docs, metas, bm25 = _keyword_index(collection)
+    pos = {cid: i for i, cid in enumerate(ids)}
+    dense_rank, dense_sim = [], {}
+
+    if method in {"hybrid", "dense"}:
+        embed_model = get_embedding_model()
+        query_embedding = embed_model.encode([query]).tolist()
+        k = min(candidates if (method != "dense" or rerank) else n_results, len(ids))
+        results = collection.query(query_embeddings=query_embedding, n_results=k,
+                                   include=["distances"])
+        for cid, dist in zip(results["ids"][0], results["distances"][0]):
+            dense_rank.append(pos[cid])
+            dense_sim[pos[cid]] = 1 - dist   # cosine distance -> similarity
+
+    keep = candidates if rerank else n_results
+
+    if method == "dense":
+        order = dense_rank
+    elif method == "bm25":
+        order = bm25.top(query, keep)
+    else:
+        order = reciprocal_rank_fusion([dense_rank, bm25.top(query, candidates)])
+
+    hits = [{
+        "text": docs[i],
+        "source": (metas[i] or {}).get("source", "unknown"),
+        "score": float(dense_sim.get(i, 0.0)),
+        "rank_source": "dense" if i in dense_sim else "keyword",
+    } for i in order[:keep]]
+    if rerank:
+        from src.llm.rerank import rerank as _rerank
+        hits = _rerank(query, hits, n_results)
+    return hits[:n_results]
 
 
 # ── LLM generation via Ollama ────────────────────────────────
@@ -317,7 +402,9 @@ RULES:
 2. Cite your sources using [Source: filename] after each claim.
 3. If the context does not contain enough information, say so clearly.
 4. Never invent statistics, case numbers, or dates not in the context.
-5. This is decision support only — not medical or official guidance."""
+5. If a passage from cholerawatch_forecast_api is given, quote its numbers, interval
+   and caveats exactly, including that the data end in December 2021.
+6. This is decision support only — not medical or official guidance."""
 
 
 def ask(
@@ -325,6 +412,7 @@ def ask(
     n_results: int = 5,
     collection=None,
     model: str | None = None,
+    ground_forecasts: bool = True,
 ) -> dict:
     """
     Full RAG pipeline: retrieve relevant chunks → generate cited answer.
@@ -338,13 +426,17 @@ def ask(
     Returns:
         Dict with 'answer', 'sources', 'context_used'.
     """
-    # Retrieve
+    # Retrieve; forecast questions also get the model's own forecast as a passage
+    from src.llm.forecast_context import forecast_source
     sources = retrieve(question, collection=collection, n_results=n_results)
+    fc = forecast_source(question) if ground_forecasts else None
+    if fc is not None:
+        sources = [fc] + sources
 
     # Build context
     context_parts = []
     for i, src in enumerate(sources, 1):
-        context_parts.append(f"[{i}] (Source: {src['source']}, relevance: {src['score']:.2f})\n{src['text']}")
+        context_parts.append(f"[{i}] (Source: {src['source']})\n{src['text']}")
     context = "\n\n---\n\n".join(context_parts)
 
     # Build prompt

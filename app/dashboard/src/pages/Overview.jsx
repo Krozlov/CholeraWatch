@@ -1,164 +1,114 @@
 import React, { useEffect, useState } from 'react';
 import StatCard from '../components/StatCard';
-import { fetchDistricts, runForecast } from '../api/client';
-import { AlertTriangle, Droplets, CloudRain, ShieldCheck } from 'lucide-react';
+import Notice from '../components/Notice';
+import ForecastChart from '../components/ForecastChart';
+import { fetchMonthlyHistory, fetchMonthlyForecast } from '../api/client';
+import { TrendingUp, Info } from 'lucide-react';
+
+const RISK_BADGE = { low: 'success', moderate: 'info', high: 'warning', very_high: 'danger' };
+const riskWord = (r) => (r ? r.replace('_', ' ').toUpperCase() : '—');
+const monthName = (ym) => new Date(`${ym}-01T00:00:00Z`).toLocaleString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 export default function Overview() {
-  const [districts, setDistricts] = useState([]);
-  const [forecast, setForecast] = useState(null);
+  const [history, setHistory] = useState(null);
+  const [fc, setFc] = useState(null);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    fetchDistricts().then((res) => {
-      if (res.offline || res.error) {
-        setError('Backend unreachable — start the FastAPI server to load live data.');
-        return;
-      }
-      const list = res.districts || [];
-      setDistricts(list);
-      if (list.length > 0) {
-        runForecast(list[0].name, 4).then(setForecast);
-      }
+    Promise.all([fetchMonthlyHistory(), fetchMonthlyForecast(3)]).then(([h, f]) => {
+      if (h.error || f.error) { setError(h.error || f.error); return; }
+      setHistory(h); setFc(f);
     });
   }, []);
 
-  const highRiskCount = districts.filter(d => d.risk === 'high' || d.risk === 'very_high').length;
-  const isSynthetic = forecast?.data_source === 'synthetic_benchmark';
-  const horizonMismatch = forecast && forecast.horizon_matched === false;
-  const topDistrict = districts[0];
+  if (error) return <Notice kind="error">{error}</Notice>;
+  if (!history || !fc) return <p className="muted">Loading real monthly data…</p>;
+
+  const next = fc.forecast[0];
+  const last = history.months.at(-1);
+  const bt = history.backtest;
+  const gain = ((1 - bt.mae_sarima / bt.mae_seasonal_naive) * 100).toFixed(0);
 
   return (
     <div>
-      {(isSynthetic || error) && (
-        <div style={{
-          marginBottom: '1rem',
-          padding: '0.85rem 1rem',
-          borderRadius: '8px',
-          borderLeft: '4px solid var(--warning)',
-          background: '#0f172a',
-          fontSize: '0.85rem',
-        }}>
-          {error || 'Showing synthetic benchmark data. Forecasts here are a pipeline demonstration, not real-world cholera predictions.'}
-        </div>
-      )}
+      <Notice>
+        Real data: monthly culture-confirmed <em>V. cholerae</em> O1 at icddr,b hospitals, {monthName(history.first_month)}–{monthName(history.last_month)} (Das et al., 2023).
+        Forecasts start after the last observed month, so they cover early 2022, not today.
+      </Notice>
 
       <div className="grid-kpi">
         <StatCard
-          title="National Risk Status"
-          value={districts.length === 0 ? '—' : highRiskCount > 12 ? 'ELEVATED' : highRiskCount > 4 ? 'GUARDED' : 'LOW'}
-          subtext={
-            districts.length === 0
-              ? 'No data loaded'
-              : `${highRiskCount} of ${districts.length} districts at high or very-high risk`
-          }
-          badge={districts.length === 0 ? 'No data' : 'Model-derived'}
-          badgeType={districts.length === 0 ? 'info' : highRiskCount > 12 ? 'danger' : 'success'}
+          title={`Forecast · ${monthName(next.month)}`}
+          value={`${next.predicted_cases.toFixed(0)} cases`}
+          subtext={`90% interval ${next.lower.toFixed(0)}–${next.upper.toFixed(0)}`}
+          badge={riskWord(next.risk_level)}
+          badgeType={RISK_BADGE[next.risk_level]}
         />
         <StatCard
-          title="Highest-Risk District"
-          value={topDistrict ? topDistrict.name : '—'}
-          subtext={topDistrict ? `${topDistrict.division} Division · ${topDistrict.predictedCases} projected cases` : 'No data loaded'}
-          badge={topDistrict ? topDistrict.risk.replace('_', ' ').toUpperCase() : 'No data'}
-          badgeType={topDistrict && topDistrict.risk === 'very_high' ? 'danger' : 'warning'}
+          title={`Last observed · ${monthName(last.date)}`}
+          value={`${last.cases} cases`}
+          subtext={`Same month a year earlier: ${history.months.at(-13).cases}`}
+          badge="Observed"
+          badgeType="info"
         />
         <StatCard
-          title="Forecast Horizon"
-          value={forecast ? `+${forecast.lead_weeks} wk` : '—'}
-          subtext={
-            forecast
-              ? horizonMismatch
-                ? `Active model trained for ${forecast.model_horizon_weeks}w (horizon mismatch)`
-                : `Model: ${forecast.model_name}`
-              : 'No model loaded'
-          }
-          badge={forecast ? (forecast.model_name || 'model') : 'No model'}
-          badgeType={horizonMismatch ? 'warning' : 'info'}
+          title="Backtest accuracy"
+          value={`±${bt.mae_sarima.toFixed(1)}`}
+          subtext={`Mean error, cases/month, ${bt.start}–${bt.end}. Seasonal naive: ±${bt.mae_seasonal_naive.toFixed(1)}`}
+          badge={`${gain}% lower error`}
+          badgeType="success"
         />
         <StatCard
-          title="Data Provenance"
-          value={
-            forecast?.data_source === 'synthetic_benchmark'
-              ? 'Synthetic'
-              : forecast?.data_source === 'observed'
-                ? 'Observed'
-                : '—'
-          }
-          subtext={
-            forecast?.data_source === 'synthetic_benchmark'
-              ? 'Pipeline demo only — not real surveillance'
-              : forecast?.data_source === 'observed'
-                ? 'Real ingested panel'
-                : 'No panel loaded'
-          }
-          badge={forecast?.data_source === 'observed' ? 'Validated' : 'Demo'}
-          badgeType={forecast?.data_source === 'observed' ? 'success' : 'warning'}
+          title="Model"
+          value="SARIMA"
+          subtext="Best of 6 models in leak-free cross-validation"
+          badge="Seasonal"
+          badgeType="info"
         />
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '1.5rem', marginBottom: '1.5rem' }}>
+      <div className="card" style={{ marginBottom: '1.5rem' }}>
+        <h3 style={{ marginBottom: '0.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <TrendingUp size={20} color="var(--primary)" /> Monthly confirmed cholera, backtest and forecast
+        </h3>
+        <p className="muted small" style={{ marginBottom: '0.75rem' }}>
+          Last 6 years shown. Hover for values. {bt.description}
+        </p>
+        <ForecastChart months={history.months} forecast={fc.forecast} showLast={72} />
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: '3fr 2fr', gap: '1.5rem' }}>
         <div className="card">
-          <h3 style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <AlertTriangle size={20} color="var(--warning)" /> Priority District Watchlist (Week 38)
-          </h3>
+          <h3 style={{ marginBottom: '1rem' }}>Next {fc.forecast.length} months</h3>
           <div className="table-container">
             <table>
               <thead>
-                <tr>
-                  <th>District</th>
-                  <th>Division</th>
-                  <th>Risk Tier</th>
-                  <th>Predicted AWD Cases</th>
-                  <th>Flood Exposure Index</th>
-                </tr>
+                <tr><th>Month</th><th>Forecast</th><th>90% interval</th><th>Same month last year</th><th>Risk</th></tr>
               </thead>
               <tbody>
-                {districts.map((d) => (
-                  <tr key={d.name}>
-                    <td style={{ fontWeight: 600 }}>{d.name}</td>
-                    <td style={{ color: 'var(--text-muted)' }}>{d.division}</td>
-                    <td>
-                      <span className={`badge badge-${d.risk === 'very_high' ? 'danger' : d.risk === 'high' ? 'warning' : 'info'}`}>
-                        {d.risk.replace('_', ' ').toUpperCase()}
-                      </span>
-                    </td>
-                    <td style={{ fontWeight: 700 }}>{d.predictedCases}</td>
-                    <td>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <div style={{ width: '100px', height: '8px', background: '#334155', borderRadius: '4px', overflow: 'hidden' }}>
-                          <div style={{ width: `${d.floodIndex * 100}%`, height: '100%', background: d.floodIndex > 0.7 ? 'var(--danger)' : 'var(--primary)' }} />
-                        </div>
-                        <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{(d.floodIndex * 100).toFixed(0)}%</span>
-                      </div>
-                    </td>
+                {fc.forecast.map((r) => (
+                  <tr key={r.month}>
+                    <td style={{ fontWeight: 600 }}>{monthName(r.month)}</td>
+                    <td style={{ fontWeight: 700 }}>{r.predicted_cases.toFixed(1)}</td>
+                    <td className="muted">{r.lower.toFixed(0)}–{r.upper.toFixed(0)}</td>
+                    <td>{r.same_month_last_year}</td>
+                    <td><span className={`badge badge-${RISK_BADGE[r.risk_level]}`}>{riskWord(r.risk_level)}</span></td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          <p className="muted small" style={{ marginTop: '0.75rem' }}>{fc.risk_reference}</p>
         </div>
 
         <div className="card">
-          <h3 style={{ marginBottom: '1rem' }}>Active Advisory Bulletins</h3>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div style={{ padding: '0.85rem', background: '#0f172a', borderRadius: '8px', borderLeft: '4px solid var(--danger)' }}>
-              <div style={{ fontWeight: 600, fontSize: '0.9rem', marginBottom: '0.25rem' }}>Sylhet & Sunamganj Inundation</div>
-              <div style={{ fontSize: '0.825rem', color: 'var(--text-muted)' }}>
-                Surma and Kushiyara river discharge at 95th percentile. AWD transmission probability increased by 2.4x.
-              </div>
-            </div>
-            <div style={{ padding: '0.85rem', background: '#0f172a', borderRadius: '8px', borderLeft: '4px solid var(--warning)' }}>
-              <div style={{ fontWeight: 600, fontSize: '0.9rem', marginBottom: '0.25rem' }}>Kurigram Brahmaputra Surge</div>
-              <div style={{ fontSize: '0.825rem', color: 'var(--text-muted)' }}>
-                Downstream inundation expected within 5-7 days. Preposition ORS and clean water purification tablets.
-              </div>
-            </div>
-            <div style={{ padding: '0.85rem', background: '#0f172a', borderRadius: '8px', borderLeft: '4px solid var(--info)' }}>
-              <div style={{ fontWeight: 600, fontSize: '0.9rem', marginBottom: '0.25rem' }}>RIVER Project Shelter Status</div>
-              <div style={{ fontSize: '0.825rem', color: 'var(--text-muted)' }}>
-                World Bank supported multipurpose shelters operational in 14 target districts with solar WASH filtration.
-              </div>
-            </div>
-          </div>
+          <h3 style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <Info size={18} color="var(--info)" /> Read this before using the numbers
+          </h3>
+          <ul style={{ paddingLeft: '1.1rem', display: 'flex', flexDirection: 'column', gap: '0.6rem', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+            {fc.caveats.map((c) => <li key={c}>{c}</li>)}
+          </ul>
+          <p className="muted small" style={{ marginTop: '0.75rem' }}>Model: {fc.model}.</p>
         </div>
       </div>
     </div>

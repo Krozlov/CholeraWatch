@@ -1,0 +1,11 @@
+{
+  "model": "SARIMA(1, 0, 1)x(1, 0, 1, 12) on log1p counts",
+  "cases_file": "data/raw/icddrb_monthly_cholera.csv",
+  "fit_end": "2015-12",
+  "train_period": "2001-02 to 2015-12",
+  "test_period": "2016-01 to 2021-12",
+  "warmup_months_excluded": 13,
+  "wilcoxon_p_sarima_vs_seasonal_naive_test": 0.0005817827417015073,
+  "share_test_months_sarima_closer": 0.6527777777777778,
+  "outbreak_threshold_cases": 77.50000000000003
+}

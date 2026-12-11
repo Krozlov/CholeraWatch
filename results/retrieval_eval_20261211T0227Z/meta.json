@@ -1,0 +1,9 @@
+{
+ "k": 5,
+ "methods": [
+  "dense",
+  "bm25",
+  "hybrid"
+ ],
+ "created_utc": "20261211T0227Z"
+}
