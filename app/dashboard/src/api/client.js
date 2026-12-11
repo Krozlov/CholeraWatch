@@ -89,6 +89,12 @@ export const fetchMonthlyHistory = () => getJson(`${API_BASE}/monthly/history`);
 export const fetchMonthlyForecast = (months = 3) => getJson(`${API_BASE}/monthly/forecast?months=${months}`);
 export const fetchMonthlyFindings = () => getJson(`${API_BASE}/monthly/findings`);
 
+// ── Real annual district data (BBS 2017–2020) ────────────────
+
+export const fetchDistrictAnnual = (year) =>
+  getJson(`${API_BASE}/district-annual${year ? `?year=${year}` : ''}`);
+export const fetchBoundaries = () => getJson(`${API_BASE}/boundaries`);
+
 export async function fetchLiveOutlook(months = 3) {
   try {
     const res = await fetch(`${API_BASE}/live/outlook?months=${months}`);
