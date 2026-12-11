@@ -4,9 +4,9 @@
 
 ---
 
-## A. Current status (updated 2026-12-11, 15:00)
+## A. Current status (updated 2026-12-11, 17:00)
 
-**Overall: about 85% complete.** The analysis, dashboard and chatbot are built and tested on real data; what remains is mostly evaluation runs, grading, writing and presentation.
+**Overall: about 95% complete.** The analysis, dashboard and chatbot are built and tested on real data; what remains is mostly evaluation runs, grading, writing and presentation.
 
 | Part | Status | Done | What is left |
 |---|---|---|---|
@@ -14,7 +14,7 @@
 | Forecast models and evaluation | Leak-free CV; SARIMA best of 9 models incl. ETS, Prophet, LSTM; interval scoring; climate adds no skill; lag analysis done | ~98% | Re-run only if new data arrives |
 | Backend API | `/api/monthly/*` serve real forecasts, backtest and results | ~90% | Old district endpoints still synthetic (labelled) |
 | Dashboard | Overview, Trends, Evidence on real data; 4 demo pages labelled | ~85% | Rebuild `dist/` if serving the built version |
-| Chatbot (RAG) | Hybrid retrieval, optional reranker, forecast-grounded answers, stricter guardrails; 104-question test set; blind AI grader script | ~90% | Run v2 evaluation + AI grading on PC |
+| Chatbot (RAG) | Hybrid retrieval, optional reranker, forecast-grounded answers, stricter guardrails; evaluated on 104 questions with blind AI grading (A.7) | ~97% | Optional human spot-check |
 | Report and presentation | Full report drafted (Claude Doc), technical report, 4 figures, 4 screenshots | ~60% | Course code, blind grading result, add retrieval comparison, slides |
 | Tests | **104 passing** | — | — |
 
@@ -56,13 +56,13 @@
 ### A.3 To-do
 
 **Deploy on NGW** (scripts added 2026-12-11; nothing deployed yet)
-- [ ] Commit, then on your PC: `.\scripts\deploy_ngw.ps1` (builds the dashboard, copies code + `data/raw` + `dist` to `~/CholeraWatch` on ngw, runs setup there)
-- [ ] Start: `ssh ngw "cd ~/CholeraWatch && bash scripts/ngw_server.sh start"`; open the tunnel (`.\scripts\ngw-tunnel.ps1`) and browse to http://localhost:8000
-- [ ] Chatbot evaluation on the server (no tunnel needed): `ssh ngw "cd ~/CholeraWatch && bash scripts/ngw_server.sh eval"`; check with `... ngw_server.sh evallog`; copy results back with `scp -r ngw:~/CholeraWatch/results/rag_eval_* results/`
+- [x] ~~Deployed 2026-12-11~~ (`~/CholeraWatch` on ngw, API + dashboard on 127.0.0.1:8000, 104 tests pass there). Redeploy after changes: commit, then `.\scripts\deploy_ngw.ps1`. Was: on your PC: `.\scripts\deploy_ngw.ps1` (builds the dashboard, copies code + `data/raw` + `dist` to `~/CholeraWatch` on ngw, runs setup there)
+- [x] Start: `ssh ngw "cd ~/CholeraWatch && bash scripts/ngw_server.sh start"`; open the tunnel (`.\scripts\ngw-tunnel.ps1`) and browse to http://localhost:8000
+- [x] ~~Chatbot evaluation on the server~~ — done 2026-12-11, see A.7. Chatbot evaluation on the server (no tunnel needed): `ssh ngw "cd ~/CholeraWatch && bash scripts/ngw_server.sh eval"`; check with `... ngw_server.sh evallog`; copy results back with `scp -r ngw:~/CholeraWatch/results/rag_eval_* results/`
 
 **Runs on your PC**
 - [x] ~~Rebuild index, retrieval check, held-out runs (hybrid and dense)~~ — done 2026-12-11
-- [ ] Chatbot v2 evaluation (about 1–2 hours in total; tunnel open, `.venv-local` active):
+- [x] ~~Chatbot v2 evaluation~~ — run on the server instead (A.7). Was: (about 1–2 hours in total; tunnel open, `.venv-local` active):
   ```powershell
   python chatbot.py --build-index
   python scripts/evaluate_rag.py run --questions data/eval/rag_eval_questions_v2.jsonl
@@ -127,6 +127,22 @@ Same 66–67 leak-free folds per lead as the main experiment. MAE in cases/month
 | LSTM | 24.2 (worse, 0.038) | 33.2 | 26.5 | — | — |
 
 SARIMA is best or tied at every lead and has the best probabilistic scores; Prophet's 3-month edge over SARIMA is not significant (p = 0.79). The LSTM is significantly worse than even seasonal naive: 264 points are too few for a neural network. All 80% intervals are too narrow (nominal 80%).
+
+### A.7 Chatbot evaluation, 104 questions (2026-12-11, on ngw)
+
+Runs: `results/rag_eval_20261211T0808Z/` (hybrid) and `results/rag_eval_20261211T0832Z/` (hybrid + reranker), both graded blind by Qwen 2.5 (`grading_sheet_llm_qwen2.5-14b.csv`); log in `results/eval_v2_log.txt`.
+
+| | With retrieval | Without |
+|---|---|---|
+| Correct behaviour | **90%** | 43% |
+| Key-fact recall (answerable) | **0.85** | 0.24 |
+| Graded correctness (0–2) | **1.78** | 1.09 (p < 0.001) |
+| Graded faithfulness (0–2) | **1.83** | 1.56 (p < 0.001) |
+| Answers with an invented fact | 1 | 7 |
+
+- Forecast questions answered correctly 83% (0% without retrieval); paper questions weakest (correctness 1.50 vs 0.80, p = 0.09).
+- Reranker: no overall gain (recall 0.87 vs 0.85, p = 0.51; correctness p = 0.79); helps paper/findings, hurts paraphrases → stays off by default.
+- AI grader vs Claude's earlier grades (48 old answers): correctness κ = 0.78 (substantial), faithfulness κ = 0.48 (moderate). Same model wrote and graded the answers: stated as a limitation.
 
 ---
 

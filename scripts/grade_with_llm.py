@@ -92,7 +92,7 @@ def grade_sheet(sheet: pd.DataFrame, ask, retries: int = 2) -> pd.DataFrame:
                 last_err = e
         else:
             raise SystemExit(f"Row {row['id']}/{row['label']}: {last_err}")
-        print(f"  {row['id']} {row['label']}: faithful={out.at[i, 'faithful']} correct={out.at[i, 'correct']}")
+        print(f"  {row['id']} {row['label']}: faithful={out.at[i, 'faithful']} correct={out.at[i, 'correct']}", flush=True)
     out["faithful"] = out["faithful"].astype(int)
     out["correct"] = out["correct"].astype(int)
     return out
@@ -109,7 +109,7 @@ def main() -> None:
     d = a.dir if a.dir.is_absolute() else ROOT / a.dir
     sheet = pd.read_csv(d / "grading_sheet.csv")
     model = a.model or OLLAMA_MODEL
-    print(f"Grading {len(sheet)} answers in {d.name} with {model} (blind: key.json is not read)")
+    print(f"Grading {len(sheet)} answers in {d.name} with {model} (blind: key.json is not read)", flush=True)
 
     def ask(prompt: str) -> str:
         return query_ollama(prompt, model=model, system_prompt=GRADER_SYSTEM, temperature=0.0)
