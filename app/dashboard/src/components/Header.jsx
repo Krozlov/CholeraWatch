@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import { Droplets, Moon, Sun } from 'lucide-react';
 import { fetchHealth } from '../api/client';
 
@@ -14,10 +14,6 @@ const MAIN = [
   { to: '/investment', label: 'World Bank' },
 ];
 
-// Illustrative pages that need data the project does not have.
-const DEMOS = [
-  { to: '/scenario', label: 'What-if scenario' },
-];
 
 function useTheme() {
   const [theme, setTheme] = useState(() => document.documentElement.getAttribute('data-theme') || 'light');
@@ -31,7 +27,6 @@ function useTheme() {
 export default function Header() {
   const [online, setOnline] = useState(null);
   const [theme, toggleTheme] = useTheme();
-  const location = useLocation();
   useEffect(() => { fetchHealth().then((r) => setOnline(r.status === 'ok')); }, []);
 
   return (
@@ -47,13 +42,6 @@ export default function Header() {
               {i.label}
             </NavLink>
           ))}
-          <details className="nav-more" key={location.pathname}>
-            <summary>Demos ▾</summary>
-            <div className="nav-more-menu">
-              <div className="nav-more-note">Original district design · synthetic data</div>
-              {DEMOS.map((i) => <NavLink key={i.to} to={i.to}>{i.label}</NavLink>)}
-            </div>
-          </details>
         </nav>
         <span className={`status-dot ${online ? 'on' : ''}`} title="Connection to the CholeraWatch server">
           <i /> {online == null ? 'Connecting…' : online ? 'Live' : 'Offline'}

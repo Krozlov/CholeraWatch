@@ -34,7 +34,13 @@ $code  = Join-Path $env:TEMP "cw_code.tar.gz"
 $extra = Join-Path $env:TEMP "cw_extra.tar.gz"
 Write-Host "Packing..."
 git archive --format=tar.gz -o $code HEAD
-tar -czf $extra data/raw app/dashboard/dist
+# data/raw plus the built dashboard; also the district files for the District map and
+# World Bank pages when they exist (they come from the open-data pipeline, not from git).
+$extraPaths = @("data/raw", "app/dashboard/dist")
+foreach ($f in @("data/processed/district_annual_health.csv", "data/processed/merged_panel.csv")) {
+    if (Test-Path $f) { $extraPaths += $f } else { Write-Host "Note: $f not found; the District map page will say its data are unavailable." }
+}
+tar -czf $extra @extraPaths
 
 function Invoke-Checked([string]$what, [scriptblock]$cmd) {
     & $cmd

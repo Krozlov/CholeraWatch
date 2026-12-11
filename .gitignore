@@ -61,3 +61,6 @@ logs/
 
 # === ChromaDB persistence ===
 chroma_db/
+
+# Office lock files (created while a document is open)
+~$*

@@ -58,10 +58,10 @@ export default function Methods() {
           <li>Hybrid search (keyword + meaning); Qwen 2.5 via Ollama; refuses personal medical or financial advice</li>
           <li>On 104 test questions: 90% correct behaviour with sources, 43% without</li>
         </Section>
-        <Section icon={Map} title="District data (demo pages)">
-          <li>Open data: HDX boundaries, BBS population, WHO national counts, NASA POWER by district</li>
-          <li>Public district cholera counts exist only as annual totals for 2017–2020, too few to forecast weekly</li>
-          <li>Demo pages therefore use a synthetic 64-district panel and are labelled as demos</li>
+        <Section icon={Map} title="District map and World Bank pages">
+          <li>District map: confirmed yearly cholera counts for all 64 districts, 2017–2020 (BBS-derived), with cases per 100,000 people</li>
+          <li>Only yearly totals are public for districts, too few to forecast, so the map describes past years rather than predicting</li>
+          <li>World Bank page: Bangladesh projects from the World Bank Projects API, next to the districts with the most cholera</li>
         </Section>
       </div>
 

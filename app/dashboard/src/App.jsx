@@ -7,7 +7,6 @@ import Overview from './pages/Overview';
 import RiskMap from './pages/RiskMap';
 import Trends from './pages/Trends';
 import Drivers from './pages/Drivers';
-import ScenarioTool from './pages/ScenarioTool';
 import InvestmentOverlay from './pages/InvestmentOverlay';
 import Chat from './pages/Chat';
 import Methods from './pages/Methods';
@@ -36,7 +35,6 @@ export default function App() {
             <Route path="/chat" element={<Page><Chat /></Page>} />
             <Route path="/methods" element={<Page><Methods /></Page>} />
             <Route path="/map" element={<Page title="District cholera map" sub="Confirmed annual cholera counts per district (BBS-derived, 2017–2020)."><RiskMap /></Page>} />
-            <Route path="/scenario" element={<Page title="What-if scenario" sub="Illustrative demo (synthetic data)."><ScenarioTool /></Page>} />
             <Route path="/investment" element={<Page title="World Bank overlay" sub="Bangladesh operations from the World Bank Projects API, next to the districts with the highest cholera burden."><InvestmentOverlay /></Page>} />
             <Route path="/trends" element={<Navigate to="/history" replace />} />
             <Route path="/drivers" element={<Navigate to="/evidence" replace />} />

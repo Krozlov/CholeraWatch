@@ -15,7 +15,7 @@ const COL_GAP = 360;
 const COL_W = (TEXT_W - COL_GAP) / 2;                 // 4752
 const PX_PER_DXA = 96 / 1440;
 const FIG = "/home/claude/cw/paper/figures/";
-const SHOT = "/mnt/user-data/outputs/cw5/paper/screenshots/";
+const SHOT = "/home/claude/cw/paper/screenshots/";
 
 // ── inline markup: **bold**, *italic*, `code`, _{sub}, ^{sup} ─────────────
 function runs(text, base = {}) {
@@ -218,11 +218,13 @@ const body = [
     ["Rainfall, temperature, humidity at Dhaka", "NASA Langley Research Center (n.d.)", "2000–2021, monthly"],
     ["ENSO (Niño 3.4) and IOD (Dipole Mode Index)", "NOAA Physical Sciences Laboratory (n.d.-a, n.d.-b)", "1998–2021, monthly"],
     ["Chatbot corpus", "WHO, epidemiology and World Bank summaries; Das et al. (2023); project findings", "5 documents"],
+    ["Yearly cholera counts, 64 districts", "Published BBS-derived waterborne-disease dataset", "2017–2020, yearly"],
+    ["River discharge, Brahmaputra and Ganges", "GloFAS v5 reanalysis (Harrigan et al., 2020)", "2000–present, daily"],
   ], [1700, 1750, 1300], { alignLeftCols: [0, 1, 2] }),
   P("Supplementary Table 3 needed two reconstructions. The January 2011 cell reads \"this\" in the source, a typo; the 2011 year total fixes it at 3. The table lists 2001–2021, but its \"Overall\" column includes 2000; subtracting the listed years recovers 2000's twelve months (341 cases). Every month row and year column then reconciles to the published totals, and both derived values are flagged in the data file."),
   P("The table is titled for Dhaka and Matlab, but its total (8,222) matches the paper's Dhaka count, so it is treated as the Dhaka series. Dhaka enrols a 2% systematic sample of diarrhoea patients, so counts are a fraction of all hospital cases."),
   H2("Data Checked but Not Used"),
-  P("The World Health Organization's Global Health Observatory lists Bangladesh's nationally reported cholera cases only up to 2000 (World Health Organization, n.d.), so it overlaps the study period by one year and cannot validate the icddr,b trend. River discharge from GloFAS, the intended flood variable, requires a Copernicus data-store account that the project did not obtain."),
+  P("The World Health Organization's Global Health Observatory lists Bangladesh's nationally reported cholera cases only up to 2000 (World Health Organization, n.d.), so it overlaps the study period by one year and cannot validate the icddr,b trend. District cholera counts are public only as yearly totals for 2017–2020; four values per district are too few to forecast, so they appear only on the dashboard's district map. River discharge from GloFAS is used in the live dashboard and in a separate river-flow study (Section IV-F)."),
 
   H1("Methods"),
   H2("Features and Leakage Control"),
@@ -251,8 +253,12 @@ const body = [
     children: runs("log *E*[*y*_{t}] = *α*_{month} + *f*(*t*) + *γ*·covid_{t} + *β*·*x*_{t−k}", { size: 20 }) }),
   P("Here *f*(*t*) is a natural cubic spline of time with four degrees of freedom. Standard errors are heteroskedasticity- and autocorrelation-consistent (Newey & West, 1987). Results are rate ratios per standard deviation of *x*, with Benjamini–Hochberg correction across all 28 tests (Benjamini & Hochberg, 1995)."),
   H2("Chatbot"),
-  P("The chatbot splits its corpus into chunks of about 500 words and retrieves five passages per question, which Qwen 2.5 (14B; Qwen Team, 2024), served with Ollama, must answer from and cite. Retrieval was first embedding-only and is now hybrid: embedding and BM25 rankings fused by reciprocal rank. An optional cross-encoder reranks the top 20 passages. Questions that ask for a forecast receive the model's own forecast, interval and caveats as an extra cited passage. Guardrails refuse individual medical, financial and off-topic requests."),
+  P("The chatbot splits its corpus into chunks of about 500 words and retrieves five passages per question, which Qwen 2.5 (14B; Qwen Team, 2024), served with Ollama, must answer from and cite. Retrieval was first embedding-only and is now hybrid: embedding and BM25 rankings fused by reciprocal rank. An optional cross-encoder reranks the top 20 passages. Questions that ask for a forecast receive the model's own forecast, interval and caveats as an extra cited passage. Questions about the present (this month, current conditions, the coming months) receive the live outlook of Section IV-F as a cited passage, so the chatbot reports this month's usual level and the latest readings, and says that current case counts are not published. Greetings and thanks receive a fixed short reply without retrieval. Guardrails refuse individual medical, financial and off-topic requests."),
   P("The first evaluation set has 48 questions (general facts, project findings, the Das et al. paper, unanswerable and should-be-refused questions); a held-out set of 16 questions was written after the retrieval change. Each question is answered with retrieval and without it, by the same model. Automatic metrics are key-fact recall, correct behaviour (answer, abstain or refuse) and citation validity. A blinded sheet, with the two answers labelled A and B at random, supports grading of faithfulness and correctness on 0–2 scales. An extended set of 104 questions adds paraphrased, forecast and further abstain and refusal questions. It was run twice, without and with the reranker, and both runs were graded on the blinded sheet by Qwen 2.5 without access to the key. Agreement between this automatic grader and the earlier provisional grades was measured with quadratic-weighted Cohen's kappa (Cohen, 1968)."),
+
+  H2("Live Outlook and River Flow"),
+  P("Public case data end in December 2021, so the live tool does not claim to count current cases. For each coming month it shows the typical count for that calendar month at icddr,b Dhaka in 2011–2021 (median, with the 10th–90th percentile range), labelled low, moderate, elevated or peak by its rank in the year. Beside it, the latest complete month of rainfall and temperature at Dhaka (NASA POWER) is compared with its 2000–2021 normal, with the latest Niño 3.4 and Dipole Mode Index values (NOAA) and monthly mean river discharge at Bahadurabad and Hardinge Bridge (GloFAS). The server refreshes these readings every day. Because climate did not improve the forecasts (Section V-E), the readings are shown for awareness and do not change the outlook."),
+  P("River flow was not part of the climate analysis, so it is tested separately with the same two methods: SARIMAX with lagged river-flow anomalies against plain SARIMA on the identical rolling-origin folds, and negative binomial lag associations at lags 0–3 months. The anomaly is the logarithm of monthly mean discharge minus that station's mean for the same calendar month, because SARIMA already models the seasonal cycle."),
 
   H1("Results"),
   H2("The Cholera Series"),
@@ -312,8 +318,9 @@ const body = [
     ["Rainfall (SD 180 mm)", "1 m", "1.10 (0.96–1.26)", "0.160", "0.45"],
   ], [1660, 480, 1260, 650, 700], { note: "*Note.* RR = rate ratio per standard deviation; p_{BH} = Benjamini–Hochberg corrected p-value." }),
   H2("Dashboard"),
-  P("The API serves the SARIMA forecast with a 90% prediction interval and a risk level relative to the same calendar month in 2011–2021. The Overview page (Fig. 5) shows observed cases, the 2016–2021 backtest and the forecast with its caveats; the Evidence page (Fig. 6) reads the model comparison and lag results directly from saved result files. Pages that can show only synthetic data carry a demonstration banner."),
-  ...figure(SHOT + "dashboard_overview.png", 1440, 1300, "Dashboard Overview page: observed cases, backtest and forecast with interval."),
+  P("The dashboard opens on an Outlook page styled like a weather forecast (Fig. 5): the usual cholera level for the next three months, the latest weather, El Niño and river readings, and charts of the cholera year and recent rainfall. History shows the 22-year series, Model shows the SARIMA forecast and its 2016–2021 backtest, and Evidence (Fig. 6) reads the model comparison and lag results directly from saved result files. A District map shows the yearly district counts for 2017–2020 with cases per 100,000 people, and a World Bank page lists the Bank's Bangladesh projects. Ask opens the chatbot and Methods states the data, tests and limits. Every page has a light and a dark theme."),
+  P("The system runs on the NGW server at BINUS. The API and dashboard listen only on the server's local address and Qwen runs there through Ollama, so users reach both through an SSH tunnel. One script deploys committed code, and GitHub Actions runs the test suite and the dashboard build on every push."),
+  ...figure(SHOT + "dashboard_outlook.png", 1440, 1300, "Dashboard Outlook page: usual level for the coming months and the latest conditions at Dhaka."),
   ...figure(SHOT + "dashboard_evidence.png", 1440, 1300, "Dashboard Evidence page: model comparison and climate lags from saved results."),
   H2("Chatbot Evaluation (H4)"),
   P("Retrieval roughly tripled the share of expected key facts in answers to general and project questions (Table VIII). The gain on the Das et al. paper was small, because embedding-only retrieval often returned the wrong part of the paper. Every RAG answer that was not refused carried a citation, and none cited a document that had not been retrieved."),
@@ -371,15 +378,15 @@ const body = [
   P("Every model was tested only on months after its training data, separated by a gap equal to the lead, and automated tests confirm that the original leakage bugs cannot return. All models were scored on identical folds, the lag analysis corrects for 28 tests, and every number in the dashboard, chatbot findings and this report is computed from saved result files."),
   H2("Limitations"),
   bullet("One pooled series, so H3 could not be tested; January 2011 and all of 2000 were reconstructed from table totals."),
-  bullet("No flood variable: river discharge was not added. NASA POWER is a reanalysis grid cell at Dhaka, not a rain gauge."),
+  bullet("River discharge is a model reanalysis at two gauges, not measured flood extent, and NASA POWER is a reanalysis grid cell at Dhaka, not a rain gauge."),
   bullet("Prediction intervals were too narrow for every model, so stated uncertainty understates real uncertainty."),
   bullet("No human grading was done. The automatic grader is the same model that wrote the answers and agrees only moderately with the provisional grades on faithfulness (κ = 0.48). Three of the five chatbot sources are hand-written summaries."),
-  bullet("Four dashboard pages still show labelled synthetic demonstration data."),
+  bullet("Case data end in December 2021, so the live outlook is the usual seasonal pattern rather than a forecast of the current year."),
 
   H1("Recommendations and Future Work"),
   P("For anyone forecasting from similar data, three practices follow from this work. Start with a seasonal baseline: on a few hundred monthly points, SARIMA is hard to beat, and any machine-learning model should be reported against it and against seasonal naive. Audit for leakage before trusting results, using a gap equal to the forecast lead, past-only statistics and automated tests. Report null results with their resolution and sample limits."),
   numbered("**Per-site, weekly data:** a request to icddr,b for separate Dhaka and Matlab series has been drafted; it would test H3 and allow flood effects at the weekly scale."),
-  numbered("**A flood variable:** add GloFAS river discharge for the Ganges–Brahmaputra–Meghna system."),
+  numbered("**Recent case data:** monthly counts from 2022 onward would let the same SARIMA model forecast the current year instead of showing the seasonal pattern."),
   numbered("**Calibrated intervals:** widen or recalibrate prediction intervals so that 80% intervals contain about 80% of outcomes, and show the probability of an above-normal month on the dashboard."),
   numbered("**Human grading:** have two people grade a random sample of chatbot answers blind, to check the automatic grader where its agreement was weakest (faithfulness)."),
   numbered("**Primary sources:** replace the hand-written chatbot summaries with original documents such as the WHO cholera fact sheet."),
@@ -399,6 +406,7 @@ const refs = [
   "Cormack, G. V., Clarke, C. L. A., & Buettcher, S. (2009). Reciprocal rank fusion outperforms Condorcet and individual rank learning methods. In *Proceedings of the 32nd International ACM SIGIR Conference on Research and Development in Information Retrieval* (pp. 758–759). ACM. https://doi.org/10.1145/1571941.1572114",
   "Das, R., Nasrin, S., Palit, P., Sobi, R. A., Sultana, A.-A., Khan, S. H., Haque, M. A., Nuzhat, S., Ahmed, T., Faruque, A. S. G., & Chisti, M. J. (2023). *Vibrio cholerae* in rural and urban Bangladesh, findings from hospital-based surveillance, 2000–2021. *Scientific Reports, 13*, Article 6411. https://doi.org/10.1038/s41598-023-33576-3",
   "Gneiting, T., & Raftery, A. E. (2007). Strictly proper scoring rules, prediction, and estimation. *Journal of the American Statistical Association, 102*(477), 359–378. https://doi.org/10.1198/016214506000001437",
+  "Harrigan, S., Zsoter, E., Alfieri, L., Prudhomme, C., Salamon, P., Wetterhall, F., Barnard, C., Cloke, H., & Pappenberger, F. (2020). GloFAS-ERA5 operational global river discharge reanalysis 1979–present. *Earth System Science Data, 12*(3), 2043–2060. https://doi.org/10.5194/essd-12-2043-2020",
   "Hashizume, M., Armstrong, B., Hajat, S., Wagatsuma, Y., Faruque, A. S. G., Hayashi, T., & Sack, D. A. (2008). The effect of rainfall on the incidence of cholera in Bangladesh. *Epidemiology, 19*(1), 103–110. https://doi.org/10.1097/EDE.0b013e31815c09ea",
   "Hochreiter, S., & Schmidhuber, J. (1997). Long short-term memory. *Neural Computation, 9*(8), 1735–1780. https://doi.org/10.1162/neco.1997.9.8.1735",
   "Hyndman, R. J., & Athanasopoulos, G. (2021). *Forecasting: Principles and practice* (3rd ed.). OTexts. https://otexts.com/fpp3/",
@@ -436,7 +444,8 @@ const apx = [
     ["XGBoost, scikit-learn", "Gradient-boosted trees and Random Forest"],
     ["Prophet, PyTorch", "Prophet forecasts and the LSTM network"],
     ["SciPy", "Paired Wilcoxon signed-rank tests"],
-    ["pytest", "104 automated tests, including leakage guards"],
+    ["pytest; GitHub Actions", "127 automated tests, including leakage guards, run on every push"],
+    ["cdsapi", "GloFAS river discharge from the Copernicus Early Warning Data Store"],
     ["FastAPI; React + Vite", "Backend API and web dashboard"],
     ["Ollama + Qwen 2.5 (14B)", "Local large language model on a GPU server"],
     ["ChromaDB, all-MiniLM-L6-v2, BM25", "Vector store, embeddings and keyword search for retrieval"],
@@ -459,7 +468,7 @@ const apx = [
   ], [1900, 5900, 2000], { label: "TABLE A2", alignLeftCols: [0, 1, 2], size: 16 }),
   P("Source code: https://github.com/Krozlov/CholeraWatch (branch `real-data-and-leakage-fixes`).", { noIndent: true, after: 120 }),
   H2plain("Appendix C. Quality Assurance"),
-  P("The test suite has 104 automated tests, all passing, including guards that fail if any leakage bug found in the original code returns. Forecasts from SARIMA, SARIMAX, ETS, the LSTM and the train/test script are unchanged when data after the forecast origin is overwritten with nonsense values.", { noIndent: true, after: 60 }),
+  P("The test suite has 127 automated tests, all passing, including guards that fail if any leakage bug found in the original code returns. Forecasts from SARIMA, SARIMAX, ETS, the LSTM and the train/test script are unchanged when data after the forecast origin is overwritten with nonsense values.", { noIndent: true, after: 60 }),
   ...tableBlock("Leakage Bugs Found and Fixed", ["Issue", "Effect before the fix", "Fix", "Guarding test"], [
     ["Training labels overlapped the test window", "Inflated accuracy", "Gap equal to the forecast lead", "`test_training_labels_never_reach_test_window`"],
     ["Anomaly features used the full history", "Features \"knew\" future months", "Expanding past-only statistics", "`test_features_use_only_past_data`"],

@@ -26,7 +26,9 @@ Full write-up: `paper/CholeraWatch Final Report.docx`. Status and to-do: `PROJEC
 | Monthly confirmed *V. cholerae* O1, 2000–2021 (264 months, 8,222 cases) | Das et al. (2023), *Sci Rep* 13:6411, Supplementary Table 3 ([doi](https://doi.org/10.1038/s41598-023-33576-3)) | One pooled series (essentially Dhaka); reconciled to the published totals |
 | Rainfall, temperature, humidity | [NASA POWER](https://power.larc.nasa.gov/), monthly, at Dhaka | No API key needed |
 | ENSO (Niño 3.4) and IOD (DMI) | [NOAA PSL](https://psl.noaa.gov/data/timeseries/month/) | 1998–2021 |
-| 64-district panel | Synthetic benchmark | Dashboard demo pages only, never results |
+| District cholera counts, 64 districts, 2017–2020 (yearly) | Published BBS-derived waterborne-disease dataset | District map page only (descriptive; too short to forecast) |
+| World Bank projects in Bangladesh | [World Bank Projects API](https://projects.worldbank.org/) | World Bank page |
+| Live weather, ENSO/IOD, river flow | NASA POWER, NOAA PSL, Copernicus GloFAS v5 | Outlook page and chatbot; refreshed daily on the server; never used as research data |
 
 `data/raw/` is git-ignored; `PROJECT_CHECKLIST.md` says how each file was obtained and checked. WHO national counts were checked and not used (they end in 2000).
 
@@ -91,13 +93,24 @@ cd app/dashboard; npm install; npm run dev  # http://localhost:5173
 
 ## Deployment on the NGW server
 
+The live site runs on the NGW server (BINUS). The API and dashboard listen only on the server's `127.0.0.1:8000`, and Qwen 2.5 14B runs there through Ollama; you reach both through an SSH tunnel.
+
 ```powershell
-.\scripts\deploy_ngw.ps1                                       # build dashboard, copy code + data, set up (~10–20 min first time)
-ssh ngw "cd ~/CholeraWatch && bash scripts/ngw_server.sh start" # API + dashboard on the server's 127.0.0.1:8000
-powershell -ExecutionPolicy Bypass -File scripts\ngw-tunnel.ps1 # then open http://localhost:8000
+.\scripts\deploy_ngw.ps1                                          # build dashboard, copy code + data, set up (~10–20 min first time)
+ssh ngw "cd ~/CholeraWatch && bash scripts/ngw_server.sh restart"  # (re)start the API + dashboard; run after every deploy
+.\scripts\ngw-tunnel.ps1                                          # keep this window open, then browse http://localhost:8000
 ```
 
-`ngw_server.sh` also has `stop`, `status`, `logs`, and `eval` (the full chatbot evaluation with blind AI grading, 1–2 h in the background; follow with `evallog`). Only committed code is deployed.
+| Command (`bash scripts/ngw_server.sh …`) | What it does |
+|---|---|
+| `setup` | Python environment, dependencies, chatbot index, tests (run by the deploy script) |
+| `start` / `stop` / `restart` / `status` / `logs` | Run and check the server (`stop` also stops an older copy left on the port) |
+| `update` | Refresh live climate (NASA POWER, NOAA) and, with `CDS_API_KEY` in `.env`, river flow (GloFAS) |
+| `schedule` | Run `update` every day at 06:15 (one crontab line) |
+| `river-study` | Does river flow explain or forecast cholera? (`scripts/analyze_river.py`, ~2 min) |
+| `eval` / `evallog` | Full chatbot evaluation with blind AI grading (1–2 h in the background) |
+
+Only committed code is deployed; `.env` is never copied. GitHub Actions runs the Python tests and the dashboard build on every push.
 
 ## Live outlook
 
@@ -105,13 +118,17 @@ The dashboard's home page reads like a weather forecast. It has two parts:
 
 - **Seasonal outlook for the next three months from today:** the typical number of confirmed cases for each calendar month at icddr,b Dhaka in 2011–2021 (median and 10th–90th percentile), shown as low, moderate, elevated or peak season. Case data end in December 2021, so this is a seasonal normal, not a count of this year's cases.
 - **Live conditions at Dhaka:** rainfall and temperature against their 2000–2021 normals (NASA POWER), El Niño and the Indian Ocean Dipole (NOAA PSL), and river flow on the Brahmaputra and Ganges (Copernicus GloFAS). They are shown for awareness only, because climate did not improve the forecasts.
+- **Chatbot:** questions about now ("what's the situation this month?") get the same outlook and readings as a cited passage, so the answer gives this month's usual level, the latest conditions, and says that current case counts are not published. Greetings and thanks get a short reply without sources.
+
+The dashboard has a light and a dark theme (it follows the device setting and remembers the choice), a water-drop mascot whose mood follows the season, and rotating prevention tips from the WHO cholera fact sheet.
 
 ```bash
 python -m src.pipeline.update_live          # refresh NASA POWER + NOAA into data/live/ (no key needed)
-python -m src.pipeline.ingest_glofas        # river flow; needs CDS_API_KEY in .env
+python -m src.pipeline.ingest_glofas        # river flow, 2000 to now; needs CDS_API_KEY in .env (--check tests the key)
+python scripts/analyze_river.py             # river flow vs cholera: SARIMAX on the same folds + negative binomial lags
 ```
 
-On the server, `bash scripts/ngw_server.sh update` does both, and `bash scripts/ngw_server.sh schedule` runs them every day at 06:15. For river flow, create a free account at [ewds.climate.copernicus.eu](https://ewds.climate.copernicus.eu), copy the API key from your profile page, and add `CDS_API_KEY=...` to `.env` on the server (never commit it). `data/live/` is git-ignored; the live update never changes the research data in `data/raw/`.
+On the server, `bash scripts/ngw_server.sh update` does both, and `bash scripts/ngw_server.sh schedule` runs them every day at 06:15. For river flow, create a free account at [ewds.climate.copernicus.eu](https://ewds.climate.copernicus.eu), accept the GloFAS licence on the dataset's Download tab, copy the API key from your profile page, and add `CDS_API_KEY=...` to `.env` on the server (never commit it). `data/live/` is git-ignored; the live update never changes the research data in `data/raw/`.
 
 ## Chatbot evaluation
 
@@ -137,20 +154,20 @@ results/ ──► paper/figures/ , sources/cholerawatch_findings.md
         ▼
 app/api (FastAPI /api/monthly/*, /api/live/outlook; serves the built dashboard) ──► app/dashboard (React)
 src/pipeline/update_live.py, ingest_glofas.py ──► data/live/ (NASA POWER, NOAA, GloFAS)
-src/llm (hybrid BM25 + embeddings, optional reranker, forecast grounding,
-         guardrails, Qwen via Ollama) ──► /api/chat
+src/llm (hybrid BM25 + embeddings, optional reranker, forecast and live-outlook
+         grounding, guardrails, Qwen via Ollama) ──► /api/chat
 ```
 
 ## Repository structure
 
 ```
 src/pipeline/   data loaders and validation          src/models/   training, evaluation, SARIMA, benchmark, serving
-src/features/   feature engineering                  src/llm/      RAG, keyword search, reranker, forecast grounding, guardrails
+src/features/   feature engineering                  src/llm/      RAG, keyword search, reranker, forecast + live grounding, guardrails
 scripts/        experiments, figures, evaluations,   app/          FastAPI backend and React dashboard
                 deployment
 data/eval/      chatbot evaluation questions         sources/      chatbot corpus
 results/        time-stamped outputs                 paper/        report, figures, screenshots
-tests/          116 automated tests                  docs/archive/ superseded guides and prototypes
+tests/          automated tests (pytest)                  docs/archive/ superseded guides and prototypes
 ```
 
 ## Research questions
@@ -167,4 +184,4 @@ MIT
 
 ## Disclaimer
 
-This tool is for **decision support only** and does not replace public health authorities. Forecasts use data that end in December 2021. All outputs should be validated by domain experts before use in policy decisions.
+This tool is for **decision support only** and does not replace public health authorities. Forecasts use case data that end in December 2021; the live outlook is the usual seasonal pattern, not a count of current cases. All outputs should be validated by domain experts before use in policy decisions.
