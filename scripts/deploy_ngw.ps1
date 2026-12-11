@@ -36,11 +36,19 @@ Write-Host "Packing..."
 git archive --format=tar.gz -o $code HEAD
 tar -czf $extra data/raw app/dashboard/dist
 
+function Invoke-Checked([string]$what, [scriptblock]$cmd) {
+    & $cmd
+    if ($LASTEXITCODE -ne 0) { throw "$what failed (exit code $LASTEXITCODE); see the messages above." }
+}
+
 Write-Host "Copying to ${Server}:~/$RemoteDir ..."
-ssh $Server "mkdir -p ~/$RemoteDir"
-scp $code $extra "${Server}:~/$RemoteDir/"
-ssh $Server "cd ~/$RemoteDir && tar -xzf cw_code.tar.gz && tar -xzf cw_extra.tar.gz && rm -f cw_code.tar.gz cw_extra.tar.gz && bash scripts/ngw_server.sh setup"
+Invoke-Checked "Creating the folder on $Server" { ssh $Server "mkdir -p ~/$RemoteDir" }
+Invoke-Checked "Copying files" { scp $code $extra "${Server}:~/$RemoteDir/" }
 Remove-Item $code, $extra
+# sed strips Windows line endings from shell scripts in case git converted them.
+Invoke-Checked "Setup on $Server" {
+    ssh $Server "cd ~/$RemoteDir && tar -xzf cw_code.tar.gz && tar -xzf cw_extra.tar.gz && rm -f cw_code.tar.gz cw_extra.tar.gz && sed -i 's/\r`$//' scripts/*.sh && bash scripts/ngw_server.sh setup"
+}
 
 Write-Host ""
 Write-Host "Done. Start it with:   ssh $Server `"cd ~/$RemoteDir && bash scripts/ngw_server.sh start`""
