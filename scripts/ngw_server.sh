@@ -28,9 +28,18 @@ import sys
 if sys.version_info < (3, 10):
     sys.exit(f"Python 3.10+ needed, found {sys.version.split()[0]}")
 EOF
-    [ -d .venv ] || python3 -m venv .venv
-    .venv/bin/pip install --upgrade pip -q
-    .venv/bin/pip install -e ".[dev]" -q
+    # Reuse .venv only if its Python works; a broken one (e.g. made by a Python
+    # that no longer exists) is moved aside, not deleted.
+    if [ -d .venv ] && ! .venv/bin/python -c "import sys" >/dev/null 2>&1; then
+      old=".venv-broken-$(date +%Y%m%d%H%M%S)"
+      echo "Existing .venv does not work; moving it to $old"
+      mv .venv "$old"
+    fi
+    [ -d .venv ] || python3 -m venv .venv || {
+      echo "Could not create a virtual environment. On Debian/Ubuntu this usually needs: sudo apt install python3-venv"
+      exit 1; }
+    .venv/bin/python -m pip install --upgrade pip -q
+    .venv/bin/python -m pip install -e ".[dev]" -q
     if command -v ollama >/dev/null; then
       ollama list | grep -q "${OLLAMA_MODEL:-qwen2.5:14b}" || echo "WARNING: model ${OLLAMA_MODEL:-qwen2.5:14b} not in 'ollama list'; run: ollama pull ${OLLAMA_MODEL:-qwen2.5:14b}"
     else
