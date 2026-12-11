@@ -1,6 +1,6 @@
 import React from 'react';
 
-const LEVEL_FILL = { low: '#9fd6bb', moderate: '#f5d27a', elevated: '#f2a86f', peak: '#e98a7e' };
+const LEVEL_FILL = { low: 'var(--bar-low)', moderate: 'var(--bar-moderate)', elevated: 'var(--bar-elevated)', peak: 'var(--bar-peak)' };
 const INITIAL = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 
 /** The cholera year: typical cases for each calendar month, highlighting the months ahead. */

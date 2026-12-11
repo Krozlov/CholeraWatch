@@ -65,7 +65,7 @@ export default function Methods() {
         </Section>
       </div>
 
-      <div className="card" style={{ marginTop: '1rem', borderColor: '#f6e2b0', background: '#fffaf0' }}>
+      <div className="card card-warn" style={{ marginTop: '1rem' }}>
         <h3 style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
           <AlertTriangle size={18} color="var(--warning)" /> Disclaimer
         </h3>

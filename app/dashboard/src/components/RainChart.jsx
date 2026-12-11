@@ -25,18 +25,18 @@ export default function RainChart({ months }) {
           const x = L + i * bw + bw * 0.2, w = bw * 0.6, mo = Number(m.month.slice(5)) - 1;
           return (
             <g key={m.month}>
-              <rect x={x} y={y(m.rainfall_mm)} width={w} height={H - B - y(m.rainfall_mm)} rx="4" fill="#7db8ea">
+              <rect x={x} y={y(m.rainfall_mm)} width={w} height={H - B - y(m.rainfall_mm)} rx="4" fill="var(--bar-rain)">
                 <title>{`${MON[mo]} ${m.month.slice(0, 4)}: ${m.rainfall_mm} mm (normal ${m.rainfall_normal_mm} mm)`}</title>
               </rect>
-              <line x1={x - 3} x2={x + w + 3} y1={y(m.rainfall_normal_mm)} y2={y(m.rainfall_normal_mm)} stroke="#1f4f7a" strokeWidth="2.5" strokeLinecap="round" />
+              <line x1={x - 3} x2={x + w + 3} y1={y(m.rainfall_normal_mm)} y2={y(m.rainfall_normal_mm)} stroke="var(--line-normal)" strokeWidth="2.5" strokeLinecap="round" />
               <text x={x + w / 2} y={H - B + 16} textAnchor="middle" fontSize="10" fill="var(--ink-soft)">{MON[mo][0]}</text>
             </g>
           );
         })}
       </svg>
       <div className="legend">
-        <span><i style={{ background: '#7db8ea', height: 10 }} />Rainfall (mm)</span>
-        <span><i style={{ background: '#1f4f7a' }} />Normal, 2000–2021</span>
+        <span><i style={{ background: 'var(--bar-rain)', height: 10 }} />Rainfall (mm)</span>
+        <span><i style={{ background: 'var(--line-normal)' }} />Normal, 2000–2021</span>
       </div>
     </div>
   );

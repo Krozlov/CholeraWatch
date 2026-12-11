@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { Droplets } from 'lucide-react';
+import { Droplets, Moon, Sun } from 'lucide-react';
 import { fetchHealth } from '../api/client';
 
 const MAIN = [
@@ -20,8 +20,18 @@ const DEMOS = [
   { to: '/signals', label: 'Outbreak text signals' },
 ];
 
+function useTheme() {
+  const [theme, setTheme] = useState(() => document.documentElement.getAttribute('data-theme') || 'light');
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try { localStorage.setItem('cw-theme', theme); } catch (e) { /* private mode: keep it for this visit */ }
+  }, [theme]);
+  return [theme, () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))];
+}
+
 export default function Header() {
   const [online, setOnline] = useState(null);
+  const [theme, toggleTheme] = useTheme();
   const location = useLocation();
   useEffect(() => { fetchHealth().then((r) => setOnline(r.status === 'ok')); }, []);
 
@@ -49,6 +59,11 @@ export default function Header() {
         <span className={`status-dot ${online ? 'on' : ''}`} title="Connection to the CholeraWatch server">
           <i /> {online == null ? 'Connecting…' : online ? 'Live' : 'Offline'}
         </span>
+        <button type="button" className="theme-toggle" onClick={toggleTheme}
+          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          title={theme === 'dark' ? 'Light mode' : 'Dark mode'}>
+          {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+        </button>
       </div>
     </header>
   );

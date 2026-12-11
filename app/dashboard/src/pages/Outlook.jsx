@@ -6,6 +6,47 @@ import SkyScene from '../components/SkyScene';
 import WeatherIcon, { LEVELS, LevelChip } from '../components/WeatherIcon';
 import SeasonChart from '../components/SeasonChart';
 import RainChart from '../components/RainChart';
+import Drip from '../components/Drip';
+
+// Drip's message for the month ahead, by season level.
+const BUBBLE = {
+  low: "Hi, I'm Drip! A quiet month ahead. Keep your water safe.",
+  moderate: 'A little busier than usual. Keep treating your water!',
+  elevated: 'Busy season is coming. Take extra care with water and food.',
+  peak: 'Peak season! Get care fast for severe watery diarrhoea.',
+};
+
+// Prevention tips, from the WHO cholera fact sheet in the chatbot's sources.
+const TIPS = [
+  ['Water and food carry it', 'Cholera spreads through food or water contaminated with Vibrio cholerae.'],
+  ['Treat your water', 'Purification tablets that leave at least 0.5 mg/L of free chlorine help make drinking water safe.'],
+  ['Rehydrate fast', 'Severe watery diarrhoea can dehydrate a person within hours. Oral rehydration salts (ORS) and quick care save lives.'],
+  ['Careful after floods', 'Floods can overflow latrines and sewers into shallow wells. Take extra care with water after flooding.'],
+  ['Vaccines help', 'Two doses of oral cholera vaccine protect 65–85% of people for up to three years.'],
+  ['Mind raw food', 'Raw seafood and crops watered with contaminated water can spread cholera.'],
+];
+
+function TipCard() {
+  const [i, setI] = useState(() => new Date().getDate() % TIPS.length);
+  const [title, text] = TIPS[i];
+  return (
+    <div className="card tip-card">
+      <Drip mood="low" size={64} />
+      <div style={{ flex: 1 }}>
+        <div className="kpi-title">Drip's tip</div>
+        <div className="tip-title">{title}</div>
+        <div className="muted small">{text}</div>
+        <div className="tip-dots" role="tablist" aria-label="More tips">
+          {TIPS.map(([t], k) => (
+            <button key={t} type="button" className={k === i ? 'on' : ''} onClick={() => setI(k)}
+              aria-label={`Tip ${k + 1}: ${t}`} aria-selected={k === i} role="tab" />
+          ))}
+        </div>
+        <div className="muted" style={{ fontSize: '0.72rem', marginTop: '0.35rem' }}>Source: WHO cholera fact sheet</div>
+      </div>
+    </div>
+  );
+}
 
 const monthYear = (ym) => new Date(`${ym}-01T00:00:00Z`).toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 const shortMonth = (ym) => new Date(`${ym}-01T00:00:00Z`).toLocaleString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
@@ -45,6 +86,10 @@ export default function Outlook() {
     <div className="page">
       <section className={`hero hero-${first.level}`} aria-labelledby="hero-month">
         <SkyScene level={first.level} />
+        <div className="hero-mascot">
+          <Drip mood={first.level} size={80} />
+          <div className="bubble">{BUBBLE[first.level]}</div>
+        </div>
         <div className="hero-grid">
           <div>
             <div className="hero-place"><MapPin size={15} /> {data.location}</div>
@@ -74,6 +119,7 @@ export default function Outlook() {
       <div className="days">
         {data.outlook.map((m) => (
           <div className="card day" key={m.month}>
+            <span className="day-face"><Drip mood={m.level} size={30} animate={false} title={`${m.month_name}: ${m.level}`} /></span>
             <div className="day-name">{m.month_name}</div>
             <div className="day-year">{m.month.slice(0, 4)}</div>
             <div className="day-icon"><WeatherIcon level={m.level} size={44} /></div>
@@ -90,34 +136,34 @@ export default function Outlook() {
       <div className="conds">
         {climate ? (
           <>
-            <Condition icon={CloudRain} tint={{ bg: '#e3f0fc', fg: '#2f7fc6' }} title="Rainfall"
+            <Condition icon={CloudRain} tint={{ bg: 'var(--tint-rain-bg)', fg: 'var(--tint-rain)' }} title="Rainfall"
               value={`${climate.rainfall_mm} mm`}
               sub={climate.rainfall_pct_of_normal != null ? `${climate.rainfall_pct_of_normal}% of normal (${climate.rainfall_normal_mm} mm)` : null} />
-            <Condition icon={Thermometer} tint={{ bg: '#fde9d8', fg: '#d0651a' }} title="Temperature"
+            <Condition icon={Thermometer} tint={{ bg: 'var(--tint-heat-bg)', fg: 'var(--tint-heat)' }} title="Temperature"
               value={`${climate.temp_c} °C`}
               sub={<span className={climate.temp_anomaly_c > 0 ? 'up' : climate.temp_anomaly_c < 0 ? 'down' : ''}>
                 {signed(climate.temp_anomaly_c, ' °C')} vs normal</span>} />
           </>
         ) : (
-          <Condition off icon={CloudRain} tint={{ bg: '#eef2f6', fg: '#8a9bb0' }} title="Rainfall & temperature"
+          <Condition off icon={CloudRain} tint={{ bg: 'var(--tint-off-bg)', fg: 'var(--tint-off)' }} title="Rainfall & temperature"
             value="Not updated yet" sub="Run the live update on the server" />
         )}
         {enso ? (
-          <Condition icon={Globe2} tint={{ bg: '#e6f5ee', fg: '#2f9e6b' }} title="El Niño (Pacific)"
+          <Condition icon={Globe2} tint={{ bg: 'var(--tint-globe-bg)', fg: 'var(--tint-globe)' }} title="El Niño (Pacific)"
             value={enso.state} sub={`Niño 3.4: ${signed(enso.value, ' °C')} · ${shortMonth(enso.month)}`} />
         ) : (
-          <Condition off icon={Globe2} tint={{ bg: '#eef2f6', fg: '#8a9bb0' }} title="El Niño (Pacific)" value="Not updated yet" />
+          <Condition off icon={Globe2} tint={{ bg: 'var(--tint-off-bg)', fg: 'var(--tint-off)' }} title="El Niño (Pacific)" value="Not updated yet" />
         )}
         {iod && (
-          <Condition icon={Wind} tint={{ bg: '#efeafd', fg: '#6b5bc9' }} title="Indian Ocean Dipole"
+          <Condition icon={Wind} tint={{ bg: 'var(--tint-wind-bg)', fg: 'var(--tint-wind)' }} title="Indian Ocean Dipole"
             value={iod.state} sub={`DMI: ${signed(iod.value, ' °C')} · ${shortMonth(iod.month)}`} />
         )}
         {rivers.length ? rivers.map(([name, r]) => (
-          <Condition key={name} icon={Waves} tint={{ bg: '#e0f3f7', fg: '#1f8aa3' }} title={name}
+          <Condition key={name} icon={Waves} tint={{ bg: 'var(--tint-river-bg)', fg: 'var(--tint-river)' }} title={name}
             value={`${r.discharge_m3s.toLocaleString('en-US')} m³/s`}
             sub={r.pct_of_normal != null ? `${r.pct_of_normal}% of normal · ${shortMonth(r.month)}` : shortMonth(r.month)} />
         )) : (
-          <Condition off icon={Waves} tint={{ bg: '#eef2f6', fg: '#8a9bb0' }} title="River flow"
+          <Condition off icon={Waves} tint={{ bg: 'var(--tint-off-bg)', fg: 'var(--tint-off)' }} title="River flow"
             value="Not connected yet" sub="Needs a free Copernicus key (GloFAS)" />
         )}
       </div>
@@ -145,6 +191,8 @@ export default function Outlook() {
             : <p className="muted small">Live rainfall appears here after the first update.</p>}
         </div>
       </div>
+
+      <div style={{ marginTop: '1rem' }}><TipCard /></div>
 
       <p className="muted small" style={{ marginTop: '1.25rem' }}>{data.basis}</p>
     </div>
