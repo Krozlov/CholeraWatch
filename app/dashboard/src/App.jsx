@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Header from './components/Header';
 import Footer from './components/Footer';
+import SideDecor from './components/SideDecor';
 import Outlook from './pages/Outlook';
 import Overview from './pages/Overview';
 import RiskMap from './pages/RiskMap';
@@ -25,6 +26,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <div className="app-shell">
+        <SideDecor />
         <Header />
         <main>
           <Routes>
