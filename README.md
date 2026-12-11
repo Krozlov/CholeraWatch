@@ -120,7 +120,7 @@ The dashboard's home page reads like a weather forecast. It has two parts:
 - **Live conditions at Dhaka:** rainfall and temperature against their 2000–2021 normals (NASA POWER), El Niño and the Indian Ocean Dipole (NOAA PSL), and river flow on the Brahmaputra and Ganges (Copernicus GloFAS). They are shown for awareness only, because climate did not improve the forecasts.
 - **Chatbot:** questions about now ("what's the situation this month?") get the same outlook and readings as a cited passage, so the answer gives this month's usual level, the latest conditions, and says that current case counts are not published. Greetings and thanks get a short reply without sources.
 
-The dashboard has a light and a dark theme (it follows the device setting and remembers the choice), a water-drop mascot whose mood follows the season, and rotating prevention tips from the WHO cholera fact sheet.
+The dashboard has a light and a dark theme (it follows the device setting and remembers the choice), a quiet riverside landscape behind the page, and rotating prevention tips from the WHO cholera fact sheet.
 
 ```bash
 python -m src.pipeline.update_live          # refresh NASA POWER + NOAA into data/live/ (no key needed)

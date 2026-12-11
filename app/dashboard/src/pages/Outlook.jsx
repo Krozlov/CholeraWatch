@@ -1,20 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { MapPin, CloudRain, Thermometer, Waves, Wind, Globe2, Info } from 'lucide-react';
+import { MapPin, CloudRain, Thermometer, Waves, Wind, Globe2, Info, ShieldCheck } from 'lucide-react';
 import { fetchLiveOutlook } from '../api/client';
 import Notice from '../components/Notice';
 import SkyScene from '../components/SkyScene';
 import WeatherIcon, { LEVELS, LevelChip } from '../components/WeatherIcon';
 import SeasonChart from '../components/SeasonChart';
 import RainChart from '../components/RainChart';
-import Drip from '../components/Drip';
-
-// Drip's message for the month ahead, by season level.
-const BUBBLE = {
-  low: "Hi, I'm Drip! A quiet month ahead. Keep your water safe.",
-  moderate: 'A little busier than usual. Keep treating your water!',
-  elevated: 'Busy season is coming. Take extra care with water and food.',
-  peak: 'Peak season! Get care fast for severe watery diarrhoea.',
-};
 
 // Prevention tips, from the WHO cholera fact sheet in the chatbot's sources.
 const TIPS = [
@@ -31,9 +22,9 @@ function TipCard() {
   const [title, text] = TIPS[i];
   return (
     <div className="card tip-card">
-      <Drip mood="low" size={52} animate={false} />
+      <span className="tip-icon" aria-hidden="true"><ShieldCheck size={22} /></span>
       <div style={{ flex: 1 }}>
-        <div className="kpi-title">Drip's tip</div>
+        <div className="kpi-title">Prevention tip</div>
         <div className="tip-title">{title}</div>
         <div className="muted small">{text}</div>
         <div className="tip-dots" role="tablist" aria-label="More tips">
@@ -86,10 +77,6 @@ export default function Outlook() {
     <div className="page">
       <section className={`hero hero-${first.level}`} aria-labelledby="hero-month">
         <SkyScene level={first.level} />
-        <div className="hero-mascot">
-          <Drip mood={first.level} size={64} />
-          <div className="bubble">{BUBBLE[first.level]}</div>
-        </div>
         <div className="hero-grid">
           <div>
             <div className="hero-place"><MapPin size={15} /> {data.location}</div>

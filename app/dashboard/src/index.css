@@ -135,7 +135,7 @@ h3 { font-size: 1.05rem; }
 .kpi-sub { font-size: 0.82rem; color: var(--text-muted); margin-top: 0.2rem; }
 
 /* Hero (today's outlook) */
-.hero { position: relative; overflow: hidden; border-radius: 26px; padding: 1.75rem 1.75rem 7.25rem; color: var(--text-main);
+.hero { position: relative; overflow: hidden; border-radius: 26px; padding: 1.75rem 1.75rem 4.25rem; color: var(--text-main);
   border: 1px solid rgba(255, 255, 255, 0.7); box-shadow: var(--shadow); }
 .hero-low { background: linear-gradient(160deg, #bfe2ff 0%, #e9f6ff 60%, #fff8e1 100%); }
 .hero-moderate { background: linear-gradient(160deg, #cfe5f8 0%, #f1f7fd 55%, #fff1cc 100%); }
@@ -248,17 +248,12 @@ tr:hover td { background: var(--bg-card-hover); }
   background: var(--bg-card); color: var(--text-muted); transition: transform 0.2s ease, color 0.2s ease; }
 .theme-toggle:hover { color: var(--primary); transform: rotate(-12deg); }
 
-/* ── Drip, the mascot ─────────────────────────────────── */
-@keyframes bob { from { transform: translateY(0); } to { transform: translateY(-6px); } }
-@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+/* ── Small animations and the tips card ──────────────── */
 @keyframes twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
 @keyframes sail { from { transform: translateX(-4%) rotate(-3deg); } to { transform: translateX(4%) rotate(3deg); } }
-.drip { animation: bob 3s ease-in-out infinite alternate; transform-box: fill-box; }
 .twinkle { animation: twinkle 3s ease-in-out infinite; }
-.hero-mascot { position: absolute; left: 1.5rem; bottom: 0.2rem; z-index: 3; display: flex; align-items: flex-end; gap: 0.6rem; }
-.bubble { position: relative; max-width: 300px; background: var(--bubble); color: var(--text-main); border-radius: 16px 16px 16px 4px;
-  padding: 0.5rem 0.8rem; font-size: 0.84rem; font-weight: 600; box-shadow: var(--shadow); margin-bottom: 2.4rem; }
-.tip-card { display: flex; gap: 1rem; align-items: center; }
+.tip-card { display: flex; gap: 1rem; align-items: flex-start; }
+.tip-icon { flex: 0 0 auto; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--tint-globe-bg); color: var(--tint-globe); }
 .tip-card .tip-title { font-weight: 800; margin-bottom: 0.15rem; }
 .tip-dots { display: flex; gap: 0.3rem; margin-top: 0.5rem; }
 .tip-dots button { width: 8px; height: 8px; border-radius: 50%; border: none; background: var(--border); padding: 0; }
@@ -266,21 +261,18 @@ tr:hover td { background: var(--bg-card-hover); }
 .day { position: relative; }
 .footer { position: relative; }
 .boat { position: absolute; left: 12%; top: -14px; width: 56px; animation: sail 4s ease-in-out infinite alternate; }
-@media (max-width: 760px) { .hero-mascot .bubble { display: none; } .hero { padding-bottom: 6.5rem; } }
-@media (prefers-reduced-motion: reduce) { .drip, .twinkle, .boat, .bd-drift { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .twinkle, .boat, .bd-drift { animation: none; } }
 .night-only { display: none; }
 :root[data-theme='dark'] .night-only { display: inline; }
 :root[data-theme='dark'] .day-only { display: none; }
 
 /* ── Page backdrop: one quiet landscape behind everything ─── */
 :root {
-  --drip: #5aa6e6; --drip-shine: rgba(255,255,255,0.55); --drip-ink: #1d3b5c;
   --bd-cloud: rgba(255,255,255,0.75); --bd-star: transparent;
   --bd-far: #dcebf3; --bd-tree: #cfe2ea; --bd-field: #e2efe6; --bd-field-line: #d3e6da;
   --bd-river: #d9e9f6; --bd-ripple: #c6dcef;
 }
 :root[data-theme='dark'] {
-  --drip: #4d93d1; --drip-shine: rgba(255,255,255,0.25); --drip-ink: #0d1c2e;
   --bd-cloud: rgba(170,195,225,0.06); --bd-star: rgba(230,238,255,0.55);
   --bd-far: #0f1e33; --bd-tree: #112236; --bd-field: #0f2133; --bd-field-line: #13283d;
   --bd-river: #0e1f36; --bd-ripple: #15304d;
