@@ -104,10 +104,12 @@ def fig3(cv: pd.DataFrame, out: Path):
 
 
 def fig4(lags: pd.DataFrame, out: Path):
+    """3 x 2 grid so the figure stays legible at one column of a two-column page."""
     names = {"precipitation_mm": "Rainfall", "temp_c": "Temperature", "rh_pct": "Relative humidity",
              "nino34_anom": "ENSO (Niño 3.4)", "dmi": "IOD (DMI)"}
-    fig, axes = plt.subplots(1, 5, figsize=(9, 2.6), sharey=True)
-    for ax, (var, title) in zip(axes, names.items()):
+    fig, axes = plt.subplots(3, 2, figsize=(4.8, 5.6), sharey=True)
+    flat = axes.ravel()
+    for ax, (var, title) in zip(flat, names.items()):
         d = lags[lags.variable == var]
         ax.axhline(1, color=INK2, lw=0.8)
         ax.errorbar(d.lag_months, d.rate_ratio_per_sd,
@@ -115,13 +117,19 @@ def fig4(lags: pd.DataFrame, out: Path):
                     fmt="o", color=BLUE, ms=4, lw=1.2, capsize=0)
         ax.set_title(title, fontsize=9)
         ax.set_xticks(d.lag_months)
-        ax.set_xlabel("Lag (months)")
+        ax.tick_params(labelsize=7)
+        ax.set_xlabel("Lag (months)", fontsize=7)
         ax.grid(axis="x", visible=False)
-    axes[0].set_ylabel("Rate ratio per 1 SD\n(95% CI)")
-    fig.suptitle("Climate–cholera associations after adjusting for season, trend and COVID",
-                 fontsize=10, fontweight="bold", color=INK, x=0.01, ha="left", y=1.04)
-    fig.text(0.01, -0.16, "Negative binomial regression, one lag per model, HAC SEs. "
-             "No association significant after Benjamini–Hochberg correction.", color=INK2, fontsize=7)
+    for ax in axes[:, 0]:
+        ax.set_ylabel("Rate ratio per 1 SD", fontsize=7)
+    note = flat[5]
+    note.axis("off")
+    note.text(0.02, 0.5, "Negative binomial regression,\none lag per model, HAC SEs.\n\nNo association significant\n"
+              "after Benjamini–Hochberg\ncorrection (28 tests).", fontsize=7.5, color=INK2, va="center")
+    fig.suptitle("Climate–cholera associations, adjusted\nfor season, trend and COVID",
+                 fontsize=9.5, fontweight="bold", color=INK, x=0.02, ha="left", y=0.995)
+    fig.tight_layout()
+    fig.subplots_adjust(top=0.88)
     fig.savefig(out / "fig4_lag_rate_ratios.png"); plt.close(fig)
 
 
