@@ -204,9 +204,13 @@ def retrieve(
     n_results: int = 5,
     method: str | None = None,
     candidates: int = 20,
+    rerank: bool | None = None,
 ) -> list[dict]:
     """
     Retrieve the most relevant chunks for a query.
+
+    rerank: re-order the top ``candidates`` with a cross-encoder before keeping
+        ``n_results`` (src/llm/rerank.py). Default from RAG_RERANK ("1" = on), else off.
 
     method:
         "hybrid" (default) — dense (embedding) and BM25 keyword rankings merged
@@ -228,6 +232,8 @@ def retrieve(
     if collection is None:
         collection = get_vector_store()
 
+    if rerank is None:
+        rerank = os.getenv("RAG_RERANK", "0").strip().lower() in {"1", "true", "yes", "on"}
     ids, docs, metas, bm25 = _keyword_index(collection)
     pos = {cid: i for i, cid in enumerate(ids)}
     dense_rank, dense_sim = [], {}
@@ -235,26 +241,32 @@ def retrieve(
     if method in {"hybrid", "dense"}:
         embed_model = get_embedding_model()
         query_embedding = embed_model.encode([query]).tolist()
-        k = n_results if method == "dense" else min(candidates, len(ids))
+        k = min(candidates if (method != "dense" or rerank) else n_results, len(ids))
         results = collection.query(query_embeddings=query_embedding, n_results=k,
                                    include=["distances"])
         for cid, dist in zip(results["ids"][0], results["distances"][0]):
             dense_rank.append(pos[cid])
             dense_sim[pos[cid]] = 1 - dist   # cosine distance -> similarity
 
+    keep = candidates if rerank else n_results
+
     if method == "dense":
         order = dense_rank
     elif method == "bm25":
-        order = bm25.top(query, n_results)
+        order = bm25.top(query, keep)
     else:
         order = reciprocal_rank_fusion([dense_rank, bm25.top(query, candidates)])
 
-    return [{
+    hits = [{
         "text": docs[i],
         "source": (metas[i] or {}).get("source", "unknown"),
         "score": float(dense_sim.get(i, 0.0)),
         "rank_source": "dense" if i in dense_sim else "keyword",
-    } for i in order[:n_results]]
+    } for i in order[:keep]]
+    if rerank:
+        from src.llm.rerank import rerank as _rerank
+        hits = _rerank(query, hits, n_results)
+    return hits[:n_results]
 
 
 # ── LLM generation via Ollama ────────────────────────────────
@@ -308,7 +320,9 @@ RULES:
 2. Cite your sources using [Source: filename] after each claim.
 3. If the context does not contain enough information, say so clearly.
 4. Never invent statistics, case numbers, or dates not in the context.
-5. This is decision support only — not medical or official guidance."""
+5. If a passage from cholerawatch_forecast_api is given, quote its numbers, interval
+   and caveats exactly, including that the data end in December 2021.
+6. This is decision support only — not medical or official guidance."""
 
 
 def ask(
@@ -316,6 +330,7 @@ def ask(
     n_results: int = 5,
     collection=None,
     model: str | None = None,
+    ground_forecasts: bool = True,
 ) -> dict:
     """
     Full RAG pipeline: retrieve relevant chunks → generate cited answer.
@@ -329,8 +344,12 @@ def ask(
     Returns:
         Dict with 'answer', 'sources', 'context_used'.
     """
-    # Retrieve
+    # Retrieve; forecast questions also get the model's own forecast as a passage
+    from src.llm.forecast_context import forecast_source
     sources = retrieve(question, collection=collection, n_results=n_results)
+    fc = forecast_source(question) if ground_forecasts else None
+    if fc is not None:
+        sources = [fc] + sources
 
     # Build context
     context_parts = []

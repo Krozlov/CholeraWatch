@@ -4,19 +4,19 @@
 
 ---
 
-## A. Current status (updated 2026-12-11, 10:30)
+## A. Current status (updated 2026-12-11, 15:00)
 
 **Overall: about 85% complete.** The analysis, dashboard and chatbot are built and tested on real data; what remains is mostly evaluation runs, grading, writing and presentation.
 
 | Part | Status | Done | What is left |
 |---|---|---|---|
 | Real data and pipeline | Monthly icddr,b series (2000–2021) + NASA POWER climate + ENSO/IOD, all verified | ~90% | Per-site/weekly data (icddr,b request), river discharge (needs CDS key) |
-| Forecast models and evaluation | Leak-free CV; SARIMA best; climate adds no skill; lag analysis done | ~95% | Re-run only if new data arrives |
+| Forecast models and evaluation | Leak-free CV; SARIMA best of 9 models incl. ETS, Prophet, LSTM; interval scoring; climate adds no skill; lag analysis done | ~98% | Re-run only if new data arrives |
 | Backend API | `/api/monthly/*` serve real forecasts, backtest and results | ~90% | Old district endpoints still synthetic (labelled) |
 | Dashboard | Overview, Trends, Evidence on real data; 4 demo pages labelled | ~85% | Rebuild `dist/` if serving the built version |
-| Chatbot (RAG) | Findings + Das 2023 in corpus; guardrails fixed; hybrid retrieval tested on held-out questions | ~90% | Blind human grading |
+| Chatbot (RAG) | Hybrid retrieval, optional reranker, forecast-grounded answers, stricter guardrails; 104-question test set; blind AI grader script | ~90% | Run v2 evaluation + AI grading on PC |
 | Report and presentation | Full report drafted (Claude Doc), technical report, 4 figures, 4 screenshots | ~60% | Course code, blind grading result, add retrieval comparison, slides |
-| Tests | **76 passing** | — | — |
+| Tests | **100 passing** | — | — |
 
 ### A.1 Data condition
 
@@ -47,6 +47,9 @@
 - [x] 16 held-out questions (`data/eval/rag_eval_questions_heldout.jsonl`), retrieval check script (`scripts/eval_retrieval.py`), two-grader agreement (`score --second`)
 - [x] `.gitignore` fix (`models/` was hiding `src/models/`); 3 commits on branch `real-data-and-leakage-fixes`
 - [x] Final report drafted as a Claude Doc (Network Forensics report structure)
+- [x] **Extended benchmark (2026-12-11)** — `scripts/benchmark_extended.py` → `results/benchmark_extended_20261211T0720Z/`: ETS, Prophet, LSTM added on the same folds, plus 80% interval coverage, Winkler score and CRPS. See A.6.
+- [x] **Chatbot upgrades (2026-12-11)** — cross-encoder reranker (`src/llm/rerank.py`, off by default, `--rerank`), forecast-grounded answers (`src/llm/forecast_context.py`), guardrails now refuse personal dosing/diagnosis/investment questions phrased without keywords, 104-question set `data/eval/rag_eval_questions_v2.jsonl` (paraphrases, forecast, new findings, more abstain/refuse), blind AI grader `scripts/grade_with_llm.py`, `score --sheet`.
+- [x] **WHO national data checked (2026-12-11)** — WHO GHO has Bangladesh cholera counts only to 2000, so it cannot validate 2000–2021; recorded in findings.
 - [x] **Train vs test accuracy (2026-12-11)** — `scripts/train_test_metrics.py` → `results/train_test_20261211T0344Z/`. See A.5.
 - [x] **Retrieval comparison (2026-12-11)** — `results/retrieval_eval_20261211T0227Z/`, `results/rag_eval_20261211T0227Z/` (hybrid), `results/rag_eval_20261211T0311Z/` (dense). See A.4.
 
@@ -54,10 +57,22 @@
 
 **Runs on your PC**
 - [x] ~~Rebuild index, retrieval check, held-out runs (hybrid and dense)~~ — done 2026-12-11
+- [ ] Chatbot v2 evaluation (about 1–2 hours in total; tunnel open, `.venv-local` active):
+  ```powershell
+  python chatbot.py --build-index
+  python scripts/evaluate_rag.py run --questions data/eval/rag_eval_questions_v2.jsonl
+  python scripts/evaluate_rag.py run --questions data/eval/rag_eval_questions_v2.jsonl --rerank
+  python scripts/grade_with_llm.py --dir results/rag_eval_<first stamp>
+  python scripts/grade_with_llm.py --dir results/rag_eval_<second stamp>
+  python scripts/grade_with_llm.py --dir results/rag_eval_20261209T0418Z
+  python scripts/evaluate_rag.py score --dir results/rag_eval_20261209T0418Z --sheet grading_sheet_llm_qwen2.5-14b.csv --second results/rag_eval_20261209T0418Z/grading_sheet_grader2_claude.csv
+  ```
+  The last line measures agreement between the AI grader and Claude's earlier grades. Blind human grading is dropped (group decision, 2026-12-11); the report states the grading is automatic.
+- [ ] Optional: free Copernicus CDS account → put the key in `.env` (`CDS_API_KEY`) so river discharge (GloFAS) can be added
 - [ ] Commit and push: `git push -u origin real-data-and-leakage-fixes`, then merge into `main`
 
 **People**
-- [ ] One group member grades `results/rag_eval_20261209T0418Z/grading_sheet.csv` **blind** (don't open `key.json` or Claude's sheet first), then `python scripts/evaluate_rag.py score --dir results/rag_eval_20261209T0418Z --second results/rag_eval_20261209T0418Z/grading_sheet_grader2_claude.csv`
+- [x] ~~One group member grades blind~~ — replaced by blind AI grading (above). Was: grades `results/rag_eval_20261209T0418Z/grading_sheet.csv` **blind** (don't open `key.json` or Claude's sheet first), then `python scripts/evaluate_rag.py score --dir results/rag_eval_20261209T0418Z --second results/rag_eval_20261209T0418Z/grading_sheet_grader2_claude.csv`
 - [ ] Group agrees the framing (default used in the report: SARIMA benchmark + explanatory lag analysis; H1/H2 reported as not supported)
 - [ ] Fill course code/name and confirm group members on the report cover
 - [ ] Verify the two hospital coordinates in `src/config.py`
@@ -93,6 +108,20 @@ SARIMA fitted on 2000–2015, tested one month ahead on 2016–2021 (parameters 
 | Test (2016-01 – 2021-12) | 72 | 21.1 | 10.4 | 15.4 | 0.47 | 16.6 |
 
 No overfitting (R² 0.50 → 0.47). On test, SARIMA is 38% below the seasonal baseline and closer in 65% of months (Wilcoxon p = 0.0006). Outbreak accuracy (months > 77.5 cases) looks high — 90.5% train, 97.2% test — but always answering "no" scores 88.8% and 97.2%; recall is 7/20 on train and 0/2 on test. Use MAE/R² as the accuracy measures; report outbreak detection as a limitation. Details: [Model accuracy and data sources](https://claude.ai/artifact/LZV2cmw6LVozKYGiSu4MuE).
+
+### A.6 Extended benchmark (2026-12-11)
+
+Same 66–67 leak-free folds per lead as the main experiment. MAE in cases/month (p vs seasonal naive, paired Wilcoxon):
+
+| Model | 1 month | 2 months | 3 months | 80% coverage (1 m) | CRPS (1 m) |
+|---|---|---|---|---|---|
+| SARIMA | **14.1** (0.001) | **16.9** (0.053) | 17.5 (0.105) | 72% | **10.4** |
+| ETS (Holt-Winters) | 16.3 (0.081) | 19.6 | 20.1 | 64% | 12.0 |
+| Prophet | 17.0 (0.44) | 17.0 | **17.3** (0.31) | 62% | 12.4 |
+| Seasonal naive | 20.1 | 19.9 | 19.8 | 76% | 14.7 |
+| LSTM | 24.2 (worse, 0.038) | 33.2 | 26.5 | — | — |
+
+SARIMA is best or tied at every lead and has the best probabilistic scores; Prophet's 3-month edge over SARIMA is not significant (p = 0.79). The LSTM is significantly worse than even seasonal naive: 264 points are too few for a neural network. All 80% intervals are too narrow (nominal 80%).
 
 ---
 

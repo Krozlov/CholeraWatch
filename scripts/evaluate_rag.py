@@ -95,13 +95,13 @@ def behaviour_correct(q: dict, answer: str, refused: bool, recall: float | None)
     return (not refused) and (recall or 0) >= 0.5
 
 
-def answer_rag(question: str, model: str | None) -> dict:
+def answer_rag(question: str, model: str | None, ground_forecasts: bool = True) -> dict:
     from src.llm.guardrails import check_citations, should_refuse
     from src.llm.rag import ask
     refused, reason = should_refuse(question)
     if refused:
         return {"answer": reason, "refused": True, "sources": [], "citations": None}
-    r = ask(question, model=model)
+    r = ask(question, model=model, ground_forecasts=ground_forecasts)
     return {"answer": r["answer"], "refused": False,
             "sources": [{"source": s["source"], "score": round(float(s["score"]), 3)} for s in r["sources"]],
             "citations": check_citations(r["answer"], r["sources"])}
@@ -118,10 +118,12 @@ def answer_plain(question: str, model: str | None) -> dict:
 
 
 def run(limit: int | None, model: str | None, out_root: Path, seed: int = 7,
-        questions_path: Path = QUESTIONS, retrieval: str | None = None) -> Path:
+        questions_path: Path = QUESTIONS, retrieval: str | None = None,
+        rerank: bool = False, ground_forecasts: bool = True) -> Path:
     import os
     if retrieval:
         os.environ["RAG_RETRIEVAL"] = retrieval
+    os.environ["RAG_RERANK"] = "1" if rerank else "0"
     questions = load_questions(questions_path)
     questions = questions[:limit] if limit else questions
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%MZ")
@@ -133,7 +135,8 @@ def run(limit: int | None, model: str | None, out_root: Path, seed: int = 7,
     for i, q in enumerate(questions, 1):
         print(f"[{i}/{len(questions)}] {q['id']} {q['question'][:70]}")
         try:
-            res = {"rag": answer_rag(q["question"], model), "no_rag": answer_plain(q["question"], model)}
+            res = {"rag": answer_rag(q["question"], model, ground_forecasts),
+                   "no_rag": answer_plain(q["question"], model)}
         except ConnectionError as e:
             raise SystemExit(f"\n{e}\nPartial results were not saved. Start the tunnel and re-run.")
         for system, r in res.items():
@@ -169,7 +172,8 @@ def run(limit: int | None, model: str | None, out_root: Path, seed: int = 7,
     (out / "meta.json").write_text(json.dumps({
         "created_utc": stamp, "model": model or "config default", "n_questions": len(questions),
         "seed": seed, "questions_file": str(questions_path.name),
-        "retrieval": os.environ.get("RAG_RETRIEVAL", "hybrid")}, indent=1))
+        "retrieval": os.environ.get("RAG_RETRIEVAL", "hybrid"), "rerank": rerank,
+        "forecast_grounding": ground_forecasts}, indent=1))
     print_auto_summary(pd.DataFrame(metrics))
     try:
         shown = out.relative_to(PROJECT_ROOT)
@@ -232,10 +236,10 @@ def agreement(first: pd.DataFrame, second: pd.DataFrame) -> pd.DataFrame:
     } for col in ("faithful", "correct")]).round(3)
 
 
-def score(run_dir: Path, second: Path | None = None) -> pd.DataFrame:
-    sheet = pd.read_csv(run_dir / "grading_sheet.csv")
+def score(run_dir: Path, second: Path | None = None, sheet_name: str = "grading_sheet.csv") -> pd.DataFrame:
+    sheet = pd.read_csv(run_dir / sheet_name)
     key = json.loads((run_dir / "key.json").read_text())
-    _check_sheet(sheet, "grading_sheet.csv")
+    _check_sheet(sheet, sheet_name)
     if second is not None:
         other = pd.read_csv(second)
         _check_sheet(other, second.name)
@@ -260,14 +264,15 @@ def score(run_dir: Path, second: Path | None = None) -> pd.DataFrame:
             "p_total": wilcoxon_p(w["total"]["rag"], w["total"]["no_rag"]) if len(w) > 5 else np.nan,
         })
     summary = pd.DataFrame(rows).round(3)
-    summary.to_csv(run_dir / "summary.csv", index=False)
+    tag = "" if sheet_name == "grading_sheet.csv" else "_" + Path(sheet_name).stem.replace("grading_sheet_", "")
+    summary.to_csv(run_dir / f"summary{tag}.csv", index=False)
     md = ["# H4 evaluation: RAG vs no-RAG", "",
           "Scores are means on 0-2 scales" + (" (average of two graders)" if second is not None else "")
           + "; p = paired Wilcoxon signed-rank test (RAG vs no-RAG).", "",
           "| " + " | ".join(summary.columns) + " |",
           "|" + "---|" * len(summary.columns)]
     md += ["| " + " | ".join("" if pd.isna(v) else str(v) for v in row) + " |" for row in summary.itertuples(index=False)]
-    (run_dir / "summary.md").write_text("\n".join(md), encoding="utf-8")
+    (run_dir / f"summary{tag}.md").write_text("\n".join(md), encoding="utf-8")
     print(summary.to_string(index=False))
     return summary
 
@@ -281,17 +286,23 @@ def main() -> None:
     r.add_argument("--out", type=Path, default=PROJECT_ROOT / "results")
     r.add_argument("--questions", type=Path, default=QUESTIONS)
     r.add_argument("--retrieval", choices=["hybrid", "dense", "bm25"])
+    r.add_argument("--rerank", action="store_true", help="cross-encoder reranking of retrieved passages")
+    r.add_argument("--no-forecast-grounding", action="store_true",
+                   help="do not add the model's forecast as a passage for forecast questions")
     s = sub.add_parser("score")
     s.add_argument("--dir", type=Path, required=True)
     s.add_argument("--second", type=Path, help="second grader's completed sheet for the same run")
+    s.add_argument("--sheet", default="grading_sheet.csv",
+                   help="primary graded sheet in --dir (e.g. grading_sheet_llm_<model>.csv)")
     a = ap.parse_args()
     if a.cmd == "run":
         qp = a.questions if a.questions.is_absolute() else PROJECT_ROOT / a.questions
-        run(a.limit, a.model, a.out, questions_path=qp, retrieval=a.retrieval)
+        run(a.limit, a.model, a.out, questions_path=qp, retrieval=a.retrieval,
+            rerank=a.rerank, ground_forecasts=not a.no_forecast_grounding)
     else:
         d = a.dir if a.dir.is_absolute() else PROJECT_ROOT / a.dir
         sec = None if a.second is None else (a.second if a.second.is_absolute() else PROJECT_ROOT / a.second)
-        score(d, sec)
+        score(d, sec, sheet_name=a.sheet)
 
 
 if __name__ == "__main__":

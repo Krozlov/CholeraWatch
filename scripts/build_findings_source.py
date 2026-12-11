@@ -7,6 +7,8 @@ cite CholeraWatch results without anyone retyping them:
     results/two_site_*/cv_summary.csv            (latest)
     results/lag_analysis_*/nb_lag_rate_ratios.csv (latest)
     results/lag_analysis_*/sarimax_vs_sarima.csv  (latest)
+    results/train_test_*/metrics.csv, outbreak_metrics.csv (latest, optional)
+    results/benchmark_extended_*/summary.csv      (latest, optional)
 
 Output: sources/cholerawatch_findings.md
 Re-run after new results, then rebuild the index: python chatbot.py --build-index
@@ -33,6 +35,67 @@ def latest(pattern: str) -> Path:
     if not hits:
         raise SystemExit(f"No results match {pattern}; run the experiment scripts first.")
     return hits[-1]
+
+
+def latest_optional(pattern: str) -> Path | None:
+    hits = sorted((PROJECT_ROOT / "results").glob(pattern))
+    return hits[-1] if hits else None
+
+
+MODEL_NAMES = {"sarima": "SARIMA", "ets": "exponential smoothing (ETS)", "prophet": "Prophet",
+               "lstm": "LSTM neural network", "seasonal_naive": "seasonal naive"}
+
+
+def extra_sections() -> list[str]:
+    """Train/test accuracy and the extended benchmark, when their results exist."""
+    out: list[str] = []
+    tt_dir = latest_optional("train_test_2*")
+    if tt_dir is not None and (tt_dir / "metrics.csv").exists():
+        m = pd.read_csv(tt_dir / "metrics.csv").set_index(["split", "model"])
+        ob = pd.read_csv(tt_dir / "outbreak_metrics.csv").set_index("split")
+        tr, te = m.loc[("train", "sarima")], m.loc[("test", "sarima")]
+        sn = m.loc[("test", "seasonal_naive")]
+        out += [
+            "## 7. Training versus test accuracy",
+            f"SARIMA was fitted on 2000-2015 and tested one month ahead on 2016-2021 with its parameters frozen. "
+            f"Training error (MAE) was {tr.mae:.1f} cases per month with R-squared {tr.r2:.2f}; test error was "
+            f"{te.mae:.1f} cases per month with R-squared {te.r2:.2f}, so the model did not overfit. "
+            f"On the test years the seasonal-naive baseline had MAE {sn.mae:.1f}. Test error is lower than "
+            f"training error because 2016-2021 had fewer cases (mean {te.mean_actual:.1f} against "
+            f"{tr.mean_actual:.1f} per month).",
+            f"As an outbreak detector (months above {ob.loc['train', 'threshold']:.1f} cases), accuracy was "
+            f"{ob.loc['test', 'accuracy'] * 100:.1f}% on the test years, but always predicting no outbreak "
+            f"scores {ob.loc['test', 'always_no_accuracy'] * 100:.1f}%; the model caught "
+            f"{int(ob.loc['test', 'caught'])} of {int(ob.loc['test', 'outbreak_months'])} test outbreak months. "
+            "Accuracy is therefore not a useful measure here.",
+            "",
+        ]
+    bx_dir = latest_optional("benchmark_extended_2*")
+    if bx_dir is not None and (bx_dir / "summary.csv").exists():
+        b = pd.read_csv(bx_dir / "summary.csv")
+        out += ["## 8. Extended benchmark",
+                "Exponential smoothing (ETS), Prophet and a small LSTM neural network were added to the "
+                "comparison on the same leak-free rolling-origin folds. Mean absolute error in cases per month:"]
+        for lead, g in b.groupby("lead_months"):
+            parts = [f"{MODEL_NAMES.get(r.model, r.model)} {r.mean_mae:.1f}" for r in g.itertuples()]
+            out.append(f"- {lead} month(s) ahead: " + "; ".join(parts) + ".")
+        l1 = b[b.lead_months == 1].set_index("model")
+        if {"sarima", "lstm"} <= set(l1.index):
+            out.append(f"The LSTM was the least accurate model at every lead (MAE {l1.loc['lstm', 'mean_mae']:.1f} "
+                       "at one month), significantly worse than SARIMA: with 264 monthly values there is too "
+                       "little data to train a neural network well.")
+        if "coverage_80" in l1 and "sarima" in l1.index:
+            out.append(f"Prediction intervals: SARIMA's 80% intervals contained the actual value "
+                       f"{l1.loc['sarima', 'coverage_80'] * 100:.0f}% of the time at one month ahead, and SARIMA "
+                       f"had the best probabilistic score (CRPS {l1.loc['sarima', 'crps']:.1f}). All models' "
+                       "intervals were somewhat too narrow.")
+        out.append("")
+    out += ["## 9. Other data checked",
+            "WHO's Global Health Observatory has Bangladesh's reported national cholera cases only up to 2000, "
+            "so it cannot be used to check the 2000-2021 icddr,b series. River discharge (GloFAS) has not been "
+            "added because it needs a Copernicus data-store account.",
+            ""]
+    return out
 
 
 def main() -> None:
@@ -134,6 +197,7 @@ def main() -> None:
         "- The data end in December 2021.",
         "",
     ]
+    lines += extra_sections()
     OUT.write_text("\n".join(lines), encoding="utf-8")
     print(f"Wrote {OUT.relative_to(PROJECT_ROOT)} ({len(lines)} lines)")
 

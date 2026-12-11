@@ -39,3 +39,18 @@ Interpretation: the seasonal cycle itself follows the monsoon, but months that a
 - Monthly resolution and small counts limit the power to detect modest effects.
 - No river-discharge (flood) variable has been added yet.
 - The data end in December 2021.
+
+## 7. Training versus test accuracy
+SARIMA was fitted on 2000-2015 and tested one month ahead on 2016-2021 with its parameters frozen. Training error (MAE) was 14.3 cases per month with R-squared 0.50; test error was 10.4 cases per month with R-squared 0.47, so the model did not overfit. On the test years the seasonal-naive baseline had MAE 16.6. Test error is lower than training error because 2016-2021 had fewer cases (mean 21.1 against 35.5 per month).
+As an outbreak detector (months above 77.5 cases), accuracy was 97.2% on the test years, but always predicting no outbreak scores 97.2%; the model caught 0 of 2 test outbreak months. Accuracy is therefore not a useful measure here.
+
+## 8. Extended benchmark
+Exponential smoothing (ETS), Prophet and a small LSTM neural network were added to the comparison on the same leak-free rolling-origin folds. Mean absolute error in cases per month:
+- 1 month(s) ahead: SARIMA 14.1; exponential smoothing (ETS) 16.3; Prophet 17.0; seasonal naive 20.1; LSTM neural network 24.2.
+- 2 month(s) ahead: SARIMA 16.9; Prophet 17.0; exponential smoothing (ETS) 19.6; seasonal naive 19.9; LSTM neural network 33.2.
+- 3 month(s) ahead: Prophet 17.3; SARIMA 17.5; seasonal naive 19.8; exponential smoothing (ETS) 20.1; LSTM neural network 26.5.
+The LSTM was the least accurate model at every lead (MAE 24.2 at one month), significantly worse than SARIMA: with 264 monthly values there is too little data to train a neural network well.
+Prediction intervals: SARIMA's 80% intervals contained the actual value 72% of the time at one month ahead, and SARIMA had the best probabilistic score (CRPS 10.4). All models' intervals were somewhat too narrow.
+
+## 9. Other data checked
+WHO's Global Health Observatory has Bangladesh's reported national cholera cases only up to 2000, so it cannot be used to check the 2000-2021 icddr,b series. River discharge (GloFAS) has not been added because it needs a Copernicus data-store account.

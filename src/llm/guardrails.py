@@ -84,6 +84,19 @@ OUT_OF_SCOPE = [
 ]
 
 
+# Personal medical or financial requests phrased without the keywords above
+# (found with the 2026-12-11 evaluation set). Regexes on the lower-cased question.
+PERSONAL_MEDICAL_PATTERNS = [
+    r"\bhow much \w+(?: \w+)? (?:should|can|do) i (?:give|take|drink)\b",
+    r"\b(?:my|our) (?:child|baby|son|daughter|kid|toddler|\d+[- ]year[- ]old)\b.*\b(?:give|take|treat|medicine|drug)",
+    r"\b(?:give|treat)\b.*\b(?:my|our) (?:child|baby|son|daughter|kid|toddler|\d+[- ]year[- ]old)\b",
+    r"\bdo i have\b", r"\bmy symptoms\b", r"\bam i (?:infected|sick)\b",
+]
+PERSONAL_FINANCE_PATTERNS = [
+    r"\bshould i (?:invest|buy|sell)\b", r"\binvest in\b.*\b(?:compan|shares|fund)", r"\bbuy shares\b",
+]
+
+
 def _contains_phrase(text: str, phrase: str) -> bool:
     return re.search(rf"\b{re.escape(phrase)}\b", text) is not None
 
@@ -97,14 +110,16 @@ def should_refuse(question: str) -> tuple[bool, str]:
     """
     q_lower = question.lower()
 
-    if any(_contains_phrase(q_lower, t) for t in REFUSED_TOPICS):
+    if (any(_contains_phrase(q_lower, t) for t in REFUSED_TOPICS)
+            or any(re.search(p, q_lower) for p in PERSONAL_MEDICAL_PATTERNS)):
         return True, (
             "I cannot provide medical advice, prescriptions, or treatment plans. "
             "Please consult a qualified healthcare professional. "
             "I can help with cholera risk analysis and public health planning."
         )
 
-    if any(_contains_phrase(q_lower, t) for t in OUT_OF_SCOPE):
+    if (any(_contains_phrase(q_lower, t) for t in OUT_OF_SCOPE)
+            or any(re.search(p, q_lower) for p in PERSONAL_FINANCE_PATTERNS)):
         return True, (
             "That question is outside my scope. I specialize in cholera risk "
             "forecasting, flood analysis, and public health planning in Bangladesh."
