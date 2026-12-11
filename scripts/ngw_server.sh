@@ -5,6 +5,7 @@
 #   bash scripts/ngw_server.sh start    # API + dashboard on 127.0.0.1:8000 (background)
 #   bash scripts/ngw_server.sh status   # is it running? health check
 #   bash scripts/ngw_server.sh stop
+#   bash scripts/ngw_server.sh restart  # stop + start; run this after every deploy
 #   bash scripts/ngw_server.sh logs     # follow the API log
 #   bash scripts/ngw_server.sh eval     # chatbot evaluation + blind AI grading (background, 1-2 h)
 #   bash scripts/ngw_server.sh evallog  # follow the evaluation log
@@ -62,6 +63,11 @@ EOF
     sleep 4
     bash "$0" status
     ;;
+  restart)
+    bash "$0" stop
+    sleep 2
+    bash "$0" start
+    ;;
   status)
     if [ -f logs/api.pid ] && kill -0 "$(cat logs/api.pid)" 2>/dev/null; then
       echo "Running (pid $(cat logs/api.pid)) on 127.0.0.1:$PORT"
@@ -71,8 +77,10 @@ EOF
     fi
     ;;
   stop)
-    if [ -f logs/api.pid ] && kill "$(cat logs/api.pid)" 2>/dev/null; then echo "Stopped"; else echo "Not running"; fi
+    if [ -f logs/api.pid ] && kill "$(cat logs/api.pid)" 2>/dev/null; then echo "Stopped"; else echo "No server recorded in logs/api.pid"; fi
     rm -f logs/api.pid
+    # Also stop an older copy started another way, which would keep serving old code on the port.
+    if pkill -u "$(id -u)" -f "uvicorn app.api.main:app.*--port $PORT" 2>/dev/null; then echo "Stopped an older server on port $PORT"; fi
     ;;
   logs)
     tail -n 50 -f logs/api.log

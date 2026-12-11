@@ -128,6 +128,36 @@ def should_refuse(question: str) -> tuple[bool, str]:
     return False, ""
 
 
+# ── Small talk (greetings, thanks, "who are you") ────────────
+
+_GREETING = re.compile(
+    r"^(hi+|hello+|hey+|hiya|yo|good (morning|afternoon|evening)|greetings|"
+    r"assalamu ?alaikum|salam|namaskar)\b[\s!.,?]*(there|claude|bot|chatbot|cholerawatch)?[\s!.,?]*$"
+)
+_THANKS = re.compile(r"^(thanks?( you)?( so much| a lot)?|thank u|thx|ty|cheers|great|ok(ay)?|cool|nice)[\s!.,?]*$")
+_WHO = re.compile(r"^(who|what) are you[\s!.,?]*$|^what can you (do|help( me)? with)[\s!.,?]*$|^help[\s!.,?]*$")
+
+GREETING_REPLY = (
+    "Hi! I'm the CholeraWatch assistant. Ask me about cholera in Bangladesh: "
+    "when the busy seasons are, how floods and rain affect it, what the forecast "
+    "says for the coming months, or how to prevent it."
+)
+THANKS_REPLY = "You're welcome! Ask me anything else about cholera in Bangladesh."
+
+
+def small_talk_reply(question: str) -> str | None:
+    """A short friendly reply for greetings and thanks, without searching the sources.
+
+    Returns None when the message is a real question.
+    """
+    q = question.strip().lower()
+    if _GREETING.match(q) or _WHO.match(q):
+        return GREETING_REPLY
+    if _THANKS.match(q):
+        return THANKS_REPLY
+    return None
+
+
 # ── Audit logging ────────────────────────────────────────────
 
 def log_interaction(
@@ -181,6 +211,11 @@ def safe_ask(question: str, **rag_kwargs) -> dict:
         Dict with 'answer', 'sources', 'citation_check', 'refused'.
     """
     from src.llm.rag import ask
+
+    # 0. Greetings and thanks get a short reply, with no sources
+    chat_reply = small_talk_reply(question)
+    if chat_reply:
+        return {"answer": chat_reply, "sources": [], "citation_check": None, "refused": False}
 
     # 1. Refusal check
     refused, refusal_reason = should_refuse(question)

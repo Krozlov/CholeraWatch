@@ -98,3 +98,13 @@ def test_grade_sheet_is_blind_and_complete():
     out = gl.grade_sheet(sheet, ask)
     assert list(out["faithful"]) == [2, 0] and list(out["correct"]) == [2, 1]
     assert not any("rag" in p.lower() for p in seen)        # the grader never sees system names
+
+
+def test_small_talk_gets_a_short_reply_without_sources():
+    from src.llm.guardrails import small_talk_reply, safe_ask
+    for msg in ["hi", "Hello!", "hey there", "good morning", "who are you?", "Thanks!", "thank you so much"]:
+        assert small_talk_reply(msg), msg
+    for msg in ["hi, when is cholera season?", "Hello, how many cases in April?", "what is cholera?"]:
+        assert small_talk_reply(msg) is None, msg
+    r = safe_ask("hello")
+    assert r["sources"] == [] and "2000" not in r["answer"] and "Source" not in r["answer"]
