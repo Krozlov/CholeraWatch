@@ -5,7 +5,8 @@ top-k retrieved chunks?
 
 A chunk counts as a hit when it comes from the question's expected source and
 contains at least one of its key facts (facts of 2 characters or fewer, and
-"no"/"not", are ignored as too unspecific).
+"no"/"not", are ignored as too unspecific). Questions with no such fact are
+skipped, since no passage could ever count as a hit for them.
 
 Runs on the built index (python chatbot.py --build-index); needs the embedding
 model for "dense" and "hybrid", nothing else. Takes about a minute.
@@ -33,8 +34,13 @@ QUESTION_SETS = [PROJECT_ROOT / "data" / "eval" / "rag_eval_questions.jsonl",
                  PROJECT_ROOT / "data" / "eval" / "rag_eval_questions_heldout.jsonl"]
 
 
+def usable_facts(q: dict) -> list[str]:
+    """Key facts specific enough to locate a passage (drops "14", "1%", "no", ...)."""
+    return [f for f in q["key_facts"] if len(f) > 2 and f.lower() not in ("no", "not")]
+
+
 def is_hit(chunk: dict, q: dict) -> bool:
-    facts = [f for f in q["key_facts"] if len(f) > 2 and f.lower() not in ("no", "not")]
+    facts = usable_facts(q)
     text = _norm(chunk["text"])
     return chunk["source"] == q["expected_source"] and any(_norm(f) in text for f in facts)
 
@@ -49,6 +55,8 @@ def evaluate(methods: list[str], k: int, collection=None, question_sets=QUESTION
         for q in load_questions(path):
             if q["expected_behavior"] != "answer" or not q["expected_source"]:
                 continue
+            if not usable_facts(q):
+                continue   # cannot tell which passage answers it; would count as a miss for every method
             for m in methods:
                 got = retrieve(q["question"], collection=collection, n_results=k, method=m)
                 rank = next((i + 1 for i, c in enumerate(got) if is_hit(c, q)), None)

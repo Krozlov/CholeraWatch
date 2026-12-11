@@ -124,3 +124,11 @@ def test_run_records_questions_file_and_retrieval(tmp_path, monkeypatch):
     meta = json.loads((out / "meta.json").read_text())
     assert meta["questions_file"] == held.name and meta["retrieval"] == "dense"
     monkeypatch.delenv("RAG_RETRIEVAL", raising=False)
+
+
+def test_retrieval_eval_skips_questions_without_specific_facts(fake, tmp_path):
+    qfile = tmp_path / "q.jsonl"
+    qfile.write_text(json.dumps({"id": "t2", "category": "corpus", "question": "how many districts",
+                                 "reference_answer": "14", "key_facts": ["14"], "expected_source": "a.md",
+                                 "expected_behavior": "answer"}) + "\n")
+    assert er.evaluate(["bm25"], k=5, collection=fake, question_sets=[qfile]).empty

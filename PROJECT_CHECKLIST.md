@@ -4,9 +4,9 @@
 
 ---
 
-## A. Current status (updated 2026-12-11)
+## A. Current status (updated 2026-12-11, 10:30)
 
-**Overall: about 80% complete.** The analysis, dashboard and chatbot are built and tested on real data; what remains is mostly evaluation runs, grading, writing and presentation.
+**Overall: about 85% complete.** The analysis, dashboard and chatbot are built and tested on real data; what remains is mostly evaluation runs, grading, writing and presentation.
 
 | Part | Status | Done | What is left |
 |---|---|---|---|
@@ -14,9 +14,9 @@
 | Forecast models and evaluation | Leak-free CV; SARIMA best; climate adds no skill; lag analysis done | ~95% | Re-run only if new data arrives |
 | Backend API | `/api/monthly/*` serve real forecasts, backtest and results | ~90% | Old district endpoints still synthetic (labelled) |
 | Dashboard | Overview, Trends, Evidence on real data; 4 demo pages labelled | ~85% | Rebuild `dist/` if serving the built version |
-| Chatbot (RAG) | Findings + Das 2023 in corpus; guardrails fixed; hybrid retrieval (2026-12-10) | ~80% | Retrieval check + held-out evaluation runs; blind human grading |
-| Report and presentation | Full report drafted (Claude Doc), technical report, 4 figures, 4 screenshots | ~60% | Course code, human grading result, retrieval comparison, slides |
-| Tests | **72 passing** | — | — |
+| Chatbot (RAG) | Findings + Das 2023 in corpus; guardrails fixed; hybrid retrieval tested on held-out questions | ~90% | Blind human grading |
+| Report and presentation | Full report drafted (Claude Doc), technical report, 4 figures, 4 screenshots | ~60% | Course code, blind grading result, add retrieval comparison, slides |
+| Tests | **73 passing** | — | — |
 
 ### A.1 Data condition
 
@@ -47,14 +47,12 @@
 - [x] 16 held-out questions (`data/eval/rag_eval_questions_heldout.jsonl`), retrieval check script (`scripts/eval_retrieval.py`), two-grader agreement (`score --second`)
 - [x] `.gitignore` fix (`models/` was hiding `src/models/`); 3 commits on branch `real-data-and-leakage-fixes`
 - [x] Final report drafted as a Claude Doc (Network Forensics report structure)
+- [x] **Retrieval comparison (2026-12-11)** — `results/retrieval_eval_20261211T0227Z/`, `results/rag_eval_20261211T0227Z/` (hybrid), `results/rag_eval_20261211T0311Z/` (dense). See A.4.
 
 ### A.3 To-do
 
-**Runs on your PC** (inside `.venv-local`; Qwen steps need `ssh -N -L 11434:127.0.0.1:11434 ngw` open)
-- [ ] `python chatbot.py --build-index` (rebuild after the 2026-12-10 changes)
-- [ ] `python scripts/eval_retrieval.py` — retrieval hit rate, dense vs BM25 vs hybrid (no Qwen, ~1 min)
-- [ ] `python scripts/evaluate_rag.py run --questions data/eval/rag_eval_questions_heldout.jsonl` (hybrid)
-- [ ] Same command with `--retrieval dense` (old behaviour), for a fair before/after on unseen questions
+**Runs on your PC**
+- [x] ~~Rebuild index, retrieval check, held-out runs (hybrid and dense)~~ — done 2026-12-11
 - [ ] Commit and push: `git push -u origin real-data-and-leakage-fixes`, then merge into `main`
 
 **People**
@@ -65,11 +63,24 @@
 - [ ] Decide on the icddr,b request (`data/data_request_icddr_b_v2.md`); a lecturer's endorsement helps
 
 **Code / writing (Claude can do next)**
-- [ ] Add the retrieval comparison and blind-grading result to the report
+- [ ] Add the retrieval comparison (A.4) and blind-grading result to the report
 - [ ] Presentation slides from the report, if the course needs them
 - [ ] Optional: replace the 3 hand-written chatbot sources with primary documents (e.g. WHO cholera fact sheet)
 - [ ] Optional (needs CDS key): GloFAS river discharge as a flood variable, aggregated monthly
 - [ ] Optional: rebuild `app/dashboard/dist` (`npm run build`)
+
+### A.4 Retrieval comparison (2026-12-11)
+
+Share of questions whose top-5 retrieved chunks include a passage containing the answer (questions with only very short key facts, e.g. "14" or "1%", excluded because no passage can be matched to them):
+
+| Question set | Dense (old) | Hybrid (new) | BM25 only |
+|---|---|---|---|
+| Original set (28 measurable) | 79% | **100%** | 100% |
+| Held-out set (15 measurable) | 67% | **80%** | 100% |
+
+Hybrid never missed a passage that dense found. End-to-end on the 16 held-out questions (Qwen 2.5, RAG answers): key-fact recall **75% hybrid vs 59% dense**, correct behaviour **81% vs 69%**; hybrid better on 3 questions, worse on 0 (Wilcoxon p = 0.10 — too few questions to be significant). No-RAG recall on the same questions: 12%.
+
+Caveat: evaluation questions were written from the documents, so they share their wording, which favours keyword search; real users paraphrase, which favours embeddings. That is why hybrid (not BM25 alone) stays the default. A possible next step is to weight the keyword ranking more in the fusion — test it on a new question set, not these.
 
 ---
 
