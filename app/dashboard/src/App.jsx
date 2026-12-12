@@ -32,7 +32,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Outlook />} />
             <Route path="/history" element={<Page><Trends /></Page>} />
-            <Route path="/research" element={<Page title="The forecasting model" sub="SARIMA forecast from the last observed month, and how it did on years it never saw (2016–2021)."><Overview /></Page>} />
+            <Route path="/research" element={<Page title="The forecasting model" sub="Weekly forecast and outbreak alarm from the last observed week, and how the model did on weeks it never saw (2019-2024)."><Overview /></Page>} />
             <Route path="/evidence" element={<Page><Drivers /></Page>} />
             <Route path="/chat" element={<Page><Chat /></Page>} />
             <Route path="/methods" element={<Page><Methods /></Page>} />

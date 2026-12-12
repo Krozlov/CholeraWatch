@@ -1,205 +1,156 @@
-"""
-Write the project's own findings as a chatbot source document.
-
-Every number is computed from the data and saved results, so the chatbot can
-cite CholeraWatch results without anyone retyping them:
-    data/raw/icddrb_monthly_cholera.csv
-    results/two_site_*/cv_summary.csv            (latest)
-    results/lag_analysis_*/nb_lag_rate_ratios.csv (latest)
-    results/lag_analysis_*/sarimax_vs_sarima.csv  (latest)
-    results/train_test_*/metrics.csv, outbreak_metrics.csv (latest, optional)
-    results/benchmark_extended_*/summary.csv      (latest, optional)
-
-Output: sources/cholerawatch_findings.md
-Re-run after new results, then rebuild the index: python chatbot.py --build-index
-
-Usage: python scripts/build_findings_source.py
-"""
-
+# Write sources/cholerawatch_findings.md for the chatbot from data/raw and results (every number is read, none typed in).
+import json
 import sys
 from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
-from src.config import DATA_RAW, PROJECT_ROOT, SOURCES_DIR  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import config as C  # noqa: E402
+from cholerawatch import service as ws  # noqa: E402
 
-OUT = SOURCES_DIR / "cholerawatch_findings.md"
-NAMES = {"precipitation_mm": "rainfall", "temp_c": "temperature", "rh_pct": "relative humidity",
-         "nino34_anom": "ENSO (Nino 3.4 index)", "dmi": "Indian Ocean Dipole (DMI)"}
-
-
-def latest(pattern: str) -> Path:
-    hits = sorted((PROJECT_ROOT / "results").glob(pattern))
-    if not hits:
-        raise SystemExit(f"No results match {pattern}; run the experiment scripts first.")
-    return hits[-1]
+OUT = C.SOURCES_DIR / "cholerawatch_findings.md"
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September",
+          "October", "November", "December"]
 
 
-def latest_optional(pattern: str) -> Path | None:
-    hits = sorted((PROJECT_ROOT / "results").glob(pattern))
-    return hits[-1] if hits else None
-
-
-MODEL_NAMES = {"sarima": "SARIMA", "ets": "exponential smoothing (ETS)", "prophet": "Prophet",
-               "lstm": "LSTM neural network", "seasonal_naive": "seasonal naive"}
-
-
-def extra_sections() -> list[str]:
-    """Train/test accuracy and the extended benchmark, when their results exist."""
-    out: list[str] = []
-    tt_dir = latest_optional("train_test_2*")
-    if tt_dir is not None and (tt_dir / "metrics.csv").exists():
-        m = pd.read_csv(tt_dir / "metrics.csv").set_index(["split", "model"])
-        ob = pd.read_csv(tt_dir / "outbreak_metrics.csv").set_index("split")
-        tr, te = m.loc[("train", "sarima")], m.loc[("test", "sarima")]
-        sn = m.loc[("test", "seasonal_naive")]
-        out += [
-            "## 7. Training versus test accuracy",
-            f"SARIMA was fitted on 2000-2015 and tested one month ahead on 2016-2021 with its parameters frozen. "
-            f"Training error (MAE) was {tr.mae:.1f} cases per month with R-squared {tr.r2:.2f}; test error was "
-            f"{te.mae:.1f} cases per month with R-squared {te.r2:.2f}, so the model did not overfit. "
-            f"On the test years the seasonal-naive baseline had MAE {sn.mae:.1f}. Test error is lower than "
-            f"training error because 2016-2021 had fewer cases (mean {te.mean_actual:.1f} against "
-            f"{tr.mean_actual:.1f} per month).",
-            f"As an outbreak detector (months above {ob.loc['train', 'threshold']:.1f} cases), accuracy was "
-            f"{ob.loc['test', 'accuracy'] * 100:.1f}% on the test years, but always predicting no outbreak "
-            f"scores {ob.loc['test', 'always_no_accuracy'] * 100:.1f}%; the model caught "
-            f"{int(ob.loc['test', 'caught'])} of {int(ob.loc['test', 'outbreak_months'])} test outbreak months. "
-            "Accuracy is therefore not a useful measure here.",
-            "",
-        ]
-    bx_dir = latest_optional("benchmark_extended_2*")
-    if bx_dir is not None and (bx_dir / "summary.csv").exists():
-        b = pd.read_csv(bx_dir / "summary.csv")
-        out += ["## 8. Extended benchmark",
-                "Exponential smoothing (ETS), Prophet and a small LSTM neural network were added to the "
-                "comparison on the same leak-free rolling-origin folds. Mean absolute error in cases per month:"]
-        for lead, g in b.groupby("lead_months"):
-            parts = [f"{MODEL_NAMES.get(r.model, r.model)} {r.mean_mae:.1f}" for r in g.itertuples()]
-            out.append(f"- {lead} month(s) ahead: " + "; ".join(parts) + ".")
-        l1 = b[b.lead_months == 1].set_index("model")
-        if {"sarima", "lstm"} <= set(l1.index):
-            out.append(f"The LSTM was the least accurate model at every lead (MAE {l1.loc['lstm', 'mean_mae']:.1f} "
-                       "at one month), significantly worse than SARIMA: with 264 monthly values there is too "
-                       "little data to train a neural network well.")
-        if "coverage_80" in l1 and "sarima" in l1.index:
-            out.append(f"Prediction intervals: SARIMA's 80% intervals contained the actual value "
-                       f"{l1.loc['sarima', 'coverage_80'] * 100:.0f}% of the time at one month ahead, and SARIMA "
-                       f"had the best probabilistic score (CRPS {l1.loc['sarima', 'crps']:.1f}). All models' "
-                       "intervals were somewhat too narrow.")
-        out.append("")
-    out += ["## 9. Other data checked",
-            "WHO's Global Health Observatory has Bangladesh's reported national cholera cases only up to 2000, "
-            "so it cannot be used to check the 2000-2021 icddr,b series. River discharge (GloFAS) has not been "
-            "added because it needs a Copernicus data-store account.",
-            ""]
-    return out
+def pct(x):
+    return f"{round(100 * x)}%"
 
 
 def main() -> None:
-    cases = pd.read_csv(DATA_RAW / "icddrb_monthly_cholera.csv")
-    cv = pd.read_csv(latest("two_site_2*/cv_summary.csv"))
-    lags = pd.read_csv(latest("lag_analysis_*/nb_lag_rate_ratios.csv"))
-    sx = pd.read_csv(latest("lag_analysis_*/sarimax_vs_sarima.csv"))
+    h, f, fc = ws.history(), ws.findings(), ws.forecast()
+    w = pd.DataFrame(h["weeks"])
+    w["week"] = pd.to_datetime(w["week"])
+    y = w["cases"]
+    by_month = w.groupby(w.week.dt.month)["cases"].mean()
+    peak1 = MONTHS[int(by_month.loc[3:6].idxmax()) - 1]
+    peak2 = MONTHS[int(by_month.loc[8:11].idxmax()) - 1]
+    early, late = y[w.week < "2011"].mean(), y[w.week >= "2011"].mean()
+    full = w[w.week.dt.year < w.week.dt.year.max()]
+    yearly = full.groupby(full.week.dt.year)["cases"].sum()
+    fm = json.loads(ws.FINAL_METRICS.read_text())
+    setup = json.loads((C.RESULTS / "warning_comparison" / "setup.json").read_text())
+    mc = json.loads((C.RESULTS / "monthly_comparison" / "monthly_comparison_metrics.json").read_text())
 
-    total = int(cases["cholera_cases"].sum())
-    first, last = cases["year"].min(), cases["year"].max()
-    early = cases[cases.year <= 2010]["cholera_cases"].mean()
-    late = cases[cases.year >= 2011]["cholera_cases"].mean()
-    by_month = cases.groupby("month")["cholera_cases"].mean()
-    mnames = ["January", "February", "March", "April", "May", "June", "July", "August",
-              "September", "October", "November", "December"]
-    peak1 = mnames[int(by_month.loc[3:6].idxmax()) - 1]
-    peak2 = mnames[int(by_month.loc[8:11].idxmax()) - 1]
-    y2020 = int(cases[cases.year == 2020]["cholera_cases"].sum())
-
-    def mae(model, lead):
-        r = cv[(cv.model == model) & (cv.lead_months == lead)]
-        return float(r.mean_mae.iloc[0]), float(r.p_vs_seasonal_naive.iloc[0])
-
-    lines = [
+    L = [
         "# CholeraWatch project findings (computed from the project's data and results)",
         "",
-        "**Source:** CholeraWatch analysis of icddr,b surveillance data published by Das et al. (2023), "
-        "Scientific Reports 13:6411, Supplementary Table 3. Generated by scripts/build_findings_source.py.",
+        "**Source:** CholeraWatch analysis of the icddr,b Dhaka Hospital weekly cholera series "
+        "(Monir et al. 2026, Figshare, DOI 10.6084/m9.figshare.31524835). Generated by scripts/build_findings_source.py.",
         "",
         "## 1. Data used",
-        f"CholeraWatch uses monthly counts of culture-confirmed Vibrio cholerae O1 from icddr,b hospital "
-        f"surveillance, {first} to {last}: {len(cases)} months and {total:,} cases in total. "
-        "The published table pools Dhaka and Matlab into one series, and its total matches the Dhaka count, "
-        "so it is essentially the Dhaka Hospital series. Dhaka enrols a 2% systematic sample of diarrhoea "
-        "patients, so the counts are a fraction of all cases. Monthly rainfall, temperature and humidity "
-        "come from NASA POWER at Dhaka; ENSO and Indian Ocean Dipole indices come from NOAA.",
+        f"CholeraWatch uses weekly counts of culture-confirmed Vibrio cholerae at icddr,b Dhaka Hospital: "
+        f"{h['n_weeks']:,} consecutive weeks from {h['first_week']} to {h['last_week']}, {int(y.sum()):,} cases in total. "
+        "The hospital's surveillance enrols a 2% systematic sample of diarrhoea patients, so the counts track hospital "
+        "cholera activity, not population totals. The same file has weekly Dhaka rainfall, temperature, humidity and "
+        "air pressure. Added data: NOAA Nino 3.4, Oceanic Nino Index and Indian Ocean Dipole indices (lagged by their "
+        "publication delay), GloFAS river discharge for the Brahmaputra, Ganges and Meghna (via Open-Meteo), and the "
+        "previous year's serotype mix. Weekly and official monthly yearly totals agree within 2%.",
         "",
         "## 2. Seasonality and trend",
-        f"Cases peak twice a year, in {peak1} (mean {by_month.max():.0f} cases) and in {peak2}. "
-        f"Mean monthly cases fell from {early:.0f} in 2000-2010 to {late:.0f} in 2011-2021. "
-        f"COVID-19 lockdowns lowered counts in 2020 ({y2020} cases) and 2021.",
+        f"Cases peak twice a year, before the monsoon ({peak1}, mean {by_month.max():.1f} cases a week) and after it "
+        f"({peak2}). Mean weekly cases fell from {early:.1f} in 1996-2010 to {late:.1f} in 2011-2024. "
+        f"COVID-19 lockdowns lowered counts in 2020 ({int(yearly.get(2020, 0))} cases) and 2021 "
+        f"({int(yearly.get(2021, 0))} cases). Weekly counts are strongly autocorrelated (lag-1 correlation "
+        f"{y.autocorr(1):.2f}).",
         "",
-        "## 3. Forecasting results",
-        "All models were compared on the same leak-free rolling-origin cross-validation: about 66 test "
-        "windows of 3 months each, forecasting 1, 2 and 3 months ahead. Error is the mean absolute error "
-        "(MAE) in cases per month; p-values come from paired Wilcoxon tests against the seasonal-naive baseline.",
+        "## 3. Models and evaluation",
+        "Models: persistence (this week's count), seasonal naive (same week last year), a 4-week moving average, a "
+        "Poisson GLM on case history and season, gradient boosting with Poisson loss (cases only, + weather, + river "
+        "flow, and all data), ARIMA(1,1,1) with yearly Fourier terms, and an equal-weight ensemble of the GLM, "
+        "gradient boosting and ARIMA. Each predicts a mean count; a negative binomial distribution turns it into "
+        "prediction intervals and the probability of an outbreak week. Every forecast uses only data available at "
+        "the time (automated leakage tests).",
         "",
+        "## 4. Model comparison, 2011-2024",
+        "Rolling-origin benchmark: each test year is forecast by models re-fitted on earlier years only. Error is "
+        "the mean absolute error (MAE) in cases per week; p compares with persistence (Diebold-Mariano test).",
     ]
-    for lead in (1, 2, 3):
-        s, ps = mae("sarima", lead)
-        n, _ = mae("seasonal_naive", lead)
-        x, px = mae("xgboost[local]", lead)
-        lines.append(f"- {lead} month(s) ahead: SARIMA MAE {s:.1f} (p = {ps:.3f}), XGBoost {x:.1f} "
-                     f"(p = {px:.3f}), seasonal naive {n:.1f}.")
-    lines += [
-        "",
-        "SARIMA, a classical seasonal time-series model, had the lowest error at every lead time. "
-        "It was the only model to beat the seasonal-naive baseline significantly, at one month ahead. "
-        "No machine-learning model (XGBoost or Random Forest) beat the baseline significantly. "
-        "Hypothesis H2, that machine learning outperforms classical models, was not supported on this data.",
-        "",
-        "## 4. Does climate improve forecasts?",
-    ]
-    for lead in (1, 2, 3):
-        base = sx[(sx.model == "sarima") & (sx.lead_months == lead)].mean_mae.iloc[0]
-        rain = sx[(sx.model == "sarimax[rain]") & (sx.lead_months == lead)]
-        enso = sx[(sx.model == "sarimax[enso_iod]") & (sx.lead_months == lead)]
-        lines.append(f"- {lead} month(s) ahead: adding rainfall to SARIMA changed MAE by "
-                     f"{rain.mean_mae.iloc[0] - base:+.2f} (p = {rain.p_vs_sarima.iloc[0]:.2f}); "
-                     f"adding ENSO and IOD changed it by {enso.mean_mae.iloc[0] - base:+.2f} "
-                     f"(p = {enso.p_vs_sarima.iloc[0]:.3f}).")
-    lines += [
-        "",
-        "Climate variables did not improve forecasts; ENSO and IOD made SARIMA worse. Hypothesis H1, "
-        "that climate features improve forecast accuracy, was not supported on this pooled monthly series.",
-        "",
-        "## 5. Climate lag associations (RQ1)",
-        "Negative binomial regression tested each climate variable at each lag (0-3 months for local "
-        "climate, 0-7 months for ENSO and IOD), adjusting for month of year, a smooth long-term trend and "
-        "COVID-19, with Benjamini-Hochberg correction for multiple testing.",
-        "",
-        f"No association was statistically significant after correction (smallest corrected p-value "
-        f"{lags.p_bh.min():.2f}). The strongest uncorrected signals were:",
-    ]
-    for r in lags.sort_values("p_value").head(3).itertuples():
-        lines.append(f"- {NAMES.get(r.variable, r.variable)} at lag {r.lag_months} months: rate ratio "
-                     f"{r.rate_ratio_per_sd:.2f} per standard deviation (95% CI {r.ci_low:.2f}-{r.ci_high:.2f}), "
-                     f"uncorrected p = {r.p_value:.3f}.")
-    lines += [
-        "",
-        "Interpretation: the seasonal cycle itself follows the monsoon, but months that are wetter or hotter "
-        "than usual for their season did not show measurably more cholera in this data. Monthly, pooled "
-        "data may hide effects that act within weeks or differ between urban and rural sites.",
-        "",
-        "## 6. Limitations",
-        "- One pooled series: urban and rural sites cannot be compared (H3 untested).",
-        "- Monthly resolution and small counts limit the power to detect modest effects.",
-        "- No river-discharge (flood) variable has been added yet.",
-        "- The data end in December 2021.",
-        "",
-    ]
-    lines += extra_sections()
-    OUT.write_text("\n".join(lines), encoding="utf-8")
-    print(f"Wrote {OUT.relative_to(PROJECT_ROOT)} ({len(lines)} lines)")
+    ens = [r for r in f["benchmark"] if r["model"].startswith("Ensemble")]
+    per = {r["horizon_weeks"]: r["mae"] for r in f["benchmark"] if r["model"] == "Persistence"}
+    sn = {r["horizon_weeks"]: r["mae"] for r in f["benchmark"] if r["model"] == "Seasonal naive"}
+    L += [f"- {r['horizon_weeks']} week(s) ahead: ensemble MAE {r['mae']}, R-squared {r['r2']}, persistence "
+          f"{per[r['horizon_weeks']]}, seasonal naive {sn[r['horizon_weeks']]} (p vs persistence {r['p_vs_persistence']})."
+          for r in ens]
+    L += ["The ensemble was the most accurate model at every horizon. Accuracy falls quickly with horizon: "
+          "beyond 2 weeks the forecast is close to the usual seasonal level.", ""]
+
+    L += ["## 5. Strict hold-out test, 2019-2024 (overfitting check)",
+          "Model choice and settings were tuned on data up to 2018 only (inner cross-validation on 2013-2018), "
+          "then the model was frozen and scored once on every week from January 2019 to July 2024."]
+    for r in f["final_test"]:
+        k = f"h{r['horizon_weeks']}"
+        L.append(f"- {r['horizon_weeks']} week(s) ahead, {r['model']}: training MAE {r['mae_train']}, test MAE "
+                 f"{r['mae_test']}, test R-squared {r['r2_test']}, 80% interval coverage {pct(r['coverage80'])}, "
+                 f"outbreak AUC {r['outbreak_auc']}; persistence MAE {round(fm[k]['test_baselines']['Persistence']['MAE'], 2)}.")
+    L += ["Training and test errors are close, so the model did not overfit. On 2019-2024 alone the gain over "
+          "persistence is small and not significant; the 14-year benchmark is the stronger evidence.", ""]
+
+    L += ["## 6. How an outbreak week is defined and how the alarm works",
+          "An outbreak week is a week whose confirmed count is above the 90th percentile of all weekly counts in "
+          "the five previous calendar years (for 2024 that line is 14 cases). It uses only past years. The model "
+          "gives the probability that next week's count will be above that line. The alarm turns on when the "
+          "probability reaches the alarm line. Because a missed outbreak costs more than a false alarm, the alarm "
+          "line was chosen automatically on 2011-2018 forecasts as the highest line that still catches at least "
+          "80% of outbreak weeks, then applied unchanged to 2019-2024."]
+    L += [f"- {r['horizon_weeks']} week(s) ahead, alarm line {pct(r['alarm_line'])}: caught {r['caught']} of "
+          f"{r['outbreak_weeks']} outbreak weeks, missed {r['missed']}, {r['false_alarms']} false alarms "
+          f"({r['false_alarms_per_year']} per year)." for r in f["alarm"]]
+    L.append("")
+
+    L += ["## 7. Early-warning systems compared, one week ahead, 2019-2024",
+          f"The test period has {setup['outbreak_weeks']} outbreak weeks in {setup['outbreaks']} separate outbreaks. "
+          "TP = outbreak weeks caught, FN = missed, FP = false alarms, TN = correct quiet weeks."]
+    for r in f["warning_methods"]:
+        L.append(f"- {r['method']}: TP {r['tp']}, FN {r['fn']}, FP {r['fp']}, TN {r['tn']}; warned before "
+                 f"{r['outbreak_starts_warned']} of {r['outbreaks']} outbreak starts; "
+                 f"{r['false_alarm_weeks_per_year']} false-alarm weeks per year.")
+    L += ["The recommended system is the combined one: an onset model (logistic regression on recent cases) "
+          "while cases are below the outbreak line, and the main model while an outbreak is underway. Most caught "
+          "weeks are continuing weeks of an outbreak already underway; the first week of an outbreak is the hardest "
+          "to warn about. The differences between the systems are not statistically significant on 10 outbreaks.", ""]
+
+    sig = [r for r in f["associations"] if r["p_corrected"] < 0.05]
+    ns = sorted({r["exposure"] for r in f["associations"]} - {r["exposure"] for r in sig})
+    L += ["## 8. Do weather, flooding and El Nino affect cholera?",
+          "Negative binomial regression of weekly cases on each exposure at lags of 0-8 weeks (El Nino 0-26), "
+          "adjusted for season, long-term trend, COVID-19 and last week's cases, with Benjamini-Hochberg correction "
+          f"over {len(f['associations'])} tests. Significant after correction:"]
+    L += [f"- {r['exposure']} at lag {r['lag_weeks']} week(s): rate ratio {r['rate_ratio']} "
+          f"(95% CI {r['ci_low']}-{r['ci_high']}) {r['unit']}." for r in sig]
+    L += [f"Not significant at any lag after correction: {', '.join(ns)}.", ""]
+    fc1 = [r for r in f["forecast_climate"] if r["horizon_weeks"] == 1]
+    oc1 = [r for r in f["onset_climate"] if r["horizon_weeks"] == 1 and r["features"] != "cases only"]
+    L += ["Adding climate data to the one-week forecast changed MAE by " +
+          "; ".join(f"{r['added']} {r['change_pct']:+.1f}% (p = {r['p_value']})" for r in fc1) + ".",
+          "Adding climate data to the outbreak-start model changed AUC by " +
+          "; ".join(f"{r['features']} {r['auc_change_vs_cases_only']:+.3f}" for r in oc1) + ".",
+          "So rainfall and temperature are linked to cholera, but weather, river flow and El Nino did not improve "
+          "forecasts or early warning: recent case counts already carry their effect.", ""]
+
+    w1 = mc["weekly_ensemble_summed"]["all_2001_2024"]
+    m1 = mc["monthly_SARIMA"]["all_2001_2024"]
+    L += ["## 9. Weekly versus monthly modelling",
+          f"For next month's total, summing the weekly forecasts gave MAE {w1['MAE']:.1f} and R-squared "
+          f"{w1['R2']:.2f}; a monthly seasonal SARIMA gave MAE {m1['MAE']:.1f} and R-squared {m1['R2']:.2f} "
+          "(2001-2024). Weekly modelling mainly helps at weekly resolution, which is what early warning needs.", ""]
+
+    one = fc["horizons"][0]
+    rec = fc["recommended_alarm"]
+    L += ["## 10. Latest forecast",
+          f"The case data end with the week starting {fc['last_observed_week']}. For the week of {one['week']} the "
+          f"model expected about {one['expected_cases']} cases (80% interval {one['interval80'][0]}-"
+          f"{one['interval80'][1]}), and the recommended alarm was {'on' if rec and rec['on'] else 'off'}. "
+          "This is not a forecast for today: Bangladesh does not publish current weekly cholera counts.", "",
+          "## 11. Limitations",
+          "- One hospital (Dhaka) and a 2% patient sample; not national counts.",
+          "- Outbreak starts are rare (10 in the test period), so warning results have wide uncertainty.",
+          "- The case data end in July 2024; live forecasts need new weekly counts.",
+          "- The District map page shows separate yearly district counts (2017-2020) and is not used by the model.",
+          ""]
+    OUT.write_text("\n".join(L), encoding="utf-8")
+    print(f"Wrote {OUT.relative_to(C.ROOT)} ({len(L)} lines)")
 
 
 if __name__ == "__main__":

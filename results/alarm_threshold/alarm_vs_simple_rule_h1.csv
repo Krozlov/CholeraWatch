@@ -1,0 +1,3 @@
+rule,outbreak_weeks_caught,missed,false_alarms,false_alarms_per_year,outbreaks,first_weeks_caught,later_weeks_caught,later_weeks,outbreaks_with_any_alarm
+model (line 17%),25,7,20,3.5738831615120277,10,3,22,22,7
+simple rule: this week above the line,22,10,10,1.7869415807560138,10,0,22,22,5

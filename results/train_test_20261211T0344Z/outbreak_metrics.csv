@@ -1,3 +1,0 @@
-split,model,threshold,n,outbreak_months,predicted_outbreaks,caught,accuracy,always_no_accuracy,precision,recall
-train,sarima,77.50000000000003,179,20,11,7,0.9050279329608939,0.888268156424581,0.6363636363636364,0.35
-test,sarima,77.50000000000003,72,2,0,0,0.9722222222222222,0.9722222222222222,,0.0

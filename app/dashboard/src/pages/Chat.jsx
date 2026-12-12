@@ -7,7 +7,7 @@ export default function Chat() {
     {
       id: 1,
       sender: 'bot',
-      text: "Hi! I'm the CholeraWatch assistant. Ask me about cholera in Bangladesh: when the busy seasons are, how floods and rain affect it, what the forecast says for the coming months, or how to prevent it.",
+      text: "Hi! I'm the CholeraWatch assistant. Ask me about cholera in Bangladesh: when the busy seasons are, how floods and rain affect it, what the weekly model forecasts and whether its outbreak alarm is on, or how to prevent it.",
       sources: []
     }
   ]);
@@ -29,7 +29,7 @@ export default function Chat() {
       const botMsg = {
         id: Date.now() + 1,
         sender: 'bot',
-        text: res.answer || 'No response generated.',
+        text: res.answer || (res.error ? `Error: ${res.error}` : 'No response generated.'),
         sources: res.sources || []
       };
       setMessages(prev => [...prev, botMsg]);

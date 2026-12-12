@@ -11,8 +11,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import eval_retrieval as er  # noqa: E402
 import evaluate_rag as ev  # noqa: E402
-import src.llm.rag as rag  # noqa: E402
-from src.llm.keyword_search import BM25, reciprocal_rank_fusion, tokenize  # noqa: E402
+import cholerawatch.llm.rag as rag  # noqa: E402
+from cholerawatch.llm.keyword_search import BM25, reciprocal_rank_fusion, tokenize  # noqa: E402
 
 
 class FakeCollection:

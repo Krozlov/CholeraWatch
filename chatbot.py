@@ -1,14 +1,5 @@
-"""
-CholeraWatch RAG chatbot — CLI interface.
-
-A terminal-based chatbot that uses the RAG pipeline with guardrails
-to answer questions about cholera, flooding, and public health in Bangladesh.
-
-Usage:
-    python chatbot.py                  # interactive mode
-    python chatbot.py --build-index    # rebuild the vector store, then exit
-    python chatbot.py --build-index --chat   # rebuild, then chat
-"""
+# CholeraWatch chatbot in the terminal (retrieval + guardrails + Qwen via Ollama).
+# python chatbot.py | python chatbot.py --build-index | python chatbot.py --build-index --chat
 
 import argparse
 import logging
@@ -19,7 +10,7 @@ logger = logging.getLogger(__name__)
 
 def build_index():
     """Build the ChromaDB vector store from source documents."""
-    from src.llm.rag import build_vector_store
+    from cholerawatch.llm.rag import build_vector_store
     print("Building vector store from sources/ directory...")
     collection = build_vector_store()
     if collection:
@@ -30,7 +21,7 @@ def build_index():
 
 def interactive_chat():
     """Run the interactive chat loop."""
-    from src.llm.guardrails import safe_ask
+    from cholerawatch.llm.guardrails import safe_ask
 
     print("=" * 60)
     print("  CholeraWatch RAG Chatbot")

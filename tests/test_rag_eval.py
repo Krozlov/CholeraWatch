@@ -9,8 +9,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import evaluate_rag as ev  # noqa: E402
-from src.llm.guardrails import should_refuse  # noqa: E402
-from src.llm.rag import load_documents  # noqa: E402
+from cholerawatch.llm.guardrails import should_refuse  # noqa: E402
+from cholerawatch.llm.rag import load_documents  # noqa: E402
 
 
 def test_question_set_is_well_formed():
@@ -56,7 +56,7 @@ def test_loader_skips_readme_and_reads_pdf():
 
 
 def test_run_and_score_end_to_end(tmp_path, monkeypatch):
-    import src.llm.rag as rag
+    import cholerawatch.llm.rag as rag
 
     monkeypatch.setattr(rag, "retrieve", lambda q, collection=None, n_results=5: [
         {"text": "SARIMA was best.", "source": "cholerawatch_findings.md", "score": 0.8}])
@@ -80,7 +80,7 @@ def test_run_and_score_end_to_end(tmp_path, monkeypatch):
 
 
 def test_score_refuses_incomplete_grading(tmp_path, monkeypatch):
-    import src.llm.rag as rag
+    import cholerawatch.llm.rag as rag
     monkeypatch.setattr(rag, "retrieve", lambda q, collection=None, n_results=5: [])
     monkeypatch.setattr(rag, "query_ollama", lambda *a, **k: "ok")
     out = ev.run(limit=2, model=None, out_root=tmp_path)
@@ -89,7 +89,7 @@ def test_score_refuses_incomplete_grading(tmp_path, monkeypatch):
 
 
 def test_citation_check_accepts_several_sources_in_one_bracket():
-    from src.llm.guardrails import check_citations
+    from cholerawatch.llm.guardrails import check_citations
     srcs = [{"source": "a.pdf"}, {"source": "b.md"}]
     r = check_citations("Fact one [Source: a.pdf, b.md]. Fact two [Source: b.md; a.pdf].", srcs)
     assert r["pass"] and r["invalid_citations"] == [] and r["citation_count"] == 4

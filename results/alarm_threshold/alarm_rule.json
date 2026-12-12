@@ -1,0 +1,46 @@
+{
+  "h1": {
+    "model": "Ensemble (GLM + GBM-full + ARIMA)",
+    "alarm_if_probability_at_least": 0.17,
+    "bootstrap_median": 0.17,
+    "bootstrap_90pct_range": [
+      0.11,
+      0.27
+    ],
+    "validation_events": 21,
+    "test_events": 32
+  },
+  "h2": {
+    "model": "ARIMA(1,1,1) + Fourier",
+    "alarm_if_probability_at_least": 0.16,
+    "bootstrap_median": 0.16,
+    "bootstrap_90pct_range": [
+      0.04,
+      0.23
+    ],
+    "validation_events": 21,
+    "test_events": 32
+  },
+  "h4": {
+    "model": "ARIMA(1,1,1) + Fourier",
+    "alarm_if_probability_at_least": 0.08,
+    "bootstrap_median": 0.08,
+    "bootstrap_90pct_range": [
+      0.01,
+      0.15
+    ],
+    "validation_events": 21,
+    "test_events": 32
+  },
+  "h8": {
+    "model": "ARIMA(1,1,1) + Fourier",
+    "alarm_if_probability_at_least": 0.1,
+    "bootstrap_median": 0.1,
+    "bootstrap_90pct_range": [
+      0.02,
+      0.19
+    ],
+    "validation_events": 21,
+    "test_events": 32
+  }
+}

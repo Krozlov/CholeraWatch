@@ -1,5 +1,5 @@
-# Automatic checks on every push and pull request: Python tests and the dashboard build.
-# Tests that need the real data (data/raw is git-ignored) skip themselves here.
+﻿# Automatic checks on every push and pull request: Python tests and the dashboard build.
+# The leakage tests rebuild data/processed first with steps 01 and 02.
 name: tests
 
 on:
@@ -20,7 +20,11 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install -e ".[dev]"
+          pip install -r requirements.txt
+      - name: Build the weekly dataset
+        run: |
+          python 01_preprocess.py
+          python 02_build_dataset.py
       - name: Run tests
         run: pytest -q
 

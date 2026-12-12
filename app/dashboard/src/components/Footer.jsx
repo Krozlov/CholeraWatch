@@ -14,7 +14,7 @@ export default function Footer() {
       </svg>
       <div className="footer-inner">
         <div>
-          <span>Cholera data: icddr,b Dhaka Hospital, 2000–2021 (Das et al., 2023) · Climate: NASA POWER, NOAA PSL · River flow: Copernicus GloFAS</span>
+          <span>Cholera data: icddr,b Dhaka Hospital weekly, 1996-2024 (Monir et al., 2026) · Climate: NASA POWER, NOAA PSL · River flow: GloFAS via Open-Meteo</span>
           <span>Decision support only. Not official guidance.</span>
         </div>
       </div>

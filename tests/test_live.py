@@ -1,140 +1,101 @@
-"""Live data: downloaders' parsers, the update step and the outlook (no network needed)."""
-
-import json
+# Live Outlook page: seasonal levels, condition summaries and the updater, all without internet access.
 from datetime import date
 
 import numpy as np
 import pandas as pd
 import pytest
 
-from src.models import live_service as ls
-from src.pipeline import update_live as ul
-
-PSL_SAMPLE = """ 2021 2026
- 2021  -1.00  -0.90  -0.80  -0.70  -0.60  -0.50  -0.40  -0.30  -0.20  -0.10   0.00   0.10
- 2026   0.60   0.70   0.80   0.90 -99.99 -99.99 -99.99 -99.99 -99.99 -99.99 -99.99 -99.99
-  -99.99
-  Nino 3.4 anomaly from HadISST1.1, 1981-2010 climatology
-"""
+import config as C
+from cholerawatch import live
 
 
-def _power_payload(days):
-    return {"properties": {"parameter": {
-        "PRECTOTCORR": {d: 2.0 for d in days}, "T2M": {d: 25.0 for d in days}, "RH2M": {d: 80.0 for d in days}}}}
+def test_season_levels_rank_months_into_four_bands():
+    idx = pd.date_range("2011-01-01", "2023-12-01", freq="MS")
+    s = pd.Series([float(d.month) for d in idx], index=idx)
+    lv = live.season_levels(s)
+    assert [lv[m]["level"] for m in (12, 11, 10)] == ["peak"] * 3
+    assert [lv[m]["level"] for m in (1, 2, 3)] == ["low"] * 3
+    assert lv[12]["rank"] == 1 and lv[1]["rank"] == 12
 
 
-def test_parse_psl_skips_missing_and_notes():
-    df = ul.parse_psl_monthly(PSL_SAMPLE, "nino34_anom")
-    assert len(df) == 12 + 4
-    assert df.iloc[-1].tolist() == [2026, 4, 0.9]
+def test_next_months_wraps_the_year():
+    assert live.next_months(date(2026, 11, 20), 3) == [(2026, 12), (2027, 1), (2027, 2)]
 
 
-def test_power_daily_to_monthly_totals_and_completeness():
-    days = [f"202601{d:02d}" for d in range(1, 32)] + [f"202602{d:02d}" for d in range(1, 11)]
-    m = ul.power_daily_to_monthly(_power_payload(days))
-    jan, feb = m.iloc[0], m.iloc[1]
-    assert jan.precipitation_mm == 62.0 and jan.temp_c == 25.0 and bool(jan.complete)
-    assert feb.days == 10 and not bool(feb.complete)
+def test_enso_and_iod_states():
+    assert live.enso_state(0.7) == "El Niño" and live.enso_state(-0.6) == "La Niña" and live.enso_state(0.1) == "Neutral"
+    assert live.iod_state(0.5) == "Positive" and live.iod_state(None) is None
 
 
-def test_power_fill_values_are_missing():
-    p = _power_payload(["20260101", "20260102"])
-    p["properties"]["parameter"]["T2M"]["20260102"] = -999.0
-    m = ul.power_daily_to_monthly(p)
-    assert m.iloc[0].temp_c == 25.0
+def test_climate_conditions_compare_latest_month_with_its_normal():
+    rows = [{"year": y, "month": m, "precipitation_mm": 100.0, "temp_c": 25.0, "rh_pct": 70.0, "complete": True}
+            for y in range(1997, 2024) for m in range(1, 13)]
+    rows.append({"year": 2026, "month": 11, "precipitation_mm": 150.0, "temp_c": 26.0, "rh_pct": 60.0, "complete": True})
+    rows.append({"year": 2026, "month": 12, "precipitation_mm": 5.0, "temp_c": 20.0, "rh_pct": 60.0, "complete": False})
+    c = live.climate_conditions(pd.DataFrame(rows))
+    assert c["month"] == "2026-11" and c["rainfall_pct_of_normal"] == 150 and c["temp_anomaly_c"] == 1.0
+    assert len(c["last_12_months"]) == 12
 
 
-def test_update_writes_files_and_keeps_old_on_failure(tmp_path):
-    days = [f"202601{d:02d}" for d in range(1, 32)]
-    meta = ul.update(tmp_path, today=date(2026, 2, 1),
-                     power_fetch=lambda *a, **k: _power_payload(days), text_fetch=lambda url: PSL_SAMPLE)
-    assert meta["sources"]["nasa_power"]["ok"] and meta["sources"]["noaa_psl"]["ok"]
-    assert (tmp_path / "climate_monthly.csv").exists() and (tmp_path / "climate_indices.csv").exists()
-
-    def broken(*a, **k):
-        raise ConnectionError("offline")
-    meta2 = ul.update(tmp_path, today=date(2026, 2, 1), power_fetch=broken, text_fetch=broken)
-    assert not meta2["sources"]["nasa_power"]["ok"]
-    assert (tmp_path / "climate_monthly.csv").exists()          # previous file kept
+def test_river_conditions_use_the_same_month_normal():
+    rows = [{"station": "Ganges", "year": y, "month": 8, "discharge_m3s": 1000.0} for y in range(1997, 2024)]
+    rows.append({"station": "Ganges", "year": 2026, "month": 8, "discharge_m3s": 1500.0})
+    r = live.river_conditions(pd.DataFrame(rows))["Ganges"]
+    assert r["normal_m3s"] == 1000 and r["pct_of_normal"] == 150
 
 
-def test_season_levels_rank_months():
-    idx = pd.date_range("2011-01-01", "2021-12-01", freq="MS")
-    s = pd.Series([10 + 30 * (d.month in (4, 5, 10)) for d in idx], index=idx, dtype=float)
-    lv = ls.season_levels(s)
-    assert {m for m in lv if lv[m]["level"] == "peak"} == {4, 5, 10}
-    assert sum(v["level"] == "low" for v in lv.values()) == 3
+def test_parsers_read_the_source_formats():
+    text = "1950 2026\n2025 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0 1.1 -99.99\n  -99.99\nnotes"
+    p = live.parse_psl_monthly(text, "nino34_anom")
+    assert len(p) == 11 and p.nino34_anom.iloc[-1] == 1.1
+    power = {"properties": {"parameter": {"PRECTOTCORR": {"20260101": 2.0, "20260102": 3.0},
+                                          "T2M": {"20260101": 20.0, "20260102": 22.0},
+                                          "RH2M": {"20260101": 70.0, "20260102": -999.0}}}}
+    m = live.power_daily_to_monthly(power)
+    assert m.precipitation_mm.iat[0] == 5.0 and m.temp_c.iat[0] == 21.0 and not m.complete.iat[0]
+    flood = {"daily": {"time": ["2026-01-01", "2026-01-02", "2026-02-01"], "river_discharge": [10.0, 20.0, None]}}
+    f = live.flood_daily_to_monthly(flood, "Meghna")
+    assert list(f.discharge_m3s) == [15.0] and f.station.iat[0] == "Meghna"
 
 
-def test_next_months_wraps_year():
-    assert ls.next_months(date(2026, 11, 15), 3) == [(2026, 12), (2027, 1), (2027, 2)]
+class _Resp:
+    def __init__(self, payload=None, text=""):
+        self._p, self.text = payload, text
+
+    def json(self):
+        return self._p
 
 
-def test_states():
-    assert ls.enso_state(0.7) == "El Niño" and ls.enso_state(-0.6) == "La Niña" and ls.enso_state(0.1) == "Neutral"
-    assert ls.iod_state(0.5) == "Positive" and ls.iod_state(None) is None
+def _fake_get(url, params=None, timeout=180):
+    if "power" in url:
+        return _Resp({"properties": {"parameter": {"PRECTOTCORR": {"20260101": 2.0}, "T2M": {"20260101": 20.0},
+                                                   "RH2M": {"20260101": 70.0}}}})
+    if "flood" in url:
+        return _Resp({"daily": {"time": ["2026-01-01"], "river_discharge": [100.0]}})
+    return _Resp(text="2026 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0 1.1 1.2")
 
 
-def test_climate_conditions_against_normals():
-    normals = pd.DataFrame({"site": "combined", "year": [2000, 2001], "month": [1, 1],
-                            "precipitation_mm": [10.0, 30.0], "temp_c": [18.0, 20.0], "rh_pct": [70, 70]})
-    live = pd.DataFrame({"year": [2026, 2026], "month": [1, 2], "precipitation_mm": [40.0, 5.0],
-                         "temp_c": [21.0, 22.0], "rh_pct": [75, 70], "days": [31, 5], "complete": [True, False]})
-    c = ls.climate_conditions(live, normals)
-    assert c["month"] == "2026-01"                     # the incomplete month is not reported
-    assert c["rainfall_pct_of_normal"] == 200 and c["temp_anomaly_c"] == 2.0
+def test_update_writes_all_live_files(tmp_path):
+    meta = live.update(tmp_path, today=date(2026, 12, 12), get=_fake_get)
+    assert all(s["ok"] for s in meta["sources"].values())
+    for f in ("climate_monthly.csv", "climate_indices.csv", "river_discharge_monthly.csv", "meta.json"):
+        assert (tmp_path / f).exists()
+    assert set(pd.read_csv(tmp_path / "river_discharge_monthly.csv").station) == set(C.RIVER_CELLS)
 
 
-def test_river_conditions():
-    rows = [{"station": "X", "year": y, "month": 7, "discharge_m3s": 100.0} for y in range(2000, 2022)]
-    rows.append({"station": "X", "year": 2026, "month": 7, "discharge_m3s": 150.0})
-    r = ls.river_conditions(pd.DataFrame(rows))
-    assert r["X"]["pct_of_normal"] == 150
+def test_update_keeps_going_when_a_source_fails(tmp_path):
+    def broken(url, params=None, timeout=180):
+        if "power" in url:
+            raise ConnectionError("offline")
+        return _fake_get(url, params, timeout)
+    meta = live.update(tmp_path, today=date(2026, 12, 12), get=broken)
+    assert not meta["sources"]["nasa_power"]["ok"] and meta["sources"]["noaa_psl"]["ok"]
 
 
-def test_outlook_on_real_series_and_live_files(tmp_path, monkeypatch):
-    pytest.importorskip("statsmodels")
-    from src.models import monthly_service as ms
-    try:
-        ms._key()
-    except ms.MonthlyDataMissing:
-        pytest.skip("real data not present")
-    (tmp_path / "climate_indices.csv").write_text("year,month,nino34_anom,dmi\n2026,10,-0.7,0.1\n")
-    (tmp_path / "meta.json").write_text(json.dumps({"updated_utc": "2026-12-01T00:00Z"}))
-    monkeypatch.setattr(ls, "LIVE_DIR", tmp_path)
-    o = ls.outlook(3, today=date(2026, 12, 11))
+@pytest.mark.skipif(not C.RAW_WEEKLY.exists(), reason="weekly data not present")
+def test_outlook_uses_the_weekly_series():
+    o = live.outlook(3, today=date(2026, 12, 12))
     assert [r["month"] for r in o["outlook"]] == ["2027-01", "2027-02", "2027-03"]
-    assert len(o["seasonal_cycle"]) == 12
-    assert o["conditions"]["indices"]["nino34_anom"]["state"] == "La Niña"
-    assert o["conditions"]["climate"] is None and o["conditions"]["river"] is None
-    assert "2021" in o["basis"]
-
-
-def test_glofas_monthly_from_dataset():
-    xr = pytest.importorskip("xarray")
-    from src.pipeline import ingest_glofas as ig
-    t = pd.date_range("2026-01-01", "2026-02-28", freq="D")
-    lat, lon = np.array([25.15, 24.05]), np.array([89.0, 89.7])
-    data = np.ones((len(t), 2, 2)) * 1000.0
-    data[t.month == 2] = 2000.0
-    ds = xr.Dataset({"dis24": (("valid_time", "latitude", "longitude"), data)},
-                    coords={"valid_time": t, "latitude": lat, "longitude": lon})
-    m = ig.monthly_from_dataset(ds)
-    assert set(m.station) == set(ig.STATIONS) and len(m) == 4
-    assert m[m.month == 2].discharge_m3s.eq(2000.0).all()
-
-
-def test_glofas_requires_key(monkeypatch):
-    from src.pipeline import ingest_glofas as ig
-    monkeypatch.setattr(ig, "CDS_API_KEY", "")
-    with pytest.raises(SystemExit):
-        ig.ingest(2026, 2026)
-
-
-def test_glofas_request_uses_current_catalogue_names():
-    from src.pipeline.ingest_glofas import request_for_year
-    r = request_for_year(2000, "consolidated")
-    assert r["variable"] == ["average_river_discharge_in_the_last_24_hours"]
-    assert r["year"] == ["2000"] and len(r["month"]) == 12 and len(r["day"]) == 31
-    assert not any(k in r for k in ("hyear", "hmonth", "hday"))
-    assert r["timespan"] == ["time_mean"] and "timespan" not in request_for_year(2000, "consolidated", with_timespan=False)
+    assert o["cases_end"] == "2024-07" and "2011-2023" in o["basis"]
+    assert sum(r["level"] == "peak" for r in o["seasonal_cycle"]) == 3
+    assert np.isfinite([r["typical_cases"] for r in o["seasonal_cycle"]]).all()

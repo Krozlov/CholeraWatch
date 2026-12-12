@@ -104,8 +104,8 @@ def main() -> None:
     ap.add_argument("--model", default=None, help="Ollama model (default: OLLAMA_MODEL from .env)")
     a = ap.parse_args()
 
-    from src.config import OLLAMA_MODEL
-    from src.llm.rag import query_ollama
+    from config import OLLAMA_MODEL
+    from cholerawatch.llm.rag import query_ollama
     d = a.dir if a.dir.is_absolute() else ROOT / a.dir
     sheet = pd.read_csv(d / "grading_sheet.csv")
     model = a.model or OLLAMA_MODEL

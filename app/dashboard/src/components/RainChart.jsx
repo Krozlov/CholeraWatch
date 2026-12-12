@@ -2,7 +2,7 @@ import React from 'react';
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-/** Rainfall in the last 12 complete months against the 2000–2021 normal for each month. */
+// Rainfall in the last 12 complete months against the 1997-2023 normal for each month.
 export default function RainChart({ months }) {
   const W = 420, H = 230, L = 34, R = 8, T = 16, B = 34;
   const max = Math.max(...months.flatMap((m) => [m.rainfall_mm, m.rainfall_normal_mm]), 1);
@@ -36,7 +36,7 @@ export default function RainChart({ months }) {
       </svg>
       <div className="legend">
         <span><i style={{ background: 'var(--bar-rain)', height: 10 }} />Rainfall (mm)</span>
-        <span><i style={{ background: 'var(--line-normal)' }} />Normal, 2000–2021</span>
+        <span><i style={{ background: 'var(--line-normal)' }} />Normal, 1997-2023</span>
       </div>
     </div>
   );

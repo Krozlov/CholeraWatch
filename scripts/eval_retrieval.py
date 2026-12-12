@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 from evaluate_rag import _norm, load_questions  # noqa: E402
-from src.config import PROJECT_ROOT  # noqa: E402
+from config import ROOT as PROJECT_ROOT  # noqa: E402
 
 QUESTION_SETS = [PROJECT_ROOT / "data" / "eval" / "rag_eval_questions.jsonl",
                  PROJECT_ROOT / "data" / "eval" / "rag_eval_questions_heldout.jsonl"]
@@ -46,7 +46,7 @@ def is_hit(chunk: dict, q: dict) -> bool:
 
 
 def evaluate(methods: list[str], k: int, collection=None, question_sets=QUESTION_SETS) -> pd.DataFrame:
-    from src.llm.rag import get_vector_store, retrieve
+    from cholerawatch.llm.rag import get_vector_store, retrieve
     collection = collection or get_vector_store()
     rows = []
     for path in question_sets:

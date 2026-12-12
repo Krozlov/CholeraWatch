@@ -1,4 +1,4 @@
-"""Reranking, forecast grounding, stricter guardrails and the blind LLM grader."""
+# Reranking, forecast grounding, stricter guardrails and the blind LLM grader.
 
 import sys
 from pathlib import Path
@@ -8,16 +8,17 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import grade_with_llm as gl  # noqa: E402
-from src.llm.forecast_context import FORECAST_SOURCE, forecast_source, is_forecast_question  # noqa: E402
-from src.llm.guardrails import check_citations, should_refuse  # noqa: E402
-from src.llm.rerank import rerank  # noqa: E402
+from cholerawatch.llm.forecast_context import FORECAST_SOURCE, forecast_source, is_forecast_question  # noqa: E402
+from cholerawatch.llm.guardrails import check_citations, should_refuse  # noqa: E402
+from cholerawatch.llm.rerank import rerank  # noqa: E402
 
 FAKE_FORECAST = {
-    "model": "SARIMA(1, 0, 1)x(1, 0, 1, 12) on log1p counts", "last_observed_month": "2021-12",
-    "interval": 0.9, "risk_reference": "Risk compares the forecast with 2011–2021.",
-    "caveats": ["Data end in December 2021, so these are forecasts for early 2022, not for today."],
-    "forecast": [{"month": "2022-01", "predicted_cases": 11.3, "lower": 3.1, "upper": 35.7,
-                  "risk_level": "high", "same_month_last_year": 11.0}],
+    "last_observed_week": "2024-07-29",
+    "horizons": [{"horizon_weeks": 1, "week": "2024-08-05", "model": "Ensemble", "expected_cases": 11.3,
+                  "interval80": [3, 21], "interval90": [2, 25], "outbreak_line": 14.0, "p_above_normal": 0.31,
+                  "alarm_line": 0.18, "alarm": True}],
+    "recommended_alarm": None,
+    "caveats": ["Case data end with the week starting 2024-07-29, so these forecasts are not for today."],
 }
 
 
@@ -31,8 +32,8 @@ def test_rerank_orders_by_score_and_keeps_ties_stable():
 
 @pytest.mark.parametrize("q,expected", [
     ("What is the cholera forecast for Dhaka next month?", True),
-    ("How many cases should we expect in March 2022?", True),
-    ("What does the model predict for January 2022?", True),
+    ("How many cases should we expect next week?", True),
+    ("Is the early warning alarm on?", True),
     ("Which serogroups cause cholera?", False),
 ])
 def test_forecast_question_detection(q, expected):
@@ -42,7 +43,8 @@ def test_forecast_question_detection(q, expected):
 def test_forecast_source_quotes_numbers_and_caveat():
     src = forecast_source("What is the forecast for next month?", get_forecast=lambda: FAKE_FORECAST)
     assert src["source"] == FORECAST_SOURCE
-    assert "11.3" in src["text"] and "3.1" in src["text"] and "December 2021" in src["text"]
+    assert "11.3" in src["text"] and "interval 3-21" in src["text"] and "2024-07-29" in src["text"]
+    assert "alarm on" in src["text"]
     assert forecast_source("Which serogroups cause cholera?", get_forecast=lambda: FAKE_FORECAST) is None
 
 
@@ -101,7 +103,7 @@ def test_grade_sheet_is_blind_and_complete():
 
 
 def test_small_talk_gets_a_short_reply_without_sources():
-    from src.llm.guardrails import small_talk_reply, safe_ask
+    from cholerawatch.llm.guardrails import small_talk_reply, safe_ask
     for msg in ["hi", "Hello!", "hey there", "good morning", "who are you?", "Thanks!", "thank you so much"]:
         assert small_talk_reply(msg), msg
     for msg in ["hi, when is cholera season?", "Hello, how many cases in April?", "what is cholera?"]:
@@ -127,7 +129,7 @@ def _sample_outlook():
 
 
 def test_live_questions_get_the_live_outlook_passage():
-    from src.llm.live_context import is_live_question, live_source, LIVE_SOURCE
+    from cholerawatch.llm.live_context import is_live_question, live_source, LIVE_SOURCE
     for q in ["hey there what's the condition right now?", "What is the cholera situation this month?",
               "Is it El Niño now?", "What should we expect in the coming months?"]:
         assert is_live_question(q), q
@@ -140,7 +142,7 @@ def test_live_questions_get_the_live_outlook_passage():
 
 
 def test_live_grounding_fails_soft():
-    from src.llm.live_context import live_source
+    from cholerawatch.llm.live_context import live_source
     def broken():
         raise RuntimeError("no data")
     assert live_source("what is happening now?", get_outlook=broken) is None

@@ -1,187 +1,184 @@
-# CholeraWatch
+# CholeraWatch: weekly cholera forecasting and early warning for Dhaka
 
-**Forecasting cholera in Bangladesh from hospital surveillance and climate data, with a retrieval-grounded decision-support chatbot.**
+A leak-free pipeline that forecasts weekly culture-confirmed cholera cases at icddr,b Dhaka Hospital 1, 2, 4 and 8 weeks ahead, gives calibrated prediction intervals and the probability of an outbreak week, chooses an alarm line that keeps missed outbreaks rare, and tests whether weather, flooding and El Nino help. Data: **1,492 weekly counts (1996-2024)** with Dhaka weather, GloFAS river discharge, ENSO/IOD indices and yearly serotype data.
 
-CholeraWatch benchmarks statistical and machine-learning forecasts of monthly confirmed cholera at icddr,b (2000–2021) on leak-free rolling-origin tests, checks whether climate improves them, serves the best model through an API and dashboard, and answers questions with a Qwen 2.5 chatbot that cites its sources and quotes the model's own forecast.
+The results feed a FastAPI backend, a React dashboard and a chatbot (Qwen 2.5 via Ollama with retrieval over curated documents and the project's own findings).
 
-## Key results (real data)
+## How to run
 
-| Question | Result |
-|---|---|
-| Best forecaster (9 approaches) | **SARIMA**: MAE 14.1 cases/month one month ahead vs 20.1 for seasonal naive (paired Wilcoxon p = 0.001); best CRPS at every lead |
-| Machine learning (XGBoost, Random Forest, LSTM)? | No significant gain; the LSTM is significantly *worse* than seasonal naive |
-| ETS, Prophet? | Not better than SARIMA (Prophet's 3-month edge is not significant, p = 0.79) |
-| Does climate improve forecasts? | No — rainfall adds nothing; ENSO/IOD make forecasts worse |
-| Climate lag associations | None significant after Benjamini–Hochberg correction (28 tests) |
-| Overfitting? | No — R² 0.50 on 2001–2015, 0.47 on unseen 2016–2021 (MAE 10.4 vs 16.6 for seasonal naive) |
-| Prediction intervals | Too narrow for every model (SARIMA's 80% interval covers 72%) |
-| Chatbot, 104 questions | Correct behaviour **90%** with retrieval vs 43% without; blind AI-graded correctness 1.78 vs 1.09 (p < 0.001) |
+```bash
+python -m venv .venv
+.venv\Scripts\activate            # Windows (PowerShell);  source .venv/bin/activate on Linux/macOS
+pip install -r requirements.txt
+python run_all.py                 # whole pipeline, about 15-30 minutes on a laptop CPU
+```
 
-Full write-up: `paper/CholeraWatch Final Report.docx`. Status and to-do: `PROJECT_CHECKLIST.md`. All outputs: `results/` (time-stamped).
-
-## Data
-
-| Dataset | Source | Notes |
+| # | Script | Output |
 |---|---|---|
-| Monthly confirmed *V. cholerae* O1, 2000–2021 (264 months, 8,222 cases) | Das et al. (2023), *Sci Rep* 13:6411, Supplementary Table 3 ([doi](https://doi.org/10.1038/s41598-023-33576-3)) | One pooled series (essentially Dhaka); reconciled to the published totals |
-| Rainfall, temperature, humidity | [NASA POWER](https://power.larc.nasa.gov/), monthly, at Dhaka | No API key needed |
-| ENSO (Niño 3.4) and IOD (DMI) | [NOAA PSL](https://psl.noaa.gov/data/timeseries/month/) | 1998–2021 |
-| District cholera counts, 64 districts, 2017–2020 (yearly) | Published BBS-derived waterborne-disease dataset | District map page only (descriptive; too short to forecast) |
-| World Bank projects in Bangladesh | [World Bank Projects API](https://projects.worldbank.org/) | World Bank page |
-| Live weather, ENSO/IOD, river flow | NASA POWER, NOAA PSL, Copernicus GloFAS v5 | Outlook page and chatbot; refreshed daily on the server; never used as research data |
+| 01 | `01_preprocess.py` | cleans each raw source into `data/interim/`, writes `data_quality_report.txt` (12 checks) |
+| 02 | `02_build_dataset.py` | merges sources into `data/processed/weekly_base.csv`; builds `features_h{1,2,4,8}.csv`; leakage check |
+| - | `tests/test_no_leakage.py` | 5 automated leakage guards |
+| 03 | `03_benchmark.py` | rolling-origin benchmark of 11 models, re-fitted every year, test years 2011-2024 -> `results/benchmark/` |
+| 04 | `04_final_model.py` | strict hold-out: tuned on data up to 2018, frozen, scored on 2019-2024; overfitting checks; live forecast -> `results/final/` |
+| 05 | `05_monthly_comparison.py` | weekly vs monthly modelling for next month's total -> `results/monthly_comparison/` |
+| 06 | `06_alarm_threshold.py` | chooses the outbreak alarm line automatically; compares with a simple rule -> `results/alarm_threshold/` |
+| 07 | `07_climate_flood_analysis.py` | association of cholera with weather, flooding and ENSO; do they improve outbreak-onset warning? -> `results/climate_flood/` |
+| 08 | `08_warning_comparison.py` | final comparison of all warning methods on the same test weeks -> `results/warning_comparison/` |
 
-`data/raw/` is git-ignored; `PROJECT_CHECKLIST.md` says how each file was obtained and checked. WHO national counts were checked and not used (they end in 2000).
+Raw data are in `data/raw/` (committed); `data/raw/README_SOURCES.md` lists every file and where it came from.
 
-## District-level open data (annual, 2017–2020)
-
-A second pipeline builds a district panel from public sources, for context and the map pages:
+## Web app and chatbot
 
 ```bash
-python -m src.pipeline.ingest_open_access --skip-climate   # boundaries, WHO/HDX health, BBS population, World Bank (~minutes)
-python -m src.pipeline.ingest_nasa_power                   # district-week NASA POWER climate at HDX centroids (~30–45 min)
-python -m src.pipeline.clean                               # merge to a district panel
+uvicorn app.api.main:app --reload --port 8000        # API
+cd app/dashboard && npm install && npm run dev        # dashboard on http://localhost:5173
+python scripts/build_findings_source.py               # findings document for the chatbot (after run_all.py)
+python chatbot.py --build-index                       # vector store; then python chatbot.py to chat
+python scripts/update_live.py                         # latest weather, ENSO/IOD and river flow for the Outlook page
+pytest -q                                             # all tests
 ```
 
-| File | Source |
-|------|--------|
-| `data/boundaries/bgd_adm2_districts.geojson` | HDX `cod-ab-bgd` |
-| `data/raw/who_gho_cholera_bgd.csv` | WHO GHO OData |
-| `data/raw/who_cholera_dashboard.csv` | WHO / HDX cholera dashboard |
-| `data/raw/bgd_admpop_adm2_2022.csv` | HDX BBS 2022 ADM2 population |
-| `data/raw/nasa_power_weekly_district.csv` | NASA POWER API |
-| `data/raw/public_bbs_waterborne_2017_2020/Model.data.AHC.xlsx` | Published annual district waterborne-disease counts (BBS-derived) |
-| `data/raw/worldbank_*` | World Bank APIs |
-
-The public workbook has cholera counts by district for 2017–2020, annual rather than weekly. The cleaning pipeline joins these annual outcomes only to matching years and does not spread them over weeks; WHO country totals stay national context, never district labels. Four annual observations per district are too few for weekly forecasting or rolling-origin evaluation, so the weekly training command rejects this panel; weekly DGHS/IEDCR AWD data still needs a formal request (`data/data_request_*.md`). The API serves it at `/api/kpis`, `/api/boundaries` and `/api/text-signals`.
-
-## Quick start (Windows PowerShell)
-
-```powershell
-python -m venv .venv-local
-.\.venv-local\Scripts\Activate.ps1
-pip install -e ".[dev]"
-pytest -q                                   # 116 tests
-```
-
-**Experiments** (laptop CPU):
-
-```powershell
-$args3 = "--cases data/raw/icddrb_monthly_cholera.csv --climate data/raw/climate_power_monthly.csv --indices data/raw/climate_indices_monthly.csv"
-python scripts/run_two_site.py $args3.Split()     # main model comparison (~5 min)
-python scripts/benchmark_extended.py              # + ETS, Prophet, LSTM, interval scores (~3 min)
-python scripts/train_test_metrics.py              # training vs test accuracy
-python scripts/analyze_lags.py $args3.Split()     # lag analysis (~2 min)
-python scripts/make_figures.py                    # report figures
-```
-
-**Chatbot** (Qwen 2.5 runs on the NGW GPU server; keep `scripts\ngw-tunnel.ps1` open in a second window):
-
-```powershell
-python scripts/build_findings_source.py     # refresh the findings document from results/
-python chatbot.py --build-index             # build the vector store, then exit
-python chatbot.py                           # chat
-```
-
-Options: `RAG_RETRIEVAL=hybrid|dense|bm25` (default hybrid), `RAG_RERANK=1` (cross-encoder reranker, off by default).
-
-**Web app, locally**:
-
-```powershell
-uvicorn app.api.main:app --reload --port 8000
-cd app/dashboard; npm install; npm run dev  # http://localhost:5173
-```
-
-## Deployment on the NGW server
-
-The live site runs on the NGW server (BINUS). The API and dashboard listen only on the server's `127.0.0.1:8000`, and Qwen 2.5 14B runs there through Ollama; you reach both through an SSH tunnel.
-
-```powershell
-.\scripts\deploy_ngw.ps1                                          # build dashboard, copy code + data, set up (~10–20 min first time)
-ssh ngw "cd ~/CholeraWatch && bash scripts/ngw_server.sh restart"  # (re)start the API + dashboard; run after every deploy
-.\scripts\ngw-tunnel.ps1                                          # keep this window open, then browse http://localhost:8000
-```
-
-| Command (`bash scripts/ngw_server.sh …`) | What it does |
+| Endpoint | What it serves |
 |---|---|
-| `setup` | Python environment, dependencies, chatbot index, tests (run by the deploy script) |
-| `start` / `stop` / `restart` / `status` / `logs` | Run and check the server (`stop` also stops an older copy left on the port) |
-| `update` | Refresh live climate (NASA POWER, NOAA) and, with `CDS_API_KEY` in `.env`, river flow (GloFAS) |
-| `schedule` | Run `update` every day at 06:15 (one crontab line) |
-| `river-study` | Does river flow explain or forecast cholera? (`scripts/analyze_river.py`, ~2 min) |
-| `eval` / `evallog` | Full chatbot evaluation with blind AI grading (1–2 h in the background) |
+| `/api/weekly/history` | weekly cases with weather, and the 2019-2024 hold-out forecasts and alarms |
+| `/api/weekly/forecast` | forecasts 1, 2, 4 and 8 weeks after the last observed week, with the recommended alarm |
+| `/api/weekly/findings` | benchmark, hold-out test, alarm, warning comparison and climate results |
+| `/api/live/outlook` | seasonal outlook for the coming months plus live conditions |
+| `/api/chat` | chatbot answer with cited sources |
+| `/api/district-annual`, `/api/boundaries`, `/api/worldbank` | District map and World Bank pages |
 
-Only committed code is deployed; `.env` is never copied. GitHub Actions runs the Python tests and the dashboard build on every push.
+Dashboard pages: **Outlook** (usual level for the coming months, live conditions, last model forecast), **History** (seasonality and trend), **Model** (forecasts, hold-out chart, alarm), **Evidence** (model comparison, warning systems, climate results), **Ask** (chatbot), **Methods**, **District map** (yearly district counts 2017-2020, descriptive only) and **World Bank** (projects next to the districts with most cholera).
 
-## Live outlook
+The chatbot answers only from `sources/` (WHO fact sheet, Bangladesh epidemiology, Das et al. 2023, World Bank project summary, and `cholerawatch_findings.md` built from this project's results), plus the model's forecast and the live outlook for questions about forecasts or the present. It refuses personal medical or financial advice. Evaluate it with `python scripts/evaluate_rag.py run --questions data/eval/rag_eval_questions_v2.jsonl`.
 
-The dashboard's home page reads like a weather forecast. It has two parts:
+Deployment to the GPU server: `.\scripts\deploy_ngw.ps1` on your PC, then `bash scripts/ngw_server.sh start` on the server (see the script headers).
 
-- **Seasonal outlook for the next three months from today:** the typical number of confirmed cases for each calendar month at icddr,b Dhaka in 2011–2021 (median and 10th–90th percentile), shown as low, moderate, elevated or peak season. Case data end in December 2021, so this is a seasonal normal, not a count of this year's cases.
-- **Live conditions at Dhaka:** rainfall and temperature against their 2000–2021 normals (NASA POWER), El Niño and the Indian Ocean Dipole (NOAA PSL), and river flow on the Brahmaputra and Ganges (Copernicus GloFAS). They are shown for awareness only, because climate did not improve the forecasts.
-- **Chatbot:** questions about now ("what's the situation this month?") get the same outlook and readings as a cited passage, so the answer gives this month's usual level, the latest conditions, and says that current case counts are not published. Greetings and thanks get a short reply without sources.
+## Models
 
-The dashboard has a light and a dark theme (it follows the device setting and remembers the choice), a quiet riverside landscape behind the page, and rotating prevention tips from the WHO cholera fact sheet.
+Persistence, seasonal naive and a 4-week moving average serve as baselines. The forecasting models are a Poisson GLM (case history and season), gradient boosting with Poisson loss (four feature sets: cases only, + weather, + river discharge, all), ARIMA(1,1,1) with yearly Fourier terms, and an equal-weight ensemble of GLM, gradient boosting and ARIMA. Every model predicts a mean count. A negative binomial distribution, whose dispersion is estimated on held-out weeks, turns that mean into intervals and outbreak probabilities. Model choice for the final hold-out uses inner cross-validation on 2013-2018 only.
 
-```bash
-python -m src.pipeline.update_live          # refresh NASA POWER + NOAA into data/live/ (no key needed)
-python -m src.pipeline.ingest_glofas        # river flow, 2000 to now; needs CDS_API_KEY in .env (--check tests the key)
-python scripts/analyze_river.py             # river flow vs cholera: SARIMAX on the same folds + negative binomial lags
+## Results
+
+### 1. Weekly forecasts
+
+**Rolling-origin benchmark, 2011-2024** (709 test weeks, re-fitted yearly; best model = ensemble at every horizon):
+
+| Horizon | MAE (cases/week) | R² | vs persistence (Diebold-Mariano p) | vs seasonal naive (p) | 80% interval coverage |
+|---|---|---|---|---|---|
+| 1 week | 2.66 | 0.66 | 0.006 | < 0.001 | 0.82 |
+| 2 weeks | 3.13 | 0.52 | 0.008 | < 0.001 | 0.80 |
+| 4 weeks | 3.72 | 0.30 | 0.004 | < 0.001 | 0.82 |
+| 8 weeks | 4.10 | 0.15 | 0.006 | 0.009 | 0.84 |
+
+**Strict hold-out 2019-01 to 2024-07** (291 weeks, never used for tuning, model frozen):
+
+| Horizon | Model chosen by inner CV | Train MAE | Test MAE | Test R² | 80% / 90% coverage |
+|---|---|---|---|---|---|
+| 1 week | Ensemble | 2.66 | 2.94 | 0.67 | 0.79 / 0.88 |
+| 2 weeks | ARIMA + Fourier | 3.87 | 3.65 | 0.43 | 0.74 / 0.84 |
+| 4 weeks | ARIMA + Fourier | 4.50 | 4.49 | 0.13 | 0.74 / 0.82 |
+| 8 weeks | ARIMA + Fourier | 4.81 | 5.10 | -0.13 | 0.67 / 0.79 |
+
+If parameters are re-estimated every January (the configuration stays fixed), 1-week coverage is 0.80 / 0.89. In the 2019-2024 window alone, the gain over persistence is not significant (p = 0.5-0.9). The 14-year benchmark is the stronger evidence.
+
+**Next month's total** (283 months, 2001-2024): summing the weekly forecasts gives MAE 15.1 and R² 0.46. A monthly seasonal SARIMA gives MAE 15.9 and R² 0.39 (difference not significant, p = 0.24). Weekly modelling helps mainly at weekly resolution.
+
+### 2. Outbreak alarm (`06_alarm_threshold.py`)
+
+An above-normal week is one with more cases than the 90th percentile of the previous five years. Because a missed outbreak costs more than a false alarm, the alarm line was chosen automatically by a rule fixed in advance: **catch at least 80% of above-normal weeks on 2011-2018 forecasts**, with the fewest false alarms. The line was then applied unchanged to 2019-2024.
+
+| Horizon | Alarm line (bootstrap 90% range) | TP | FN | FP | TN | Caught (95% CI) | False alarms/yr | Alarms that were real |
+|---|---|---|---|---|---|---|---|---|
+| 1 week | 18% (10-28%) | 25 | 7 | 20 | 239 | 78% (61-89%) | 3.6 | 56% |
+| 2 weeks | 16% (4-23%) | 25 | 7 | 35 | 224 | 78% (61-89%) | 6.3 | 42% |
+| 4 weeks | 8% (1-15%) | 27 | 5 | 73 | 186 | 84% (68-93%) | 13.0 | 27% |
+| 8 weeks | 10% (2-19%) | 26 | 6 | 79 | 180 | 81% (65-91%) | 14.1 | 25% |
+
+**What the 1-week alarm actually adds.** The 32 outbreak weeks belong to 10 separate outbreaks:
+
+| 1 week ahead, 2019-2024 | Outbreak weeks caught | False alarms/yr | First week of an outbreak caught | Later weeks caught | Outbreaks with any alarm |
+|---|---|---|---|---|---|
+| Model (line 18%) | 25/32 | 3.6 | **3/10** | 22/22 | 7/10 |
+| Simple rule: alarm if this week is already above the line | 22/32 | 1.8 | 0/10 | 22/22 | 5/10 |
+
+Most caught weeks are continuing weeks of an outbreak already underway, which a simple rule also flags. The model's real added value is warning of some outbreak *starts* (3 of 10).
+
+### 3. Weather, flooding and ENSO (`07_climate_flood_analysis.py`)
+
+**Association (research question).** Negative binomial regression of weekly cases on each exposure at lags of 0-8 weeks (ENSO 0-26), adjusted for season, long-term trend, COVID-19 and last week's cases, with Benjamini-Hochberg correction over 77 tests. Significant after correction:
+
+| Exposure | Lag | Rate ratio (95% CI) | Meaning |
+|---|---|---|---|
+| Rainfall, weekly | 1 week | 1.07 (1.04-1.10) per 59 mm | more rain -> about 7% more cases the next week |
+| Rainfall, 4-week total | 0-1 week | 1.12 (1.07-1.17) per 159 mm | wetter month -> about 12% more cases |
+| Heavy-rain week (top 5%) | 1 week | 1.21 (1.07-1.37) | about 21% more cases the week after very heavy rain |
+| Temperature | 0 weeks | 1.18 (1.07-1.29) per 4 °C | warmer-than-usual weeks have more cases |
+
+Not significant after correction: humidity, river discharge, flood-level discharge (rate ratio 1.09 in the same week, p = 0.04 before correction), ENSO. **So rainfall and temperature are associated with cholera at the weekly scale, beyond what season explains.** These are short-lag effects, which monthly data would average away. Because seasonality is modelled with smooth terms, some residual seasonal timing could contribute to the same-week temperature effect.
+
+**Early warning of outbreak onsets.** Classifiers predicting whether an outbreak will *start* (at-risk weeks only), re-fitted yearly and tested 2006-2024 (33 onsets at 1 week ahead):
+
+| Features (logistic model, 1 week ahead) | ROC-AUC | Change vs cases only (95% CI) |
+|---|---|---|
+| Case history only | 0.902 | - |
+| + weather | 0.893 | -0.009 (-0.016 to -0.003) |
+| + flood | 0.889 | -0.013 (-0.024 to +0.001) |
+| + ENSO/IOD | 0.897 | -0.005 (-0.018 to +0.004) |
+| + all climate | 0.861 | -0.041 (-0.071 to -0.015) |
+
+The pattern is the same at 2 and 4 weeks and for gradient boosting: **adding weather, flood or ENSO data never improved onset warning, and adding all of them made it significantly worse.** The rainfall and temperature effects are real but small (7-21%). Recent case counts already reflect them, and the extra inputs add noise.
+
+A dedicated onset model (case history only) does warn of more starts than the count model. With its alarm line fixed on 2006-2018 at a 5% false-alarm rate, it warned of **4 of 10** onsets in 2019-2024 at 2.1 false alarms/yr. At a 10% rate it warned of **5 of 10** at 4.5/yr. Adding climate data did not raise either number.
+
+### 4. Final comparison of early-warning methods (`08_warning_comparison.py`)
+
+All methods are scored 1 week ahead on the same 291 test weeks (2019-01 to 2024-07: 32 outbreak weeks in 10 outbreaks). Every alarm line was fixed on earlier years. The onset model is the logistic regression from step 7 (case history only), used while cases are below the line. The combined system uses the onset model while cases are normal and the main model while an outbreak is underway.
+
+| Method | TP | FN | FP | TN | Outbreak weeks caught (95% CI) | Specificity | Precision | False-alarm weeks/yr | Outbreak starts warned | Continuing weeks caught | Outbreaks with any alarm |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Simple rule (this week above the line) | 22 | 10 | 10 | 249 | 69% (51-82%) | 96.1% | 69% | 1.8 | 0/10 | 22/22 | 5/10 |
+| Main model (line 18%) | 25 | 7 | 20 | 239 | 78% (61-89%) | 92.3% | 56% | 3.6 | 3/10 | 22/22 | 7/10 |
+| Main model, default 50% line | 20 | 12 | 4 | 255 | 62% (45-77%) | 98.5% | 83% | 0.7 | 1/10 | 19/22 | 3/10 |
+| Onset model only (5% line) | 4 | 28 | 12 | 247 | 12% (5-28%) | 95.4% | 25% | 2.1 | 4/10 | 0/22 | 4/10 |
+| **Combined: onset (5%) + main** | **26** | **6** | **20** | **239** | **81% (65-91%)** | **92.3%** | **57%** | **3.6** | **4/10** | **22/22** | **7/10** |
+| Combined: onset (10%) + main | 27 | 5 | 33 | 226 | 84% (68-93%) | 87.3% | 45% | 5.9 | 5/10 | 22/22 | 7/10 |
+
+The combined system (5% line) catches the most outbreak weeks at the same false-alarm rate as the main model (3.6 weeks/yr), and warns of 4 of 10 starts instead of 3. The differences between the main model, the combined system and the simple rule are small and not statistically significant on 10 outbreaks (McNemar p = 0.25-1.0). The onset model on its own is not a usable alarm, because it ignores outbreaks already underway. See `results/figures/warning_comparison_timeline.png` and the per-week log `results/warning_comparison/weekly_alarm_log_2019_2024.csv`.
+
+## Summary
+
+* Calibrated 1-2 week forecasts are possible from weekly surveillance (R² 0.52-0.67) and beat simple baselines over 14 years of tests, although the margin over persistence is modest (about 6% at 1 week).
+* Outbreak alarms catch 78% of above-normal weeks at 1 week ahead with 3.6 false alarms a year, but mostly continuing weeks. Outbreak starts are warned 3-5 times out of 10, and every miss was a sudden first week.
+* Forecasts beyond 2 weeks have little skill.
+* Rainfall (lag 0-1 week), heavy rain and temperature are significantly associated with weekly cholera, but none of the weather, flood or ENSO data improves forecasts or onset warning. Predicting outbreak starts would need data that moves before hospital cases (suspected cases, ORS sales, wastewater, more sites).
+
+## Overfitting and leakage controls
+
+* Every training target is dated before every test target; features at an origin week use only data up to that week (verified by scrambling all future values). Climate indices are lagged by their publication delay, serotype by one year, and flood and heavy-rain flags use past-only thresholds.
+* Hyperparameters, model choice and alarm lines were chosen on earlier years only; 2019-2024 was scored once.
+* Training and test error are close (1-week MAE: train 2.66, inner CV 2.47, test 2.94). The learning curve (`results/figures/learning_curve.png`) shows test error falling as training data grows.
+
+## Project layout
+
+```
+config.py                  paths, horizons, split dates, API and chatbot settings
+01_..08_*.py, run_all.py   forecasting pipeline
+cholerawatch/              io.py, features.py, models.py, metrics.py, backtest.py (model code)
+                           service.py (serves results), live.py (Outlook page), district.py (District map)
+cholerawatch/llm/          chatbot: retrieval, guardrails, forecast and live grounding
+chatbot.py                 chatbot in the terminal
+app/api/                   FastAPI backend
+app/dashboard/             React dashboard (Vite)
+scripts/                   findings document, live update, chatbot evaluation, server deployment
+sources/                   documents the chatbot answers from
+data/raw/                  downloaded source files + README_SOURCES.md
+data/eval/                 chatbot test questions
+data/boundaries/           district boundaries for the map
+data/interim/, processed/  cleaned and merged tables (re-created by the scripts)
+results/                   metrics, predictions, figures (committed)
+models/                    trained final models (re-created by 04_final_model.py)
+tests/                     leakage guards, API, live, district and chatbot tests
+PaperNProposal/            project proposal
 ```
 
-On the server, `bash scripts/ngw_server.sh update` does both, and `bash scripts/ngw_server.sh schedule` runs them every day at 06:15. For river flow, create a free account at [ewds.climate.copernicus.eu](https://ewds.climate.copernicus.eu), accept the GloFAS licence on the dataset's Download tab, copy the API key from your profile page, and add `CDS_API_KEY=...` to `.env` on the server (never commit it). `data/live/` is git-ignored; the live update never changes the research data in `data/raw/`.
-
-## Chatbot evaluation
-
-```powershell
-python scripts/evaluate_rag.py run --questions data/eval/rag_eval_questions_v2.jsonl [--rerank]
-python scripts/grade_with_llm.py --dir results/rag_eval_<time>          # blind grading by Qwen
-python scripts/evaluate_rag.py score --dir results/rag_eval_<time> --sheet grading_sheet_llm_qwen2.5-14b.csv
-python scripts/eval_retrieval.py                                         # retrieval hit rate (no Qwen)
-```
-
-## How it works
-
-```
-icddr,b counts + NASA POWER + NOAA indices
-        │  src/pipeline/two_site.py              validate, merge, lag indices, COVID flag
-        ▼
-src/features/build_features.py                   past-only features (no leakage)
-        ▼
-src/models/ + scripts/run_two_site.py            rolling-origin CV, gap = lead: SARIMA(X), XGBoost, RF, baselines
-src/models/extended.py + benchmark_extended.py   ETS, Prophet, LSTM, coverage / Winkler / CRPS
-        ▼
-results/ ──► paper/figures/ , sources/cholerawatch_findings.md
-        ▼
-app/api (FastAPI /api/monthly/*, /api/live/outlook; serves the built dashboard) ──► app/dashboard (React)
-src/pipeline/update_live.py, ingest_glofas.py ──► data/live/ (NASA POWER, NOAA, GloFAS)
-src/llm (hybrid BM25 + embeddings, optional reranker, forecast and live-outlook
-         grounding, guardrails, Qwen via Ollama) ──► /api/chat
-```
-
-## Repository structure
-
-```
-src/pipeline/   data loaders and validation          src/models/   training, evaluation, SARIMA, benchmark, serving
-src/features/   feature engineering                  src/llm/      RAG, keyword search, reranker, forecast + live grounding, guardrails
-scripts/        experiments, figures, evaluations,   app/          FastAPI backend and React dashboard
-                deployment
-data/eval/      chatbot evaluation questions         sources/      chatbot corpus
-results/        time-stamped outputs                 paper/        report, figures, screenshots
-tests/          automated tests (pytest)                  docs/archive/ superseded guides and prototypes
-```
-
-## Research questions
-
-- **RQ1.** At what lags are rainfall, temperature, humidity, ENSO and IOD associated with cholera? — *None significant.*
-- **H1.** Climate features improve forecast accuracy. — *Not supported.*
-- **H2.** Machine-learning models outperform classical baselines. — *Not supported.*
-- **H3.** Lag structure differs between urban Dhaka and rural Matlab. — *Not testable with the published pooled series.*
-- **H4.** Retrieval makes chatbot answers more faithful and correct. — *Supported.*
-
-## License
-
-MIT
-
-## Disclaimer
-
-This tool is for **decision support only** and does not replace public health authorities. Forecasts use case data that end in December 2021; the live outlook is the usual seasonal pattern, not a count of current cases. All outputs should be validated by domain experts before use in policy decisions.
+Counts are a 2% systematic sample of Dhaka Hospital diarrhoea patients; they track hospital cholera activity, not population totals.

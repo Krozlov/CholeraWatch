@@ -1,0 +1,22 @@
+{
+  "test_weeks": 291,
+  "outbreak_weeks": 32,
+  "outbreaks": 10,
+  "outbreak_lengths_weeks": [
+    1,
+    6,
+    9,
+    2,
+    1,
+    8,
+    1,
+    2,
+    1,
+    1
+  ],
+  "main_model_line": 0.17,
+  "onset_model_lines": {
+    "0.05": 0.110295618283541,
+    "0.1": 0.07253468096108091
+  }
+}

@@ -4,9 +4,8 @@
 #     .\scripts\deploy_ngw.ps1              # build dashboard, copy, install
 #     .\scripts\deploy_ngw.ps1 -SkipBuild   # reuse the existing app\dashboard\dist
 #
-# What it copies: the committed code (git archive of HEAD, so commit first),
-# plus two git-ignored folders the server needs: data\raw (the real data) and
-# app\dashboard\dist (the built dashboard). It never copies .env or .venv-local.
+# What it copies: the committed code, data and results (git archive of HEAD, so commit first),
+# plus the built dashboard (app\dashboard\dist, git-ignored). It never copies .env or .venv-local.
 # Then it runs scripts/ngw_server.sh setup on the server.
 
 param(
@@ -28,19 +27,13 @@ if (-not $SkipBuild) {
     Pop-Location
 }
 if (-not (Test-Path app/dashboard/dist/index.html)) { throw "app/dashboard/dist is missing; run without -SkipBuild." }
-if (-not (Test-Path data/raw/icddrb_monthly_cholera.csv)) { throw "data/raw/icddrb_monthly_cholera.csv is missing." }
+if (-not (Test-Path data/raw/figshare_monir2026/weekly_cholera_climate.csv)) { throw "data/raw/figshare_monir2026 is missing (see data/raw/README_SOURCES.md)." }
 
 $code  = Join-Path $env:TEMP "cw_code.tar.gz"
 $extra = Join-Path $env:TEMP "cw_extra.tar.gz"
 Write-Host "Packing..."
 git archive --format=tar.gz -o $code HEAD
-# data/raw plus the built dashboard; also the district files for the District map and
-# World Bank pages when they exist (they come from the open-data pipeline, not from git).
-$extraPaths = @("data/raw", "app/dashboard/dist")
-foreach ($f in @("data/processed/district_annual_health.csv", "data/processed/merged_panel.csv")) {
-    if (Test-Path $f) { $extraPaths += $f } else { Write-Host "Note: $f not found; the District map page will say its data are unavailable." }
-}
-tar -czf $extra @extraPaths
+tar -czf $extra app/dashboard/dist
 
 function Invoke-Checked([string]$what, [scriptblock]$cmd) {
     & $cmd

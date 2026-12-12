@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { MapPin, CloudRain, Thermometer, Waves, Wind, Globe2, Info, ShieldCheck } from 'lucide-react';
+import { MapPin, CloudRain, Thermometer, Waves, Wind, Globe2, Info, ShieldCheck, BellRing } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { fetchLiveOutlook } from '../api/client';
 import Notice from '../components/Notice';
 import SkyScene from '../components/SkyScene';
@@ -72,6 +73,11 @@ export default function Outlook() {
   const c = data.conditions || {};
   const climate = c.climate, enso = c.indices?.nino34_anom, iod = c.indices?.dmi;
   const rivers = c.river ? Object.entries(c.river) : [];
+  const span = (data.basis.match(/(\d{4})\D(\d{4}) \(median/) || []).slice(1).join('-') || '2011-2023';
+  const casesEnd = data.cases_end ? monthYear(data.cases_end) : 'July 2024';
+  const mf = data.model_forecast;
+  const mfNext = mf?.horizons?.[0];
+  const mfAlarm = mf?.recommended_alarm ? mf.recommended_alarm.on : mfNext?.alarm;
 
   return (
     <div className="page">
@@ -96,7 +102,7 @@ export default function Outlook() {
             <b>What this means.</b> The typical number of confirmed cholera cases this month at icddr,b
             Dhaka Hospital, like a weather normal. It ranks <b>#{first.rank_in_year} of 12</b> months in the
             cholera year.
-            <div style={{ marginTop: '0.5rem' }}>Case data end in December 2021, so this is the usual seasonal
+            <div style={{ marginTop: '0.5rem' }}>Case data end in {casesEnd}, so this is the usual seasonal
             pattern, not a count of this year's cases.</div>
           </div>
         </div>
@@ -150,7 +156,7 @@ export default function Outlook() {
             sub={r.pct_of_normal != null ? `${r.pct_of_normal}% of normal · ${shortMonth(r.month)}` : shortMonth(r.month)} />
         )) : (
           <Condition off icon={Waves} tint={{ bg: 'var(--tint-off-bg)', fg: 'var(--tint-off)' }} title="River flow"
-            value="Not connected yet" sub="Needs a free Copernicus key (GloFAS)" />
+            value="Not updated yet" sub="Run the live update on the server" />
         )}
       </div>
       <p className="muted small" style={{ marginTop: '0.6rem', display: 'flex', gap: '0.4rem', alignItems: 'flex-start' }}>
@@ -162,7 +168,7 @@ export default function Outlook() {
         <div className="card">
           <h3>The cholera year</h3>
           <p className="muted small" style={{ marginBottom: '0.5rem' }}>
-            Typical cases each month, 2011–2021. Two peaks: before the monsoon (April–May) and after it (October).
+            Typical cases each month, {span}. Two peaks: before the monsoon (April-May) and after it (October).
             Outlined: the months ahead.
           </p>
           <SeasonChart cycle={data.seasonal_cycle} highlight={data.outlook.map((m) => Number(m.month.slice(5)))} />
@@ -177,6 +183,24 @@ export default function Outlook() {
             : <p className="muted small">Live rainfall appears here after the first update.</p>}
         </div>
       </div>
+
+      {mfNext && (
+        <div className="card" style={{ marginTop: '1.5rem', display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
+          <span className="cond-icon" style={{ background: mfAlarm ? 'var(--tint-heat-bg)' : 'var(--tint-river-bg)' }}>
+            <BellRing size={18} color={mfAlarm ? 'var(--danger)' : 'var(--success)'} />
+          </span>
+          <div style={{ flex: 1 }}>
+            <div className="kpi-title">Weekly model · last forecast</div>
+            <div style={{ fontWeight: 600, margin: '0.2rem 0' }}>
+              Week of {mfNext.week}: about {mfNext.expected_cases.toFixed(1)} cases (80% interval {mfNext.interval80[0]}-{mfNext.interval80[1]}), alarm {mfAlarm ? 'ON' : 'off'}
+            </div>
+            <div className="muted small">
+              This is the week right after the case data end ({mf.last_observed_week}), not this week. It shows what the early warning
+              system would say once new weekly counts arrive. <Link to="/research">See the model</Link>.
+            </div>
+          </div>
+        </div>
+      )}
 
       <div style={{ marginTop: '1rem' }}><TipCard /></div>
 

@@ -1,0 +1,22 @@
+Year,Cholera case,Lineages,Proportions ( %),Label1,Descirnption (Lebel1),Label2,Descirnption (Lebel2)
+2004,607,"BD-1,BD-1.1,BD-2","33,33,33",multi types,Differet types strains with similar proportion,Unknown,Sequence data for 2003 is not available
+2005,684,"BD-1,BD-2","50,50",multi types,Differet types strains with similar proportion,Lineage_dropped,"BD-1.1 strains were not identified, and changed proportion for other two lineages"
+2006,617,"BD-1,BD-2","66,33",multi types,One dominat but other presents in high proportion (>20%),Changed_propotion,Changed proportion than previous year
+2007,632,"BD-1,BD-1.1,BD-2","70,24,6",multi types,One dominat but other presents in high proportion (>20%),Lineage_added,Changed proportion than previous year and BD-1.1 strains identified with substantial proportion
+2008,389,"BD-1.1,BD-2","82,18",single dominant ,Single lineage dominate (>80%),Lineage_dropped,"Changed proportion than previous year, and BD-1.1 strains were not identified"
+2009,599,"BD-1.1,BD-2","7,93",single dominant ,Single lineage dominate (>80%),Changed_propotion,Changed proportion than previous year
+2010,514,"BD-1.1,BD-2","86,14",single dominant ,Single lineage dominate (>80%),Changed_propotion,Changed proportion than previous year
+2011,250,"BD-1.1,BD-2","56,44",multi types,Differet types strains with similar proportion,Changed_propotion,Changed proportion than previous year
+2012,331,"BD-1.1,BD-2","47,53",multi types,Differet types strains with similar proportion,Same,Similar propotion as previous year
+2013,271,BD-2,100,single dominant ,Single lineage dominate (>80%),Lineage_dropped,"Changed proportion than previous year, and BD-1.1 strains were not identified"
+2014,278,"BD-1.1,BD-2","6,94",single dominant ,Single lineage dominate (>80%),Same,Similar propotion as previous year
+2015,239,"BD-1.1,BD-2","11,89",single dominant ,Single lineage dominate (>80%),Same,Similar propotion as previous year
+2016,153,"BD-1.2,BD-2","8,97",single dominant ,Single lineage dominate (>80%),Same,"Similar propotion as previous year, and BD-1.2 idetified with negligible propotion"
+2017,254,BD-2,100,single dominant ,Single lineage dominate (>80%),Same,Similar propotion as previous year
+2018,366,"BD-1.2,BD-2","63,37",multi types,One dominat but other presents in high proportion (>20%),Lineage_added,Changed proportion than previous year and BD-1.2 strains identified with substantial proportion
+2019,476,"BD-1.2a,BD-1.2b,BD-2","55,41,4",multi types,Differet types strains with similar proportion,Lineage_added,"Changed proportion than previous year, BD-1.2a and BD-1.2b strains identified with substantial proportion"
+2020,95,"BD-1.2a,BD-1.2b","86,14",single dominant ,Single lineage dominate (>80%),Lineage_dropped,"Changed proportion than previous year, and BD-2 strains were not identified"
+2021,174,"BD-1.2, BD-1.2a,BD-1.2b","1, 93,6",single dominant ,Single lineage dominate (>80%),Same,"Similar propotion as previous year, and BD-1.2 idetified with negligible propotion"
+2022,562,"BD-1.2, BD-1.2a,BD-1.2b","12,35,52",multi types,Differet types strains with similar proportion,Changed_propotion,Changed proportion than previous year and BD-1.2 strains identified with substantial proportion
+2023,234,BD-1.2b,100,single dominant ,Single lineage dominate (>80%),Lineage_dropped,"Changed proportion than previous year, and BD-1.2b strains were not identified"
+2024,132,BD-1.2b,100,single dominant ,Single lineage dominate (>80%),Same,Similar propotion as previous year

@@ -11,7 +11,7 @@ export default function SeasonChart({ cycle, highlight = [] }) {
   const y = (v) => T + (1 - v / max) * (H - T - B);
   return (
     <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="img"
-      aria-label="Typical cholera cases by calendar month at icddr,b Dhaka, 2011 to 2021">
+      aria-label="Typical cholera cases by calendar month at icddr,b Dhaka, 2011 to 2023">
       <line x1={L} x2={W - R} y1={H - B} y2={H - B} stroke="var(--border)" />
       {cycle.map((c, i) => {
         const x = L + i * bw + bw * 0.18, w = bw * 0.64, on = highlight.includes(c.month);

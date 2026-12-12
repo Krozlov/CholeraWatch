@@ -9,32 +9,17 @@ build/
 venv/
 env/
 
-# === Data & Models (too large for git) ===
-data/raw/
+# === Data and models (data/raw and results are committed; everything below is re-created by the scripts) ===
+data/interim/
 data/processed/
 data/live/
-data/boundaries/*.shp
-data/boundaries/*.dbf
-data/boundaries/*.shx
-data/boundaries/*.prj
-*.parquet
-*.nc
-*.grib
-*.hdf5
-*.tif
-*.tiff
+data/audit_log.jsonl
 /models/
-*.pkl
 *.joblib
-*.onnx
-
-# === Claude Code (local overrides) ===
-.claude/settings.local.json
 
 # === Secrets ===
 .env
 *.pem
-.cdsapirc
 .netrc
 
 # === IDE ===
@@ -42,9 +27,6 @@ data/boundaries/*.prj
 .idea/
 *.swp
 *.swo
-
-# === Jupyter ===
-.ipynb_checkpoints/
 
 # === React / Node ===
 app/dashboard/node_modules/

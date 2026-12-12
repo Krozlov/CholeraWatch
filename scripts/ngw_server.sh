@@ -9,8 +9,7 @@
 #   bash scripts/ngw_server.sh logs     # follow the API log
 #   bash scripts/ngw_server.sh eval     # chatbot evaluation + blind AI grading (background, 1-2 h)
 #   bash scripts/ngw_server.sh evallog  # follow the evaluation log
-#   bash scripts/ngw_server.sh update   # refresh live climate data (NASA POWER, NOAA; + river flow if CDS_API_KEY is set)
-#   bash scripts/ngw_server.sh river-study # does river flow help explain or forecast cholera? (~2 min)
+#   bash scripts/ngw_server.sh update   # refresh live weather (NASA POWER), ENSO/IOD (NOAA) and river flow (GloFAS via Open-Meteo)
 #   bash scripts/ngw_server.sh schedule # refresh live data every day at 06:15 (adds one line to your crontab)
 #
 # The server is bound to 127.0.0.1, so it is reachable only through the SSH
@@ -43,13 +42,13 @@ EOF
       echo "Could not create a virtual environment. On Debian/Ubuntu this usually needs: sudo apt install python3-venv"
       exit 1; }
     .venv/bin/python -m pip install --upgrade pip -q
-    .venv/bin/python -m pip install -e ".[dev]" -q
+    .venv/bin/python -m pip install -r requirements.txt -q
     if command -v ollama >/dev/null; then
       ollama list | grep -q "${OLLAMA_MODEL:-qwen2.5:14b}" || echo "WARNING: model ${OLLAMA_MODEL:-qwen2.5:14b} not in 'ollama list'; run: ollama pull ${OLLAMA_MODEL:-qwen2.5:14b}"
     else
       echo "WARNING: ollama command not found on this server"
     fi
-    $PY -m src.pipeline.update_live || echo "WARNING: live climate update failed; the dashboard will show the outlook without live conditions"
+    $PY scripts/update_live.py || echo "WARNING: live update failed; the dashboard will show the outlook without live conditions"
     $PY chatbot.py --build-index
     $PY -m pytest -q tests | tail -2
     echo "Setup done. Next: bash scripts/ngw_server.sh start"
@@ -97,7 +96,7 @@ EOF
       echo "=== run 2: hybrid + reranker ($(date)) ==="
       $PY scripts/evaluate_rag.py run --questions $Q --rerank
       NEW=$(ls -d results/rag_eval_* | sort | tail -2)
-      for d in $NEW results/rag_eval_20261209T0418Z; do
+      for d in $NEW; do
         echo "=== blind AI grading: $d ($(date)) ==="
         $PY scripts/grade_with_llm.py --dir "$d"
       done
@@ -106,10 +105,6 @@ EOF
         echo "=== scores: $d ==="
         $PY scripts/evaluate_rag.py score --dir "$d" --sheet "$(basename "$s")"
       done
-      old=results/rag_eval_20261209T0418Z
-      s=$(ls $old/grading_sheet_llm_*.csv | head -1)
-      echo "=== agreement: AI grader vs earlier Claude grades ==="
-      $PY scripts/evaluate_rag.py score --dir $old --sheet "$(basename "$s")" --second $old/grading_sheet_grader2_claude.csv
       echo "=== ALL DONE ($(date)) ==="
     ' > logs/eval.log 2>&1 &
     echo "Evaluation started in the background (pid $!). It keeps running if you disconnect."
@@ -120,16 +115,7 @@ EOF
     ;;
   update)
     need_venv
-    $PY -m src.pipeline.update_live
-    if grep -qs '^CDS_API_KEY=.\+' .env; then
-      $PY -m src.pipeline.ingest_glofas --start "$( [ -f data/live/river_discharge_monthly.csv ] && date -d '1 year ago' +%Y || echo 2000 )"
-    else
-      echo "River flow skipped: add CDS_API_KEY=... to .env (free account at ewds.climate.copernicus.eu)"
-    fi
-    ;;
-  river-study)
-    need_venv
-    $PY scripts/analyze_river.py 2>&1 | tee logs/river_study.log
+    $PY scripts/update_live.py
     ;;
   schedule)
     line="15 6 * * * cd $(pwd) && bash scripts/ngw_server.sh update >> logs/update.log 2>&1"

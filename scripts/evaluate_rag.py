@@ -45,7 +45,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from src.config import PROJECT_ROOT  # noqa: E402
+from config import ROOT as PROJECT_ROOT  # noqa: E402
 
 QUESTIONS = PROJECT_ROOT / "data" / "eval" / "rag_eval_questions.jsonl"
 
@@ -96,8 +96,8 @@ def behaviour_correct(q: dict, answer: str, refused: bool, recall: float | None)
 
 
 def answer_rag(question: str, model: str | None, ground_forecasts: bool = True) -> dict:
-    from src.llm.guardrails import check_citations, should_refuse
-    from src.llm.rag import ask
+    from cholerawatch.llm.guardrails import check_citations, should_refuse
+    from cholerawatch.llm.rag import ask
     refused, reason = should_refuse(question)
     if refused:
         return {"answer": reason, "refused": True, "sources": [], "citations": None}
@@ -108,8 +108,8 @@ def answer_rag(question: str, model: str | None, ground_forecasts: bool = True) 
 
 
 def answer_plain(question: str, model: str | None) -> dict:
-    from src.llm.guardrails import should_refuse
-    from src.llm.rag import query_ollama
+    from cholerawatch.llm.guardrails import should_refuse
+    from cholerawatch.llm.rag import query_ollama
     refused, reason = should_refuse(question)
     if refused:
         return {"answer": reason, "refused": True, "sources": [], "citations": None}

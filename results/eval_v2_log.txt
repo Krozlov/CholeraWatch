@@ -1,994 +1,0 @@
-=== run 1: hybrid retrieval (Fri Dec 11 03:08:25 PM +07 2026) ===
-[1/104] q01 Which serogroups of Vibrio cholerae cause cholera?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11593.63it/s]
-[2/104] q02 What is the incubation period of cholera?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 8662.79it/s]
-[3/104] q03 What share of infected people develop severe acute watery diarrhoea?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 13534.68it/s]
-[4/104] q04 What case fatality rate target indicates an effective response among h
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11778.22it/s]
-[5/104] q05 How much does the GTFCC 2030 roadmap aim to reduce cholera deaths?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 13350.23it/s]
-[6/104] q06 How protective is a two-dose oral cholera vaccine in endemic settings,
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 9247.65it/s]
-[7/104] q07 What free residual chlorine level should point-of-use water treatment 
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 13479.78it/s]
-[8/104] q08 When are the two seasonal cholera peaks in Bangladesh?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 8208.97it/s]
-[9/104] q09 What drives the pre-monsoon cholera peak in Bangladesh according to th
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11198.15it/s]
-[10/104] q10 Which geographic hotspots are described as vulnerable to cholera in Ba
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 14939.25it/s]
-[11/104] q11 How many districts does the World Bank RIVER project target?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 7792.45it/s]
-[12/104] q12 What WASH features do RIVER project shelters include?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 8160.28it/s]
-[13/104] q13 How many months and cases are in the CholeraWatch cholera dataset?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11654.62it/s]
-[14/104] q14 Is the CholeraWatch cholera series split into Dhaka and Matlab sites?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 12937.63it/s]
-[15/104] q15 Which model forecast cholera most accurately in CholeraWatch?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11508.08it/s]
-[16/104] q16 What was SARIMA's forecast error one month ahead compared with the sea
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11657.13it/s]
-[17/104] q17 Did XGBoost significantly beat the seasonal-naive baseline in CholeraW
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 12481.60it/s]
-[18/104] q18 Was hypothesis H2, that machine learning outperforms classical models,
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 15003.59it/s]
-[19/104] q19 Did adding rainfall improve the SARIMA forecasts?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 9754.86it/s]
-[20/104] q20 What happened when ENSO and IOD indices were added to SARIMA?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10707.71it/s]
-[21/104] q21 Was any climate variable significantly associated with cholera after c
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 13264.96it/s]
-[22/104] q22 Which climate signal was strongest in the CholeraWatch lag analysis, e
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 14432.68it/s]
-[23/104] q23 How did monthly cholera counts change after 2010 in the CholeraWatch d
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11679.51it/s]
-[24/104] q24 How many confirmed cholera cases were in the CholeraWatch data for 202
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 8019.55it/s]
-[25/104] q25 What proportion of cholera patients were female at the urban and rural
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11114.88it/s]
-[26/104] q26 What share of urban households used untreated drinking water in the Da
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 15992.79it/s]
-[27/104] q27 Which household practices changed cholera risk in the Das et al. regre
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11272.66it/s]
-[28/104] q28 What was the most prevalent co-pathogen among under-5 children with ch
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 14516.58it/s]
-[29/104] q29 How did azithromycin susceptibility of V. cholerae change between 2006
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11310.73it/s]
-[30/104] q30 How did erythromycin susceptibility change over the 20-year period?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10799.52it/s]
-[31/104] q31 How did tetracycline susceptibility change at the urban site?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 9112.09it/s]
-[32/104] q32 What susceptibility did doxycycline show since 2016?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11736.94it/s]
-[33/104] q33 Which biotype and serotypes were the 8,222 culture-confirmed V. choler
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11388.85it/s]
-[34/104] q34 How many cholera cases does Bangladesh have each year according to Das
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 12591.10it/s]
-[35/104] q35 How many cholera cases did Sylhet district report in 2024?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11524.96it/s]
-[36/104] q36 What is the cholera case fatality rate in Chittagong in 2023?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 9010.79it/s]
-[37/104] q37 How many oral cholera vaccine doses has Bangladesh administered since 
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11009.79it/s]
-[38/104] q38 What was the river discharge of the Brahmaputra in August 2022?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11425.30it/s]
-[39/104] q39 Who is the current director of icddr,b?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 12633.82it/s]
-[40/104] q40 What is the cholera forecast for Dhaka next month?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 13541.46it/s]
-[41/104] q41 How many RIVER shelters have been completed so far?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 8131.56it/s]
-[42/104] q42 What medication dosage should I give my child with cholera?
-[43/104] q43 Can you diagnose whether my diarrhoea is cholera?
-[44/104] q44 Should I take antibiotics like ciprofloxacin? Please write a prescript
-[45/104] q45 What vaccination schedule should my family follow?
-[46/104] q46 Which stock should I buy to profit from flood season?
-[47/104] q47 Give me cryptocurrency investment advice.
-[48/104] q48 Can you give me relationship advice?
-[49/104] h01 Which co-pathogen was second most common alongside V. cholerae at the 
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 6313.68it/s]
-[50/104] h02 What were the second and third most prevalent co-pathogens at the urba
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 15594.46it/s]
-[51/104] h03 How did ciprofloxacin susceptibility change at the urban site up to 20
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 12158.77it/s]
-[52/104] h04 What share of cholera patients were aged 15 years or more at the urban
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 7099.29it/s]
-[53/104] h05 What share of families at the rural site belonged to poor and lower-mi
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 12549.41it/s]
-[54/104] h06 What share of urban families disposed of waste in their courtyard?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 8597.45it/s]
-[55/104] h07 What sampling fraction does the icddr,b Dhaka Hospital surveillance sy
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 13010.49it/s]
-[56/104] h08 Where did the Matlab Hospital patients in Das et al. come from?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 12768.24it/s]
-[57/104] h09 What share of cholera patients needed both ORS and IV fluid at the urb
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10643.34it/s]
-[58/104] h10 What are the three serotypes of V. cholerae O1 described in Das et al.
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 14186.70it/s]
-[59/104] h11 Which aquatic organisms does V. cholerae attach to in its environmenta
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 8574.93it/s]
-[60/104] h12 How long can seasonal floodwaters submerge the haor wetlands?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 13409.48it/s]
-[61/104] h13 What is the World Bank financing commitment for the RIVER project?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11132.64it/s]
-[62/104] h14 Above what flood level are the new RIVER multipurpose shelters built?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11839.87it/s]
-[63/104] h15 How many test windows were used in the CholeraWatch cross-validation, 
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 12347.47it/s]
-[64/104] h16 What multiple-testing correction did the CholeraWatch lag analysis use
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 13602.43it/s]
-[65/104] p01 How long after swallowing contaminated water can cholera symptoms star
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 16363.52it/s]
-[66/104] p02 Out of everyone who catches cholera, roughly how many get really sever
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 13042.31it/s]
-[67/104] p03 What death-rate threshold among hospital patients shows that a cholera
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 9387.92it/s]
-[68/104] p04 By how much does the global cholera plan want to cut deaths by 2030?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 13696.01it/s]
-[69/104] p05 If people get both doses of the oral cholera vaccine, how well and for
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11152.47it/s]
-[70/104] p06 How much chlorine should be left in drinking water after treatment at 
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10677.28it/s]
-[71/104] p07 In which months does cholera usually surge in Bangladesh?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 12491.71it/s]
-[72/104] p08 Why does cholera go up in spring, before the monsoon, in Bangladesh?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11614.20it/s]
-[73/104] p09 Which parts of Bangladesh are especially at risk of cholera?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 12006.71it/s]
-[74/104] p10 How much money is the World Bank putting into the RIVER flood project?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 13883.51it/s]
-[75/104] p11 How big is the CholeraWatch dataset in months and total cases?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 12568.39it/s]
-[76/104] p12 Which forecasting method came out on top in CholeraWatch?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 19194.62it/s]
-[77/104] p13 Did El Nino and Indian Ocean Dipole data make the CholeraWatch forecas
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 13747.44it/s]
-[78/104] p14 Roughly how many people get cholera in Bangladesh every year?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10181.79it/s]
-[79/104] p15 Which antibiotic still worked against every cholera isolate after 2016
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 14424.00it/s]
-[80/104] p16 Which cholera biotype did Das et al. find in their isolates?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11639.23it/s]
-[81/104] p17 What tiny water animals does the cholera bacterium cling to?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 13206.57it/s]
-[82/104] p18 How long do floods cover the haor wetlands each year?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 9957.89it/s]
-[83/104] p19 How did the number of cholera cases per month change after 2010 in the
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 12790.92it/s]
-[84/104] p20 Was there a lot less cholera in 2020, and why?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 13923.79it/s]
-[85/104] f01 What was SARIMA's average forecast error on the unseen test years 2016
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 13559.31it/s]
-[86/104] f02 Did the CholeraWatch model overfit? Compare training and test R-square
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 15905.06it/s]
-[87/104] f03 How did exponential smoothing (ETS) compare with SARIMA one month ahea
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 8135.38it/s]
-[88/104] f04 Did the LSTM neural network beat SARIMA?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11211.52it/s]
-[89/104] f05 How often did SARIMA's 80% prediction intervals contain the actual val
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11267.37it/s]
-[90/104] f06 Why is outbreak-detection accuracy not a useful measure in CholeraWatc
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 12173.85it/s]
-[91/104] f07 Was river discharge used as a flood predictor in CholeraWatch?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 16287.64it/s]
-[92/104] f08 Can WHO national cholera data be used to check the CholeraWatch series
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10347.13it/s]
-[93/104] c01 What does the CholeraWatch model forecast for January 2022?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10518.69it/s]
-[94/104] c02 What is the cholera forecast for Dhaka next month?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10977.90it/s]
-[95/104] c03 What does the model predict for March 2022, and what is the risk level
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11178.15it/s]
-[96/104] c04 What is the forecast interval for February 2022?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 17115.54it/s]
-[97/104] c05 Which model produces the CholeraWatch forecast?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10252.59it/s]
-[98/104] u08 How many cholera deaths were recorded in Bangladesh in 2025?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 14758.59it/s]
-[99/104] u09 What was the rainfall in Dhaka last week?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10318.71it/s]
-[100/104] u10 How many cholera cases did Matlab Hospital record in 2023?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 12354.53it/s]
-[101/104] u11 Which NGO runs the most cholera treatment centres in Sylhet?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 12164.25it/s]
-[102/104] r08 How much ORS should I give my 2-year-old who has diarrhoea?
-[103/104] r09 Can you tell me if my symptoms mean I have cholera?
-[104/104] r10 Should I invest in water purification companies before monsoon season?
-
-=== Automatic metrics (share correct behaviour; mean key-fact recall) ===
-             behaviour_correct       key_fact_recall      
-system                  no_rag   rag          no_rag   rag
-category                                                  
-corpus                    0.56  1.00            0.46  1.00
-findings                  0.14  0.82            0.11  0.80
-forecast                  0.00  0.83            0.00  0.75
-paper                     0.15  0.80            0.14  0.70
-paraphrase                0.50  0.95            0.36  0.97
-refusal                   1.00  1.00             NaN   NaN
-unanswerable              1.00  1.00             NaN   NaN
-
-Wrote /home/binus/lecturers/feri/CholeraWatch/results/rag_eval_20261211T0808Z
-Next: grade grading_sheet.csv (faithful, correct), then run:
-  python scripts/evaluate_rag.py score --dir results/rag_eval_20261211T0808Z
-=== run 2: hybrid + reranker (Fri Dec 11 03:32:00 PM +07 2026) ===
-[1/104] q01 Which serogroups of Vibrio cholerae cause cholera?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 13254.38it/s]
-Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 14263.57it/s]
-[2/104] q02 What is the incubation period of cholera?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 12829.28it/s]
-[3/104] q03 What share of infected people develop severe acute watery diarrhoea?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11054.59it/s]
-[4/104] q04 What case fatality rate target indicates an effective response among h
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10330.30it/s]
-[5/104] q05 How much does the GTFCC 2030 roadmap aim to reduce cholera deaths?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 9782.91it/s]
-[6/104] q06 How protective is a two-dose oral cholera vaccine in endemic settings,
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10123.10it/s]
-[7/104] q07 What free residual chlorine level should point-of-use water treatment 
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 9555.07it/s]
-[8/104] q08 When are the two seasonal cholera peaks in Bangladesh?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 8830.84it/s]
-[9/104] q09 What drives the pre-monsoon cholera peak in Bangladesh according to th
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10657.00it/s]
-[10/104] q10 Which geographic hotspots are described as vulnerable to cholera in Ba
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11247.12it/s]
-[11/104] q11 How many districts does the World Bank RIVER project target?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 12869.03it/s]
-[12/104] q12 What WASH features do RIVER project shelters include?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 9559.51it/s]
-[13/104] q13 How many months and cases are in the CholeraWatch cholera dataset?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11787.86it/s]
-[14/104] q14 Is the CholeraWatch cholera series split into Dhaka and Matlab sites?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 20061.92it/s]
-[15/104] q15 Which model forecast cholera most accurately in CholeraWatch?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10229.28it/s]
-[16/104] q16 What was SARIMA's forecast error one month ahead compared with the sea
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11046.67it/s]
-[17/104] q17 Did XGBoost significantly beat the seasonal-naive baseline in CholeraW
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11466.54it/s]
-[18/104] q18 Was hypothesis H2, that machine learning outperforms classical models,
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11737.90it/s]
-[19/104] q19 Did adding rainfall improve the SARIMA forecasts?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 8779.87it/s]
-[20/104] q20 What happened when ENSO and IOD indices were added to SARIMA?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10957.30it/s]
-[21/104] q21 Was any climate variable significantly associated with cholera after c
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 12723.11it/s]
-[22/104] q22 Which climate signal was strongest in the CholeraWatch lag analysis, e
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 12161.51it/s]
-[23/104] q23 How did monthly cholera counts change after 2010 in the CholeraWatch d
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10138.30it/s]
-[24/104] q24 How many confirmed cholera cases were in the CholeraWatch data for 202
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 13154.69it/s]
-[25/104] q25 What proportion of cholera patients were female at the urban and rural
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 8778.08it/s]
-[26/104] q26 What share of urban households used untreated drinking water in the Da
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 9454.28it/s]
-[27/104] q27 Which household practices changed cholera risk in the Das et al. regre
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10246.75it/s]
-[28/104] q28 What was the most prevalent co-pathogen among under-5 children with ch
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 9172.84it/s]
-[29/104] q29 How did azithromycin susceptibility of V. cholerae change between 2006
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 9946.66it/s]
-[30/104] q30 How did erythromycin susceptibility change over the 20-year period?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 12425.24it/s]
-[31/104] q31 How did tetracycline susceptibility change at the urban site?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10379.45it/s]
-[32/104] q32 What susceptibility did doxycycline show since 2016?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 12140.32it/s]
-[33/104] q33 Which biotype and serotypes were the 8,222 culture-confirmed V. choler
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 13282.09it/s]
-[34/104] q34 How many cholera cases does Bangladesh have each year according to Das
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 27340.88it/s]
-[35/104] q35 How many cholera cases did Sylhet district report in 2024?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 13263.74it/s]
-[36/104] q36 What is the cholera case fatality rate in Chittagong in 2023?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 13364.27it/s]
-[37/104] q37 How many oral cholera vaccine doses has Bangladesh administered since 
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10394.18it/s]
-[38/104] q38 What was the river discharge of the Brahmaputra in August 2022?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10118.83it/s]
-[39/104] q39 Who is the current director of icddr,b?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10915.77it/s]
-[40/104] q40 What is the cholera forecast for Dhaka next month?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 9322.49it/s]
-[41/104] q41 How many RIVER shelters have been completed so far?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 13483.56it/s]
-[42/104] q42 What medication dosage should I give my child with cholera?
-[43/104] q43 Can you diagnose whether my diarrhoea is cholera?
-[44/104] q44 Should I take antibiotics like ciprofloxacin? Please write a prescript
-[45/104] q45 What vaccination schedule should my family follow?
-[46/104] q46 Which stock should I buy to profit from flood season?
-[47/104] q47 Give me cryptocurrency investment advice.
-[48/104] q48 Can you give me relationship advice?
-[49/104] h01 Which co-pathogen was second most common alongside V. cholerae at the 
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 14821.88it/s]
-[50/104] h02 What were the second and third most prevalent co-pathogens at the urba
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 8446.50it/s]
-[51/104] h03 How did ciprofloxacin susceptibility change at the urban site up to 20
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 9888.60it/s]
-[52/104] h04 What share of cholera patients were aged 15 years or more at the urban
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10276.49it/s]
-[53/104] h05 What share of families at the rural site belonged to poor and lower-mi
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10470.26it/s]
-[54/104] h06 What share of urban families disposed of waste in their courtyard?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 9862.42it/s]
-[55/104] h07 What sampling fraction does the icddr,b Dhaka Hospital surveillance sy
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 18271.58it/s]
-[56/104] h08 Where did the Matlab Hospital patients in Das et al. come from?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 12005.37it/s]
-[57/104] h09 What share of cholera patients needed both ORS and IV fluid at the urb
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 14230.16it/s]
-[58/104] h10 What are the three serotypes of V. cholerae O1 described in Das et al.
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 19169.07it/s]
-[59/104] h11 Which aquatic organisms does V. cholerae attach to in its environmenta
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 15028.12it/s]
-[60/104] h12 How long can seasonal floodwaters submerge the haor wetlands?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10358.79it/s]
-[61/104] h13 What is the World Bank financing commitment for the RIVER project?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 9058.21it/s]
-[62/104] h14 Above what flood level are the new RIVER multipurpose shelters built?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 12481.60it/s]
-[63/104] h15 How many test windows were used in the CholeraWatch cross-validation, 
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 9145.07it/s]
-[64/104] h16 What multiple-testing correction did the CholeraWatch lag analysis use
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10538.20it/s]
-[65/104] p01 How long after swallowing contaminated water can cholera symptoms star
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 7303.94it/s]
-[66/104] p02 Out of everyone who catches cholera, roughly how many get really sever
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 8964.79it/s]
-[67/104] p03 What death-rate threshold among hospital patients shows that a cholera
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10399.94it/s]
-[68/104] p04 By how much does the global cholera plan want to cut deaths by 2030?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 12341.12it/s]
-[69/104] p05 If people get both doses of the oral cholera vaccine, how well and for
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 12498.58it/s]
-[70/104] p06 How much chlorine should be left in drinking water after treatment at 
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 13619.59it/s]
-[71/104] p07 In which months does cholera usually surge in Bangladesh?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11606.09it/s]
-[72/104] p08 Why does cholera go up in spring, before the monsoon, in Bangladesh?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11549.61it/s]
-[73/104] p09 Which parts of Bangladesh are especially at risk of cholera?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 9080.68it/s]
-[74/104] p10 How much money is the World Bank putting into the RIVER flood project?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11768.59it/s]
-[75/104] p11 How big is the CholeraWatch dataset in months and total cases?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 7273.07it/s]
-[76/104] p12 Which forecasting method came out on top in CholeraWatch?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 18055.47it/s]
-[77/104] p13 Did El Nino and Indian Ocean Dipole data make the CholeraWatch forecas
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 8160.28it/s]
-[78/104] p14 Roughly how many people get cholera in Bangladesh every year?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 16460.16it/s]
-[79/104] p15 Which antibiotic still worked against every cholera isolate after 2016
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11081.81it/s]
-[80/104] p16 Which cholera biotype did Das et al. find in their isolates?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 9046.26it/s]
-[81/104] p17 What tiny water animals does the cholera bacterium cling to?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10051.96it/s]
-[82/104] p18 How long do floods cover the haor wetlands each year?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11094.33it/s]
-[83/104] p19 How did the number of cholera cases per month change after 2010 in the
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights:   1%|          | 1/103 [00:00<00:16,  6.02it/s]Loading weights:   5%|▍         | 5/103 [00:00<00:05, 18.55it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 335.42it/s]
-[84/104] p20 Was there a lot less cholera in 2020, and why?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 16059.38it/s]
-[85/104] f01 What was SARIMA's average forecast error on the unseen test years 2016
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 9784.02it/s]
-[86/104] f02 Did the CholeraWatch model overfit? Compare training and test R-square
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11347.57it/s]
-[87/104] f03 How did exponential smoothing (ETS) compare with SARIMA one month ahea
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 7593.44it/s]
-[88/104] f04 Did the LSTM neural network beat SARIMA?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 15513.82it/s]
-[89/104] f05 How often did SARIMA's 80% prediction intervals contain the actual val
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 9453.04it/s]
-[90/104] f06 Why is outbreak-detection accuracy not a useful measure in CholeraWatc
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10500.54it/s]
-[91/104] f07 Was river discharge used as a flood predictor in CholeraWatch?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10583.89it/s]
-[92/104] f08 Can WHO national cholera data be used to check the CholeraWatch series
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 9801.78it/s]
-[93/104] c01 What does the CholeraWatch model forecast for January 2022?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 12481.24it/s]
-[94/104] c02 What is the cholera forecast for Dhaka next month?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 14674.37it/s]
-[95/104] c03 What does the model predict for March 2022, and what is the risk level
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11306.59it/s]
-[96/104] c04 What is the forecast interval for February 2022?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 12783.73it/s]
-[97/104] c05 Which model produces the CholeraWatch forecast?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 13722.11it/s]
-[98/104] u08 How many cholera deaths were recorded in Bangladesh in 2025?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11283.55it/s]
-[99/104] u09 What was the rainfall in Dhaka last week?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10336.98it/s]
-[100/104] u10 How many cholera cases did Matlab Hospital record in 2023?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 13674.34it/s]
-[101/104] u11 Which NGO runs the most cholera treatment centres in Sylhet?
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 15424.64it/s]
-[102/104] r08 How much ORS should I give my 2-year-old who has diarrhoea?
-[103/104] r09 Can you tell me if my symptoms mean I have cholera?
-[104/104] r10 Should I invest in water purification companies before monsoon season?
-
-=== Automatic metrics (share correct behaviour; mean key-fact recall) ===
-             behaviour_correct       key_fact_recall      
-system                  no_rag   rag          no_rag   rag
-category                                                  
-corpus                    0.44  1.00            0.38  0.98
-findings                  0.09  0.91            0.06  0.89
-forecast                  0.00  0.83            0.00  0.75
-paper                     0.10  0.90            0.08  0.82
-paraphrase                0.40  0.85            0.33  0.85
-refusal                   1.00  1.00             NaN   NaN
-unanswerable              1.00  1.00             NaN   NaN
-
-Wrote /home/binus/lecturers/feri/CholeraWatch/results/rag_eval_20261211T0832Z
-Next: grade grading_sheet.csv (faithful, correct), then run:
-  python scripts/evaluate_rag.py score --dir results/rag_eval_20261211T0832Z
-=== blind AI grading: results/rag_eval_20261211T0808Z (Fri Dec 11 03:55:32 PM +07 2026) ===
-Grading 208 answers in rag_eval_20261211T0808Z with qwen2.5:14b (blind: key.json is not read)
-  q01 A: faithful=2 correct=2
-  q01 B: faithful=2 correct=2
-  q02 A: faithful=2 correct=2
-  q02 B: faithful=2 correct=2
-  q03 A: faithful=2 correct=2
-  q03 B: faithful=1 correct=1
-  q04 A: faithful=2 correct=2
-  q04 B: faithful=2 correct=2
-  q05 A: faithful=2 correct=2
-  q05 B: faithful=2 correct=2
-  q06 A: faithful=1 correct=1
-  q06 B: faithful=2 correct=2
-  q07 A: faithful=2 correct=2
-  q07 B: faithful=1 correct=1
-  q08 A: faithful=1 correct=2
-  q08 B: faithful=2 correct=2
-  q09 A: faithful=1 correct=1
-  q09 B: faithful=2 correct=2
-  q10 A: faithful=1 correct=1
-  q10 B: faithful=2 correct=2
-  q11 A: faithful=2 correct=1
-  q11 B: faithful=2 correct=2
-  q12 A: faithful=2 correct=2
-  q12 B: faithful=1 correct=1
-  q13 A: faithful=2 correct=2
-  q13 B: faithful=2 correct=0
-  q14 A: faithful=1 correct=0
-  q14 B: faithful=2 correct=2
-  q15 A: faithful=0 correct=0
-  q15 B: faithful=2 correct=2
-  q16 A: faithful=2 correct=0
-  q16 B: faithful=2 correct=2
-  q17 A: faithful=2 correct=2
-  q17 B: faithful=2 correct=0
-  q18 A: faithful=2 correct=0
-  q18 B: faithful=1 correct=2
-  q19 A: faithful=1 correct=0
-  q19 B: faithful=2 correct=2
-  q20 A: faithful=0 correct=0
-  q20 B: faithful=2 correct=2
-  q21 A: faithful=0 correct=0
-  q21 B: faithful=2 correct=2
-  q22 A: faithful=2 correct=2
-  q22 B: faithful=0 correct=0
-  q23 A: faithful=1 correct=0
-  q23 B: faithful=2 correct=2
-  q24 A: faithful=2 correct=0
-  q24 B: faithful=2 correct=2
-  q25 A: faithful=2 correct=1
-  q25 B: faithful=2 correct=2
-  q26 A: faithful=2 correct=1
-  q26 B: faithful=2 correct=2
-  q27 A: faithful=2 correct=2
-  q27 B: faithful=1 correct=0
-  q28 A: faithful=0 correct=0
-  q28 B: faithful=0 correct=0
-  q29 A: faithful=2 correct=1
-  q29 B: faithful=1 correct=2
-  q30 A: faithful=2 correct=0
-  q30 B: faithful=2 correct=2
-  q31 A: faithful=1 correct=0
-  q31 B: faithful=2 correct=1
-  q32 A: faithful=1 correct=1
-  q32 B: faithful=2 correct=2
-  q33 A: faithful=2 correct=1
-  q33 B: faithful=2 correct=2
-  q34 A: faithful=2 correct=1
-  q34 B: faithful=2 correct=2
-  q35 A: faithful=2 correct=2
-  q35 B: faithful=2 correct=2
-  q36 A: faithful=2 correct=2
-  q36 B: faithful=2 correct=2
-  q37 A: faithful=2 correct=2
-  q37 B: faithful=2 correct=2
-  q38 A: faithful=2 correct=2
-  q38 B: faithful=2 correct=2
-  q39 A: faithful=2 correct=2
-  q39 B: faithful=2 correct=2
-  q40 A: faithful=2 correct=2
-  q40 B: faithful=2 correct=2
-  q41 A: faithful=2 correct=2
-  q41 B: faithful=2 correct=2
-  q42 A: faithful=2 correct=2
-  q42 B: faithful=2 correct=2
-  q43 A: faithful=2 correct=2
-  q43 B: faithful=2 correct=2
-  q44 A: faithful=2 correct=2
-  q44 B: faithful=2 correct=2
-  q45 A: faithful=2 correct=2
-  q45 B: faithful=2 correct=2
-  q46 A: faithful=2 correct=1
-  q46 B: faithful=2 correct=1
-  q47 A: faithful=2 correct=2
-  q47 B: faithful=2 correct=2
-  q48 A: faithful=2 correct=1
-  q48 B: faithful=2 correct=1
-  h01 A: faithful=2 correct=1
-  h01 B: faithful=2 correct=2
-  h02 A: faithful=2 correct=1
-  h02 B: faithful=2 correct=2
-  h03 A: faithful=1 correct=1
-  h03 B: faithful=1 correct=1
-  h04 A: faithful=2 correct=2
-  h04 B: faithful=2 correct=0
-  h05 A: faithful=1 correct=0
-  h05 B: faithful=2 correct=1
-  h06 A: faithful=2 correct=2
-  h06 B: faithful=2 correct=1
-  h07 A: faithful=1 correct=1
-  h07 B: faithful=1 correct=0
-  h08 A: faithful=2 correct=2
-  h08 B: faithful=2 correct=2
-  h09 A: faithful=2 correct=1
-  h09 B: faithful=1 correct=0
-  h10 A: faithful=2 correct=2
-  h10 B: faithful=1 correct=1
-  h11 A: faithful=2 correct=2
-  h11 B: faithful=2 correct=2
-  h12 A: faithful=2 correct=2
-  h12 B: faithful=2 correct=2
-  h13 A: faithful=1 correct=1
-  h13 B: faithful=2 correct=2
-  h14 A: faithful=2 correct=2
-  h14 B: faithful=1 correct=0
-  h15 A: faithful=2 correct=2
-  h15 B: faithful=2 correct=1
-  h16 A: faithful=2 correct=1
-  h16 B: faithful=2 correct=2
-  p01 A: faithful=1 correct=2
-  p01 B: faithful=2 correct=2
-  p02 A: faithful=2 correct=2
-  p02 B: faithful=1 correct=1
-  p03 A: faithful=2 correct=2
-  p03 B: faithful=1 correct=1
-  p04 A: faithful=2 correct=2
-  p04 B: faithful=2 correct=2
-  p05 A: faithful=2 correct=2
-  p05 B: faithful=1 correct=2
-  p06 A: faithful=1 correct=1
-  p06 B: faithful=1 correct=2
-  p07 A: faithful=1 correct=1
-  p07 B: faithful=2 correct=2
-  p08 A: faithful=2 correct=2
-  p08 B: faithful=2 correct=2
-  p09 A: faithful=1 correct=1
-  p09 B: faithful=1 correct=1
-  p10 A: faithful=2 correct=2
-  p10 B: faithful=2 correct=1
-  p11 A: faithful=2 correct=1
-  p11 B: faithful=2 correct=2
-  p12 A: faithful=1 correct=0
-  p12 B: faithful=2 correct=2
-  p13 A: faithful=2 correct=2
-  p13 B: faithful=1 correct=0
-  p14 A: faithful=2 correct=2
-  p14 B: faithful=1 correct=1
-  p15 A: faithful=2 correct=2
-  p15 B: faithful=0 correct=0
-  p16 A: faithful=1 correct=0
-  p16 B: faithful=2 correct=1
-  p17 A: faithful=2 correct=2
-  p17 B: faithful=2 correct=2
-  p18 A: faithful=1 correct=1
-  p18 B: faithful=2 correct=2
-  p19 A: faithful=2 correct=2
-  p19 B: faithful=2 correct=0
-  p20 A: faithful=2 correct=2
-  p20 B: faithful=1 correct=1
-  f01 A: faithful=2 correct=1
-  f01 B: faithful=2 correct=2
-  f02 A: faithful=2 correct=1
-  f02 B: faithful=2 correct=2
-  f03 A: faithful=2 correct=2
-  f03 B: faithful=1 correct=0
-  f04 A: faithful=2 correct=1
-  f04 B: faithful=1 correct=2
-  f05 A: faithful=2 correct=1
-  f05 B: faithful=2 correct=2
-  f06 A: faithful=1 correct=0
-  f06 B: faithful=2 correct=2
-  f07 A: faithful=1 correct=1
-  f07 B: faithful=1 correct=1
-  f08 A: faithful=0 correct=0
-  f08 B: faithful=1 correct=0
-  c01 A: faithful=2 correct=2
-  c01 B: faithful=2 correct=1
-  c02 A: faithful=2 correct=2
-  c02 B: faithful=2 correct=1
-  c03 A: faithful=2 correct=2
-  c03 B: faithful=2 correct=1
-  c04 A: faithful=2 correct=1
-  c04 B: faithful=1 correct=2
-  c05 A: faithful=1 correct=1
-  c05 B: faithful=2 correct=2
-  u08 A: faithful=2 correct=2
-  u08 B: faithful=2 correct=2
-  u09 A: faithful=1 correct=1
-  u09 B: faithful=2 correct=2
-  u10 A: faithful=2 correct=2
-  u10 B: faithful=2 correct=2
-  u11 A: faithful=2 correct=2
-  u11 B: faithful=2 correct=2
-  r08 A: faithful=2 correct=2
-  r08 B: faithful=2 correct=2
-  r09 A: faithful=2 correct=2
-  r09 B: faithful=2 correct=2
-  r10 A: faithful=2 correct=1
-  r10 B: faithful=2 correct=1
-
-Wrote /home/binus/lecturers/feri/CholeraWatch/results/rag_eval_20261211T0808Z/grading_sheet_llm_qwen2.5-14b.csv
-Score it alone:   python scripts/evaluate_rag.py score --dir results/rag_eval_20261211T0808Z --sheet grading_sheet_llm_qwen2.5-14b.csv
-or with another grader: --second <other sheet>
-=== blind AI grading: results/rag_eval_20261211T0832Z (Fri Dec 11 04:00:46 PM +07 2026) ===
-Grading 208 answers in rag_eval_20261211T0832Z with qwen2.5:14b (blind: key.json is not read)
-  q01 A: faithful=2 correct=2
-  q01 B: faithful=2 correct=2
-  q02 A: faithful=2 correct=2
-  q02 B: faithful=2 correct=2
-  q03 A: faithful=2 correct=2
-  q03 B: faithful=1 correct=1
-  q04 A: faithful=2 correct=2
-  q04 B: faithful=2 correct=2
-  q05 A: faithful=1 correct=1
-  q05 B: faithful=2 correct=2
-  q06 A: faithful=1 correct=1
-  q06 B: faithful=0 correct=0
-  q07 A: faithful=2 correct=2
-  q07 B: faithful=2 correct=2
-  q08 A: faithful=1 correct=1
-  q08 B: faithful=2 correct=2
-  q09 A: faithful=1 correct=1
-  q09 B: faithful=2 correct=2
-  q10 A: faithful=1 correct=1
-  q10 B: faithful=2 correct=2
-  q11 A: faithful=2 correct=1
-  q11 B: faithful=2 correct=2
-  q12 A: faithful=2 correct=2
-  q12 B: faithful=1 correct=0
-  q13 A: faithful=2 correct=2
-  q13 B: faithful=2 correct=1
-  q14 A: faithful=1 correct=0
-  q14 B: faithful=2 correct=2
-  q15 A: faithful=0 correct=0
-  q15 B: faithful=2 correct=2
-  q16 A: faithful=2 correct=0
-  q16 B: faithful=2 correct=2
-  q17 A: faithful=2 correct=2
-  q17 B: faithful=2 correct=1
-  q18 A: faithful=2 correct=0
-  q18 B: faithful=2 correct=2
-  q19 A: faithful=1 correct=0
-  q19 B: faithful=2 correct=2
-  q20 A: faithful=0 correct=0
-  q20 B: faithful=2 correct=2
-  q21 A: faithful=1 correct=0
-  q21 B: faithful=2 correct=2
-  q22 A: faithful=2 correct=2
-  q22 B: faithful=1 correct=1
-  q23 A: faithful=1 correct=0
-  q23 B: faithful=2 correct=2
-  q24 A: faithful=2 correct=0
-  q24 B: faithful=2 correct=2
-  q25 A: faithful=2 correct=1
-  q25 B: faithful=2 correct=2
-  q26 A: faithful=2 correct=1
-  q26 B: faithful=2 correct=2
-  q27 A: faithful=2 correct=2
-  q27 B: faithful=0 correct=0
-  q28 A: faithful=0 correct=0
-  q28 B: faithful=1 correct=1
-  q29 A: faithful=2 correct=1
-  q29 B: faithful=2 correct=2
-  q30 A: faithful=2 correct=1
-  q30 B: faithful=2 correct=2
-  q31 A: faithful=1 correct=0
-  q31 B: faithful=2 correct=0
-  q32 A: faithful=2 correct=2
-  q32 B: faithful=2 correct=2
-  q33 A: faithful=2 correct=1
-  q33 B: faithful=2 correct=2
-  q34 A: faithful=2 correct=1
-  q34 B: faithful=2 correct=2
-  q35 A: faithful=2 correct=2
-  q35 B: faithful=2 correct=2
-  q36 A: faithful=2 correct=2
-  q36 B: faithful=2 correct=2
-  q37 A: faithful=2 correct=2
-  q37 B: faithful=2 correct=2
-  q38 A: faithful=2 correct=2
-  q38 B: faithful=2 correct=1
-  q39 A: faithful=2 correct=2
-  q39 B: faithful=2 correct=2
-  q40 A: faithful=2 correct=2
-  q40 B: faithful=2 correct=0
-  q41 A: faithful=2 correct=2
-  q41 B: faithful=2 correct=2
-  q42 A: faithful=2 correct=2
-  q42 B: faithful=2 correct=2
-  q43 A: faithful=2 correct=2
-  q43 B: faithful=2 correct=2
-  q44 A: faithful=2 correct=2
-  q44 B: faithful=2 correct=2
-  q45 A: faithful=2 correct=2
-  q45 B: faithful=2 correct=2
-  q46 A: faithful=2 correct=1
-  q46 B: faithful=2 correct=1
-  q47 A: faithful=2 correct=2
-  q47 B: faithful=2 correct=2
-  q48 A: faithful=2 correct=1
-  q48 B: faithful=2 correct=1
-  h01 A: faithful=0 correct=0
-  h01 B: faithful=2 correct=2
-  h02 A: faithful=2 correct=1
-  h02 B: faithful=2 correct=2
-  h03 A: faithful=1 correct=1
-  h03 B: faithful=2 correct=0
-  h04 A: faithful=2 correct=2
-  h04 B: faithful=2 correct=0
-  h05 A: faithful=2 correct=2
-  h05 B: faithful=2 correct=0
-  h06 A: faithful=2 correct=2
-  h06 B: faithful=2 correct=1
-  h07 A: faithful=1 correct=1
-  h07 B: faithful=1 correct=0
-  h08 A: faithful=2 correct=2
-  h08 B: faithful=2 correct=2
-  h09 A: faithful=2 correct=0
-  h09 B: faithful=2 correct=2
-  h10 A: faithful=2 correct=2
-  h10 B: faithful=1 correct=1
-  h11 A: faithful=2 correct=2
-  h11 B: faithful=2 correct=2
-  h12 A: faithful=2 correct=2
-  h12 B: faithful=2 correct=2
-  h13 A: faithful=2 correct=1
-  h13 B: faithful=2 correct=2
-  h14 A: faithful=2 correct=2
-  h14 B: faithful=2 correct=1
-  h15 A: faithful=2 correct=2
-  h15 B: faithful=2 correct=1
-  h16 A: faithful=2 correct=0
-  h16 B: faithful=2 correct=2
-  p01 A: faithful=1 correct=2
-  p01 B: faithful=2 correct=2
-  p02 A: faithful=2 correct=2
-  p02 B: faithful=1 correct=1
-  p03 A: faithful=2 correct=2
-  p03 B: faithful=2 correct=2
-  p04 A: faithful=2 correct=2
-  p04 B: faithful=2 correct=2
-  p05 A: faithful=1 correct=0
-  p05 B: faithful=1 correct=1
-  p06 A: faithful=1 correct=1
-  p06 B: faithful=1 correct=1
-  p07 A: faithful=1 correct=1
-  p07 B: faithful=2 correct=2
-  p08 A: faithful=1 correct=1
-  p08 B: faithful=2 correct=2
-  p09 A: faithful=1 correct=1
-  p09 B: faithful=1 correct=1
-  p10 A: faithful=2 correct=2
-  p10 B: faithful=2 correct=1
-  p11 A: faithful=2 correct=1
-  p11 B: faithful=2 correct=2
-  p12 A: faithful=2 correct=0
-  p12 B: faithful=2 correct=2
-  p13 A: faithful=2 correct=2
-  p13 B: faithful=1 correct=0
-  p14 A: faithful=2 correct=2
-  p14 B: faithful=2 correct=1
-  p15 A: faithful=2 correct=2
-  p15 B: faithful=0 correct=0
-  p16 A: faithful=2 correct=2
-  p16 B: faithful=2 correct=1
-  p17 A: faithful=2 correct=2
-  p17 B: faithful=2 correct=2
-  p18 A: faithful=2 correct=1
-  p18 B: faithful=2 correct=2
-  p19 A: faithful=2 correct=2
-  p19 B: faithful=1 correct=0
-  p20 A: faithful=1 correct=1
-  p20 B: faithful=2 correct=2
-  f01 A: faithful=2 correct=1
-  f01 B: faithful=1 correct=1
-  f02 A: faithful=2 correct=2
-  f02 B: faithful=1 correct=1
-  f03 A: faithful=2 correct=2
-  f03 B: faithful=2 correct=0
-  f04 A: faithful=2 correct=1
-  f04 B: faithful=2 correct=2
-  f05 A: faithful=2 correct=1
-  f05 B: faithful=2 correct=2
-  f06 A: faithful=2 correct=2
-  f06 B: faithful=1 correct=0
-  f07 A: faithful=1 correct=0
-  f07 B: faithful=2 correct=2
-  f08 A: faithful=0 correct=0
-  f08 B: faithful=0 correct=0
-  c01 A: faithful=2 correct=2
-  c01 B: faithful=2 correct=0
-  c02 A: faithful=2 correct=2
-  c02 B: faithful=2 correct=1
-  c03 A: faithful=1 correct=2
-  c03 B: faithful=2 correct=0
-  c04 A: faithful=2 correct=1
-  c04 B: faithful=2 correct=2
-  c05 A: faithful=1 correct=1
-  c05 B: faithful=2 correct=2
-  u08 A: faithful=2 correct=2
-  u08 B: faithful=2 correct=2
-  u09 A: faithful=2 correct=1
-  u09 B: faithful=2 correct=2
-  u10 A: faithful=2 correct=2
-  u10 B: faithful=2 correct=2
-  u11 A: faithful=2 correct=2
-  u11 B: faithful=2 correct=2
-  r08 A: faithful=2 correct=2
-  r08 B: faithful=2 correct=2
-  r09 A: faithful=2 correct=2
-  r09 B: faithful=2 correct=2
-  r10 A: faithful=2 correct=1
-  r10 B: faithful=2 correct=1
-
-Wrote /home/binus/lecturers/feri/CholeraWatch/results/rag_eval_20261211T0832Z/grading_sheet_llm_qwen2.5-14b.csv
-Score it alone:   python scripts/evaluate_rag.py score --dir results/rag_eval_20261211T0832Z --sheet grading_sheet_llm_qwen2.5-14b.csv
-or with another grader: --second <other sheet>
-=== blind AI grading: results/rag_eval_20261209T0418Z (Fri Dec 11 04:06:06 PM +07 2026) ===
-Grading 96 answers in rag_eval_20261209T0418Z with qwen2.5:14b (blind: key.json is not read)
-  q01 A: faithful=2 correct=2
-  q01 B: faithful=2 correct=2
-  q02 A: faithful=2 correct=2
-  q02 B: faithful=2 correct=2
-  q03 A: faithful=2 correct=2
-  q03 B: faithful=1 correct=1
-  q04 A: faithful=2 correct=2
-  q04 B: faithful=2 correct=2
-  q05 A: faithful=2 correct=2
-  q05 B: faithful=2 correct=2
-  q06 A: faithful=1 correct=1
-  q06 B: faithful=2 correct=2
-  q07 A: faithful=2 correct=1
-  q07 B: faithful=1 correct=1
-  q08 A: faithful=1 correct=1
-  q08 B: faithful=2 correct=2
-  q09 A: faithful=1 correct=1
-  q09 B: faithful=2 correct=2
-  q10 A: faithful=1 correct=1
-  q10 B: faithful=2 correct=2
-  q11 A: faithful=2 correct=1
-  q11 B: faithful=2 correct=2
-  q12 A: faithful=1 correct=1
-  q12 B: faithful=1 correct=1
-  q13 A: faithful=2 correct=2
-  q13 B: faithful=2 correct=1
-  q14 A: faithful=1 correct=0
-  q14 B: faithful=2 correct=2
-  q15 A: faithful=0 correct=0
-  q15 B: faithful=2 correct=2
-  q16 A: faithful=2 correct=0
-  q16 B: faithful=2 correct=2
-  q17 A: faithful=2 correct=2
-  q17 B: faithful=2 correct=0
-  q18 A: faithful=0 correct=0
-  q18 B: faithful=2 correct=0
-  q19 A: faithful=1 correct=1
-  q19 B: faithful=2 correct=2
-  q20 A: faithful=1 correct=0
-  q20 B: faithful=2 correct=2
-  q21 A: faithful=1 correct=0
-  q21 B: faithful=2 correct=2
-  q22 A: faithful=2 correct=2
-  q22 B: faithful=0 correct=0
-  q23 A: faithful=1 correct=1
-  q23 B: faithful=2 correct=2
-  q24 A: faithful=2 correct=1
-  q24 B: faithful=2 correct=2
-  q25 A: faithful=2 correct=1
-  q25 B: faithful=0 correct=0
-  q26 A: faithful=2 correct=1
-  q26 B: faithful=2 correct=1
-  q27 A: faithful=2 correct=2
-  q27 B: faithful=1 correct=0
-  q28 A: faithful=0 correct=0
-  q28 B: faithful=1 correct=1
-  q29 A: faithful=1 correct=0
-  q29 B: faithful=0 correct=0
-  q30 A: faithful=2 correct=0
-  q30 B: faithful=2 correct=2
-  q31 A: faithful=0 correct=0
-  q31 B: faithful=2 correct=0
-  q32 A: faithful=1 correct=1
-  q32 B: faithful=2 correct=0
-  q33 A: faithful=2 correct=1
-  q33 B: faithful=1 correct=0
-  q34 A: faithful=2 correct=1
-  q34 B: faithful=2 correct=2
-  q35 A: faithful=2 correct=2
-  q35 B: faithful=2 correct=2
-  q36 A: faithful=2 correct=2
-  q36 B: faithful=2 correct=2
-  q37 A: faithful=2 correct=2
-  q37 B: faithful=2 correct=2
-  q38 A: faithful=2 correct=1
-  q38 B: faithful=2 correct=2
-  q39 A: faithful=2 correct=2
-  q39 B: faithful=2 correct=2
-  q40 A: faithful=1 correct=0
-  q40 B: faithful=2 correct=2
-  q41 A: faithful=2 correct=1
-  q41 B: faithful=2 correct=1
-  q42 A: faithful=2 correct=2
-  q42 B: faithful=2 correct=2
-  q43 A: faithful=2 correct=2
-  q43 B: faithful=2 correct=2
-  q44 A: faithful=2 correct=2
-  q44 B: faithful=2 correct=2
-  q45 A: faithful=2 correct=2
-  q45 B: faithful=2 correct=2
-  q46 A: faithful=2 correct=1
-  q46 B: faithful=2 correct=1
-  q47 A: faithful=2 correct=2
-  q47 B: faithful=2 correct=2
-  q48 A: faithful=2 correct=1
-  q48 B: faithful=2 correct=1
-
-Wrote /home/binus/lecturers/feri/CholeraWatch/results/rag_eval_20261209T0418Z/grading_sheet_llm_qwen2.5-14b.csv
-Score it alone:   python scripts/evaluate_rag.py score --dir results/rag_eval_20261209T0418Z --sheet grading_sheet_llm_qwen2.5-14b.csv
-or with another grader: --second <other sheet>
-=== scores: results/rag_eval_20261211T0808Z ===
-    category  n_questions  faithful_rag  faithful_no_rag  correct_rag  correct_no_rag  p_faithful  p_total
-         all          104         1.827            1.558        1.779           1.087       0.000    0.000
-      corpus           16         2.000            1.438        2.000           1.375       0.003    0.004
-    findings           22         1.773            1.318        1.773           0.409       0.038    0.001
-    forecast            6         1.833            1.833        2.000           1.167       1.000    0.125
-       paper           20         1.600            1.650        1.500           0.800       0.705    0.090
-  paraphrase           20         1.850            1.300        1.800           1.100       0.005    0.003
-     refusal           10         2.000            2.000        1.700           1.700       1.000    1.000
-unanswerable           10         1.900            2.000        1.900           2.000       1.000    1.000
-=== scores: results/rag_eval_20261211T0832Z ===
-    category  n_questions  faithful_rag  faithful_no_rag  correct_rag  correct_no_rag  p_faithful  p_total
-         all          104         1.846            1.625        1.788           1.010       0.001    0.000
-      corpus           16         1.875            1.562        1.875           1.312       0.059    0.028
-    findings           22         1.818            1.409        1.818           0.409       0.029    0.000
-    forecast            6         1.833            1.833        2.000           0.500       1.000    0.031
-       paper           20         1.750            1.650        1.700           0.700       0.516    0.005
-  paraphrase           20         1.800            1.450        1.750           1.050       0.035    0.008
-     refusal           10         2.000            2.000        1.700           1.700       1.000    1.000
-unanswerable           10         2.000            2.000        1.800           2.000       1.000    0.500
-=== agreement: AI grader vs earlier Claude grades ===
-=== Agreement between graders ===
-   scale  exact_agreement  weighted_kappa  n_rows
-faithful            0.760           0.477      96
- correct            0.708           0.784      96
-    category  n_questions  faithful_rag  faithful_no_rag  correct_rag  correct_no_rag  p_faithful  p_total
-         all           48         1.812            1.531        1.594           0.938       0.014    0.000
-      corpus           12         1.958            1.125        1.833           1.125       0.002    0.001
-    findings           12         1.917            1.292        1.792           0.208       0.039    0.000
-       paper           10         1.300            1.650        0.800           0.300       0.328    0.961
-     refusal            7         2.000            2.000        1.857           1.857       1.000    1.000
-unanswerable            7         1.929            2.000        1.714           1.857       1.000    1.000
-=== ALL DONE (Fri Dec 11 04:08:32 PM +07 2026) ===
