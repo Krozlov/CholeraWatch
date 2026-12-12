@@ -1,0 +1,161 @@
+h,config,family,description,MAE,PoissonDev,R2,chosen
+1,ENSEMBLE,Ensemble (GLM + GBM + ARIMA),"Ensemble (average of the best GLM, best gradient boosting and ARIMA)",2.4963126258327537,2.018879836055474,0.6069853174352224,True
+1,GLM(alpha=0.01),Poisson GLM,"Poisson GLM, alpha=0.01",2.513402696389243,2.082146117271625,0.5983769698054193,False
+1,GLM(alpha=0.0001),Poisson GLM,"Poisson GLM, alpha=0.0001",2.5130248938905693,2.0821690889204705,0.5983151268265945,False
+1,GLM(alpha=0.1),Poisson GLM,"Poisson GLM, alpha=0.1",2.5179538610433037,2.0831017342263065,0.5986946877959494,False
+1,ARIMA,"ARIMA(1,1,1) + Fourier","ARIMA(1,1,1) + Fourier",2.4893415063089663,2.103654748792393,0.5989939135081854,False
+1,GBM-AR+weather#1,Gradient boosting (AR+weather),"Gradient boosting (AR+weather), learning rate 0.03, 7 leaves, min leaf 60",2.6114638088489825,2.1399554131886664,0.5810296509699093,False
+1,GBM-AR+hydro#1,Gradient boosting (AR+hydro),"Gradient boosting (AR+hydro), learning rate 0.03, 7 leaves, min leaf 60",2.6266669422640083,2.161800938348892,0.5657673410123134,False
+1,GBM-AR+weather#3,Gradient boosting (AR+weather),"Gradient boosting (AR+weather), learning rate 0.03, 15 leaves, min leaf 60",2.646955467815206,2.165071023686024,0.5597928582695592,False
+1,GBM-AR#0,Gradient boosting (AR),"Gradient boosting (AR), learning rate 0.03, 7 leaves, min leaf 25",2.6269216446125436,2.1663432101580478,0.5729752711131971,False
+1,GBM-AR#1,Gradient boosting (AR),"Gradient boosting (AR), learning rate 0.03, 7 leaves, min leaf 60",2.6422649423909412,2.168042785958419,0.5669304013807309,False
+1,GBM-AR+hydro#0,Gradient boosting (AR+hydro),"Gradient boosting (AR+hydro), learning rate 0.03, 7 leaves, min leaf 25",2.6260746548855516,2.1728284113406,0.5680614464824634,False
+1,GBM-AR#2,Gradient boosting (AR),"Gradient boosting (AR), learning rate 0.03, 15 leaves, min leaf 25",2.6495774799688583,2.1744866772080895,0.5657770502990418,False
+1,GBM-AR+weather#5,Gradient boosting (AR+weather),"Gradient boosting (AR+weather), learning rate 0.08, 7 leaves, min leaf 60",2.6535404062561434,2.1774355833635686,0.567828506816213,False
+1,GBM-AR+hydro#2,Gradient boosting (AR+hydro),"Gradient boosting (AR+hydro), learning rate 0.03, 15 leaves, min leaf 25",2.621163856895859,2.1779576167490307,0.572460238383673,False
+1,GBM-FULL#3,Gradient boosting (FULL),"Gradient boosting (FULL), learning rate 0.03, 15 leaves, min leaf 60",2.6583316666664163,2.180352961901479,0.570940013148075,False
+1,GBM-AR+weather#2,Gradient boosting (AR+weather),"Gradient boosting (AR+weather), learning rate 0.03, 15 leaves, min leaf 25",2.644934736415053,2.18056733351733,0.5662415800613152,False
+1,GBM-AR+hydro#3,Gradient boosting (AR+hydro),"Gradient boosting (AR+hydro), learning rate 0.03, 15 leaves, min leaf 60",2.661571949375092,2.1836464870275325,0.5551266771608838,False
+1,GBM-AR+weather#0,Gradient boosting (AR+weather),"Gradient boosting (AR+weather), learning rate 0.03, 7 leaves, min leaf 25",2.652935329807127,2.1945706009297874,0.5704486025056628,False
+1,GBM-AR+hydro#5,Gradient boosting (AR+hydro),"Gradient boosting (AR+hydro), learning rate 0.08, 7 leaves, min leaf 60",2.6625102017206146,2.198946812231737,0.5609908339537999,False
+1,GBM-AR#3,Gradient boosting (AR),"Gradient boosting (AR), learning rate 0.03, 15 leaves, min leaf 60",2.6819530580574713,2.2003174300103496,0.5569727037478496,False
+1,GBM-FULL#0,Gradient boosting (FULL),"Gradient boosting (FULL), learning rate 0.03, 7 leaves, min leaf 25",2.649494832983573,2.2054975072247074,0.5630812627428308,False
+1,GBM-FULL#1,Gradient boosting (FULL),"Gradient boosting (FULL), learning rate 0.03, 7 leaves, min leaf 60",2.657790297241128,2.2099086132216526,0.5593707991630679,False
+1,GBM-AR+weather#7,Gradient boosting (AR+weather),"Gradient boosting (AR+weather), learning rate 0.08, 15 leaves, min leaf 60",2.6840894922970135,2.2218181984862246,0.5466786263232309,False
+1,GBM-AR#4,Gradient boosting (AR),"Gradient boosting (AR), learning rate 0.08, 7 leaves, min leaf 25",2.7045716449777295,2.2307853318479336,0.5461627822797976,False
+1,GBM-AR+weather#6,Gradient boosting (AR+weather),"Gradient boosting (AR+weather), learning rate 0.08, 15 leaves, min leaf 25",2.6643019164327795,2.2324239743221646,0.5611245485146131,False
+1,GBM-AR+weather#4,Gradient boosting (AR+weather),"Gradient boosting (AR+weather), learning rate 0.08, 7 leaves, min leaf 25",2.668720295774564,2.232790972856233,0.5525254284851877,False
+1,GBM-AR+hydro#7,Gradient boosting (AR+hydro),"Gradient boosting (AR+hydro), learning rate 0.08, 15 leaves, min leaf 60",2.716215825497776,2.2429401919090233,0.5367333724045337,False
+1,GBM-FULL#5,Gradient boosting (FULL),"Gradient boosting (FULL), learning rate 0.08, 7 leaves, min leaf 60",2.7095635794554465,2.245083616150834,0.5528708398399187,False
+1,GBM-AR+hydro#4,Gradient boosting (AR+hydro),"Gradient boosting (AR+hydro), learning rate 0.08, 7 leaves, min leaf 25",2.6846139023284983,2.245352550070069,0.5425240077635946,False
+1,GBM-FULL#2,Gradient boosting (FULL),"Gradient boosting (FULL), learning rate 0.03, 15 leaves, min leaf 25",2.69774277993212,2.2495220918054186,0.5486237489654489,False
+1,GBM-AR#5,Gradient boosting (AR),"Gradient boosting (AR), learning rate 0.08, 7 leaves, min leaf 60",2.711589490108398,2.263455571475072,0.548193835215942,False
+1,GBM-AR#7,Gradient boosting (AR),"Gradient boosting (AR), learning rate 0.08, 15 leaves, min leaf 60",2.7232543239855533,2.290660451805276,0.5321447533526906,False
+1,GBM-FULL#6,Gradient boosting (FULL),"Gradient boosting (FULL), learning rate 0.08, 15 leaves, min leaf 25",2.6912425351269866,2.2925100040513313,0.5567668039221488,False
+1,GBM-FULL#4,Gradient boosting (FULL),"Gradient boosting (FULL), learning rate 0.08, 7 leaves, min leaf 25",2.73065906097523,2.294381727886271,0.5411880255566884,False
+1,GBM-AR+hydro#6,Gradient boosting (AR+hydro),"Gradient boosting (AR+hydro), learning rate 0.08, 15 leaves, min leaf 25",2.67665291121475,2.301907431106359,0.5424458525526628,False
+1,GBM-FULL#7,Gradient boosting (FULL),"Gradient boosting (FULL), learning rate 0.08, 15 leaves, min leaf 60",2.766314005652356,2.3136110344536167,0.5274678649771783,False
+1,GBM-AR#6,Gradient boosting (AR),"Gradient boosting (AR), learning rate 0.08, 15 leaves, min leaf 25",2.754692977370283,2.3198868374667723,0.5260106619049336,False
+1,Persistence,Baseline,Persistence,2.7495215311004784,3.0883400595714625,0.5016277011890068,False
+1,Moving average (4 wk),Baseline,Moving average (4 wk),3.0770334928229666,3.139490725891604,0.37765507388247677,False
+1,Seasonal naive,Baseline,Seasonal naive,4.427751196172249,7.119024992988123,-0.6650875407717516,False
+2,ENSEMBLE,Ensemble (GLM + GBM + ARIMA),"Ensemble (average of the best GLM, best gradient boosting and ARIMA)",2.933421140611192,2.560478080692902,0.4797115768065874,True
+2,ARIMA,"ARIMA(1,1,1) + Fourier","ARIMA(1,1,1) + Fourier",2.917039954679496,2.619731088650011,0.47516676805354874,False
+2,GLM(alpha=0.01),Poisson GLM,"Poisson GLM, alpha=0.01",3.017469711702084,2.7035813741681185,0.45850692138886895,False
+2,GLM(alpha=0.0001),Poisson GLM,"Poisson GLM, alpha=0.0001",3.016977433041758,2.7036501316465666,0.4584552895819036,False
+2,GLM(alpha=0.1),Poisson GLM,"Poisson GLM, alpha=0.1",3.0220628442613258,2.7047080920985667,0.45847526303066366,False
+2,GBM-AR#3,Gradient boosting (AR),"Gradient boosting (AR), learning rate 0.03, 15 leaves, min leaf 60",3.063207799925457,2.736079497484133,0.4288945293069506,False
+2,GBM-AR#0,Gradient boosting (AR),"Gradient boosting (AR), learning rate 0.03, 7 leaves, min leaf 25",3.0937107951490113,2.757253600657309,0.42175529778470244,False
+2,GBM-AR+weather#1,Gradient boosting (AR+weather),"Gradient boosting (AR+weather), learning rate 0.03, 7 leaves, min leaf 60",3.0599679201971655,2.7699302057101955,0.4305740788689002,False
+2,GBM-AR#1,Gradient boosting (AR),"Gradient boosting (AR), learning rate 0.03, 7 leaves, min leaf 60",3.0925043346276126,2.7785283441415576,0.4209727859254251,False
+2,GBM-AR+weather#3,Gradient boosting (AR+weather),"Gradient boosting (AR+weather), learning rate 0.03, 15 leaves, min leaf 60",3.0538774316297412,2.7908646578632768,0.4198201684974844,False
+2,GBM-AR+hydro#3,Gradient boosting (AR+hydro),"Gradient boosting (AR+hydro), learning rate 0.03, 15 leaves, min leaf 60",3.080594050066467,2.7910184306270507,0.42511604895220545,False
+2,GBM-AR+hydro#1,Gradient boosting (AR+hydro),"Gradient boosting (AR+hydro), learning rate 0.03, 7 leaves, min leaf 60",3.0832226386291395,2.795017738715829,0.4225768873479706,False
+2,GBM-AR#2,Gradient boosting (AR),"Gradient boosting (AR), learning rate 0.03, 15 leaves, min leaf 25",3.1059286490979727,2.7983261386485596,0.4068108683451861,False
+2,GBM-AR+hydro#0,Gradient boosting (AR+hydro),"Gradient boosting (AR+hydro), learning rate 0.03, 7 leaves, min leaf 25",3.1109979794510147,2.808700114530391,0.41289497257840724,False
+2,GBM-AR+weather#0,Gradient boosting (AR+weather),"Gradient boosting (AR+weather), learning rate 0.03, 7 leaves, min leaf 25",3.098810735201298,2.8155746623587743,0.4114047749336682,False
+2,GBM-AR+weather#5,Gradient boosting (AR+weather),"Gradient boosting (AR+weather), learning rate 0.08, 7 leaves, min leaf 60",3.066808361594301,2.816902989408615,0.4023843925576013,False
+2,GBM-AR#4,Gradient boosting (AR),"Gradient boosting (AR), learning rate 0.08, 7 leaves, min leaf 25",3.1393783683504983,2.8369808559815217,0.3963817915437199,False
+2,GBM-AR+hydro#5,Gradient boosting (AR+hydro),"Gradient boosting (AR+hydro), learning rate 0.08, 7 leaves, min leaf 60",3.151360151263415,2.8431168980299937,0.4131971303032813,False
+2,GBM-AR+hydro#4,Gradient boosting (AR+hydro),"Gradient boosting (AR+hydro), learning rate 0.08, 7 leaves, min leaf 25",3.1440805907742875,2.8456358311118004,0.4075760067898879,False
+2,GBM-AR+weather#2,Gradient boosting (AR+weather),"Gradient boosting (AR+weather), learning rate 0.03, 15 leaves, min leaf 25",3.1090005717107845,2.857390269582134,0.39526242750180896,False
+2,GBM-AR+hydro#2,Gradient boosting (AR+hydro),"Gradient boosting (AR+hydro), learning rate 0.03, 15 leaves, min leaf 25",3.1490959789832447,2.859232121967388,0.4076108102458167,False
+2,GBM-AR#5,Gradient boosting (AR),"Gradient boosting (AR), learning rate 0.08, 7 leaves, min leaf 60",3.183854572362713,2.8657240736326,0.38521314537827556,False
+2,GBM-AR+weather#4,Gradient boosting (AR+weather),"Gradient boosting (AR+weather), learning rate 0.08, 7 leaves, min leaf 25",3.112759363511054,2.8729708191745162,0.3851081136609563,False
+2,GBM-FULL#1,Gradient boosting (FULL),"Gradient boosting (FULL), learning rate 0.03, 7 leaves, min leaf 60",3.1440513562445958,2.8808822135944117,0.4015326697149254,False
+2,GBM-AR#7,Gradient boosting (AR),"Gradient boosting (AR), learning rate 0.08, 15 leaves, min leaf 60",3.184034414497039,2.9037177930337323,0.38260247663971325,False
+2,GBM-FULL#3,Gradient boosting (FULL),"Gradient boosting (FULL), learning rate 0.03, 15 leaves, min leaf 60",3.1563218532469923,2.9197823968595356,0.38937817810725817,False
+2,GBM-FULL#2,Gradient boosting (FULL),"Gradient boosting (FULL), learning rate 0.03, 15 leaves, min leaf 25",3.1771730412695827,2.921465064761485,0.38216083953242175,False
+2,GBM-FULL#0,Gradient boosting (FULL),"Gradient boosting (FULL), learning rate 0.03, 7 leaves, min leaf 25",3.2209248257965206,2.9232147091796987,0.3815224780909948,False
+2,GBM-AR+hydro#6,Gradient boosting (AR+hydro),"Gradient boosting (AR+hydro), learning rate 0.08, 15 leaves, min leaf 25",3.1839567998964764,2.9273167811798433,0.3941903738711887,False
+2,GBM-AR+weather#7,Gradient boosting (AR+weather),"Gradient boosting (AR+weather), learning rate 0.08, 15 leaves, min leaf 60",3.1134494111069766,2.9470125769853515,0.37967084362511483,False
+2,GBM-AR+weather#6,Gradient boosting (AR+weather),"Gradient boosting (AR+weather), learning rate 0.08, 15 leaves, min leaf 25",3.0669893498279635,2.9636462619434183,0.38028530306862696,False
+2,GBM-AR+hydro#7,Gradient boosting (AR+hydro),"Gradient boosting (AR+hydro), learning rate 0.08, 15 leaves, min leaf 60",3.2137218799918834,2.983877901439542,0.3647314833377109,False
+2,GBM-FULL#4,Gradient boosting (FULL),"Gradient boosting (FULL), learning rate 0.08, 7 leaves, min leaf 25",3.2428992503934353,3.0000170246913855,0.3504970791667491,False
+2,GBM-AR#6,Gradient boosting (AR),"Gradient boosting (AR), learning rate 0.08, 15 leaves, min leaf 25",3.2267062693267228,3.0159794780139872,0.3476655925419202,False
+2,GBM-FULL#6,Gradient boosting (FULL),"Gradient boosting (FULL), learning rate 0.08, 15 leaves, min leaf 25",3.2024754236118063,3.038491871096377,0.3661158184621155,False
+2,GBM-FULL#5,Gradient boosting (FULL),"Gradient boosting (FULL), learning rate 0.08, 7 leaves, min leaf 60",3.246112541709417,3.039464278586252,0.3482081627422068,False
+2,GBM-FULL#7,Gradient boosting (FULL),"Gradient boosting (FULL), learning rate 0.08, 15 leaves, min leaf 60",3.225597896491173,3.0416370339276755,0.3560408204819083,False
+2,Moving average (4 wk),Baseline,Moving average (4 wk),3.600598086124402,4.406052411284457,0.13482037310747486,False
+2,Persistence,Baseline,Persistence,3.355980861244019,4.59551419951688,0.2807330635207447,False
+2,Seasonal naive,Baseline,Seasonal naive,4.427751196172249,7.119024992988123,-0.6650875407717516,False
+4,ENSEMBLE,Ensemble (GLM + GBM + ARIMA),"Ensemble (average of the best GLM, best gradient boosting and ARIMA)",3.409887685949495,3.1825062535662876,0.2994915031396086,True
+4,ARIMA,"ARIMA(1,1,1) + Fourier","ARIMA(1,1,1) + Fourier",3.309117167046178,3.1962941939598286,0.30105332113014516,False
+4,GBM-AR#2,Gradient boosting (AR),"Gradient boosting (AR), learning rate 0.03, 15 leaves, min leaf 25",3.55681968085944,3.39837800804247,0.23345651112311905,False
+4,GBM-AR#3,Gradient boosting (AR),"Gradient boosting (AR), learning rate 0.03, 15 leaves, min leaf 60",3.6571191942990944,3.48305286488117,0.21369596669910074,False
+4,GBM-AR#0,Gradient boosting (AR),"Gradient boosting (AR), learning rate 0.03, 7 leaves, min leaf 25",3.6691759058052225,3.493069276558918,0.19954678102973955,False
+4,GLM(alpha=0.1),Poisson GLM,"Poisson GLM, alpha=0.1",3.6291692093390355,3.5054945876281267,0.21552220145807854,False
+4,GBM-AR+hydro#2,Gradient boosting (AR+hydro),"Gradient boosting (AR+hydro), learning rate 0.03, 15 leaves, min leaf 25",3.628103726265245,3.5146733340736285,0.20377841307338174,False
+4,GBM-AR+hydro#1,Gradient boosting (AR+hydro),"Gradient boosting (AR+hydro), learning rate 0.03, 7 leaves, min leaf 60",3.655555542658999,3.5156944598167965,0.20699365233976474,False
+4,GLM(alpha=0.01),Poisson GLM,"Poisson GLM, alpha=0.01",3.6357500859606677,3.5196017774261903,0.21042640577636318,False
+4,GLM(alpha=0.0001),Poisson GLM,"Poisson GLM, alpha=0.0001",3.6367908737915804,3.5217343709591273,0.20970581679205913,False
+4,GBM-AR#6,Gradient boosting (AR),"Gradient boosting (AR), learning rate 0.08, 15 leaves, min leaf 25",3.634690864380239,3.5260940948303685,0.1912043774580816,False
+4,GBM-AR#1,Gradient boosting (AR),"Gradient boosting (AR), learning rate 0.03, 7 leaves, min leaf 60",3.729156787380971,3.543503127941463,0.19276699516723828,False
+4,GBM-AR+hydro#3,Gradient boosting (AR+hydro),"Gradient boosting (AR+hydro), learning rate 0.03, 15 leaves, min leaf 60",3.687858609907395,3.5666896694912693,0.18661413116143644,False
+4,GBM-AR+hydro#0,Gradient boosting (AR+hydro),"Gradient boosting (AR+hydro), learning rate 0.03, 7 leaves, min leaf 25",3.7079624458160283,3.571943940090181,0.17603521777525288,False
+4,GBM-AR#7,Gradient boosting (AR),"Gradient boosting (AR), learning rate 0.08, 15 leaves, min leaf 60",3.6760663910999116,3.5834450105416122,0.18071344205017859,False
+4,GBM-AR#4,Gradient boosting (AR),"Gradient boosting (AR), learning rate 0.08, 7 leaves, min leaf 25",3.691802196888936,3.588046921265813,0.19671751525828562,False
+4,GBM-AR#5,Gradient boosting (AR),"Gradient boosting (AR), learning rate 0.08, 7 leaves, min leaf 60",3.7178614465166566,3.5920126913310617,0.18169602720318656,False
+4,GBM-AR+hydro#5,Gradient boosting (AR+hydro),"Gradient boosting (AR+hydro), learning rate 0.08, 7 leaves, min leaf 60",3.7139205395119754,3.6435930229752733,0.1692587183854547,False
+4,GBM-AR+hydro#6,Gradient boosting (AR+hydro),"Gradient boosting (AR+hydro), learning rate 0.08, 15 leaves, min leaf 25",3.720255788534762,3.6636624890823115,0.15068942407563357,False
+4,GBM-AR+hydro#7,Gradient boosting (AR+hydro),"Gradient boosting (AR+hydro), learning rate 0.08, 15 leaves, min leaf 60",3.7812327247228437,3.7056449860749647,0.1482172187667512,False
+4,GBM-AR+weather#3,Gradient boosting (AR+weather),"Gradient boosting (AR+weather), learning rate 0.03, 15 leaves, min leaf 60",3.800078569655014,3.7174986616448784,0.1379617478695886,False
+4,GBM-AR+weather#0,Gradient boosting (AR+weather),"Gradient boosting (AR+weather), learning rate 0.03, 7 leaves, min leaf 25",3.7837743381207125,3.7225566343498597,0.15244306894249093,False
+4,GBM-AR+weather#2,Gradient boosting (AR+weather),"Gradient boosting (AR+weather), learning rate 0.03, 15 leaves, min leaf 25",3.7553360872120796,3.7292816110420763,0.1359746253433013,False
+4,GBM-AR+weather#1,Gradient boosting (AR+weather),"Gradient boosting (AR+weather), learning rate 0.03, 7 leaves, min leaf 60",3.790494971296811,3.738038333125623,0.14357896703628859,False
+4,GBM-AR+hydro#4,Gradient boosting (AR+hydro),"Gradient boosting (AR+hydro), learning rate 0.08, 7 leaves, min leaf 25",3.7853440572054216,3.7401647104436355,0.13679840688092737,False
+4,GBM-AR+weather#6,Gradient boosting (AR+weather),"Gradient boosting (AR+weather), learning rate 0.08, 15 leaves, min leaf 25",3.7193712657637468,3.7603397363695086,0.12724654752851072,False
+4,GBM-AR+weather#4,Gradient boosting (AR+weather),"Gradient boosting (AR+weather), learning rate 0.08, 7 leaves, min leaf 25",3.7864965413101817,3.7623290070231814,0.13782401553321078,False
+4,GBM-AR+weather#5,Gradient boosting (AR+weather),"Gradient boosting (AR+weather), learning rate 0.08, 7 leaves, min leaf 60",3.795958555438249,3.8499335017056318,0.1011186465975108,False
+4,GBM-AR+weather#7,Gradient boosting (AR+weather),"Gradient boosting (AR+weather), learning rate 0.08, 15 leaves, min leaf 60",3.819994305952856,3.853378376745408,0.10480349560447799,False
+4,GBM-FULL#1,Gradient boosting (FULL),"Gradient boosting (FULL), learning rate 0.03, 7 leaves, min leaf 60",3.9728871258790543,4.057759076997904,0.013889418899620587,False
+4,GBM-FULL#3,Gradient boosting (FULL),"Gradient boosting (FULL), learning rate 0.03, 15 leaves, min leaf 60",4.020526939020513,4.068687939191505,0.010418064258117643,False
+4,GBM-FULL#6,Gradient boosting (FULL),"Gradient boosting (FULL), learning rate 0.08, 15 leaves, min leaf 25",3.9449850106300315,4.075987754118441,0.005182766465245958,False
+4,GBM-FULL#2,Gradient boosting (FULL),"Gradient boosting (FULL), learning rate 0.03, 15 leaves, min leaf 25",4.0095296322595555,4.094532262734741,7.37159163385348e-05,False
+4,GBM-FULL#0,Gradient boosting (FULL),"Gradient boosting (FULL), learning rate 0.03, 7 leaves, min leaf 25",4.0788629662298215,4.169387007905369,-0.0400815722602097,False
+4,GBM-FULL#5,Gradient boosting (FULL),"Gradient boosting (FULL), learning rate 0.08, 7 leaves, min leaf 60",4.099201179480189,4.206311122421074,-0.044210958909305154,False
+4,GBM-FULL#7,Gradient boosting (FULL),"Gradient boosting (FULL), learning rate 0.08, 15 leaves, min leaf 60",4.228905975458531,4.372573635716598,-0.11239774055556384,False
+4,GBM-FULL#4,Gradient boosting (FULL),"Gradient boosting (FULL), learning rate 0.08, 7 leaves, min leaf 25",4.26794393540518,4.470676590654616,-0.18080094957888804,False
+4,Moving average (4 wk),Baseline,Moving average (4 wk),4.403588516746412,6.623289138467179,-0.29879836409996496,False
+4,Seasonal naive,Baseline,Seasonal naive,4.427751196172249,7.119024992988123,-0.6650875407717516,False
+4,Persistence,Baseline,Persistence,4.334808612440192,7.749077150679235,-0.26871343794374947,False
+8,ARIMA,"ARIMA(1,1,1) + Fourier","ARIMA(1,1,1) + Fourier",3.417962964057089,3.334608162974577,0.24848448150047953,True
+8,ENSEMBLE,Ensemble (GLM + GBM + ARIMA),"Ensemble (average of the best GLM, best gradient boosting and ARIMA)",3.585430534036375,3.3649898145238013,0.23450694171952624,False
+8,GBM-AR#2,Gradient boosting (AR),"Gradient boosting (AR), learning rate 0.03, 15 leaves, min leaf 25",3.79971829595514,3.6667561934464485,0.155169776771666,False
+8,GBM-AR+hydro#0,Gradient boosting (AR+hydro),"Gradient boosting (AR+hydro), learning rate 0.03, 7 leaves, min leaf 25",3.8003103841487342,3.708300303688375,0.12481405190870687,False
+8,GBM-AR+hydro#2,Gradient boosting (AR+hydro),"Gradient boosting (AR+hydro), learning rate 0.03, 15 leaves, min leaf 25",3.810749825809454,3.7495043276304734,0.11225188225449845,False
+8,GBM-AR+hydro#4,Gradient boosting (AR+hydro),"Gradient boosting (AR+hydro), learning rate 0.08, 7 leaves, min leaf 25",3.7391165067877314,3.7603440960685623,0.10546104532205225,False
+8,GLM(alpha=0.1),Poisson GLM,"Poisson GLM, alpha=0.1",3.928980828199627,3.7623544838015825,0.12254062616759165,False
+8,GBM-AR#0,Gradient boosting (AR),"Gradient boosting (AR), learning rate 0.03, 7 leaves, min leaf 25",3.875604006337822,3.7659476502894087,0.11812062317218519,False
+8,GBM-AR#6,Gradient boosting (AR),"Gradient boosting (AR), learning rate 0.08, 15 leaves, min leaf 25",3.795723136432525,3.7700266093974264,0.11962405361582318,False
+8,GLM(alpha=0.01),Poisson GLM,"Poisson GLM, alpha=0.01",3.9343780619833155,3.7716880673775055,0.11710656088968852,False
+8,GLM(alpha=0.0001),Poisson GLM,"Poisson GLM, alpha=0.0001",3.9352095194198227,3.7731497987691727,0.11634839372392802,False
+8,GBM-AR+weather#0,Gradient boosting (AR+weather),"Gradient boosting (AR+weather), learning rate 0.03, 7 leaves, min leaf 25",3.891278469489787,3.819800689875935,0.08412805621881958,False
+8,GBM-AR+weather#2,Gradient boosting (AR+weather),"Gradient boosting (AR+weather), learning rate 0.03, 15 leaves, min leaf 25",3.8636532785606796,3.835565438979746,0.0926675698926599,False
+8,GBM-AR#4,Gradient boosting (AR),"Gradient boosting (AR), learning rate 0.08, 7 leaves, min leaf 25",3.9071096783470725,3.868176025521536,0.07284628108895452,False
+8,GBM-AR+weather#6,Gradient boosting (AR+weather),"Gradient boosting (AR+weather), learning rate 0.08, 15 leaves, min leaf 25",3.870664003112619,3.87660097775761,0.07244914341190989,False
+8,GBM-AR+hydro#1,Gradient boosting (AR+hydro),"Gradient boosting (AR+hydro), learning rate 0.03, 7 leaves, min leaf 60",3.954273790626598,3.9496668527373737,0.046802933065764996,False
+8,GBM-AR+weather#1,Gradient boosting (AR+weather),"Gradient boosting (AR+weather), learning rate 0.03, 7 leaves, min leaf 60",3.988854852449932,3.970465949686097,0.061687545573017255,False
+8,GBM-AR+weather#4,Gradient boosting (AR+weather),"Gradient boosting (AR+weather), learning rate 0.08, 7 leaves, min leaf 25",3.9426603691062367,4.019117043243001,0.0294930876070294,False
+8,GBM-AR+hydro#3,Gradient boosting (AR+hydro),"Gradient boosting (AR+hydro), learning rate 0.03, 15 leaves, min leaf 60",3.990683713554607,4.0268107385222915,0.024713667917024562,False
+8,GBM-AR+hydro#6,Gradient boosting (AR+hydro),"Gradient boosting (AR+hydro), learning rate 0.08, 15 leaves, min leaf 25",3.8760660034204366,4.040537660022004,0.03191632019127244,False
+8,GBM-AR#1,Gradient boosting (AR),"Gradient boosting (AR), learning rate 0.03, 7 leaves, min leaf 60",4.063360542565553,4.048204911962165,0.026740247641317327,False
+8,GBM-AR#3,Gradient boosting (AR),"Gradient boosting (AR), learning rate 0.03, 15 leaves, min leaf 60",4.0819608271652195,4.057658763313725,0.026807183847049387,False
+8,GBM-AR#5,Gradient boosting (AR),"Gradient boosting (AR), learning rate 0.08, 7 leaves, min leaf 60",4.055787773871911,4.073263383773328,0.022592962623579682,False
+8,GBM-AR+weather#7,Gradient boosting (AR+weather),"Gradient boosting (AR+weather), learning rate 0.08, 15 leaves, min leaf 60",4.026357963291066,4.0969266888814495,0.01659362929402486,False
+8,GBM-AR#7,Gradient boosting (AR),"Gradient boosting (AR), learning rate 0.08, 15 leaves, min leaf 60",4.078283107488094,4.1227628881486815,0.017792477298811726,False
+8,GBM-AR+weather#3,Gradient boosting (AR+weather),"Gradient boosting (AR+weather), learning rate 0.03, 15 leaves, min leaf 60",4.120471380599612,4.15543067016427,-0.005937435189404816,False
+8,GBM-AR+weather#5,Gradient boosting (AR+weather),"Gradient boosting (AR+weather), learning rate 0.08, 7 leaves, min leaf 60",4.083130098222554,4.176931242146266,-0.013142274442094815,False
+8,GBM-AR+hydro#7,Gradient boosting (AR+hydro),"Gradient boosting (AR+hydro), learning rate 0.08, 15 leaves, min leaf 60",4.097797518529688,4.192656740314972,-0.06527326715736903,False
+8,GBM-AR+hydro#5,Gradient boosting (AR+hydro),"Gradient boosting (AR+hydro), learning rate 0.08, 7 leaves, min leaf 60",4.10480856004235,4.218382978761972,-0.037398684662292236,False
+8,GBM-FULL#5,Gradient boosting (FULL),"Gradient boosting (FULL), learning rate 0.08, 7 leaves, min leaf 60",4.378628281768956,4.479421259428885,-0.19419283371941343,False
+8,GBM-FULL#6,Gradient boosting (FULL),"Gradient boosting (FULL), learning rate 0.08, 15 leaves, min leaf 25",4.335640195144663,4.484716031756182,-0.20807323182473048,False
+8,GBM-FULL#2,Gradient boosting (FULL),"Gradient boosting (FULL), learning rate 0.03, 15 leaves, min leaf 25",4.450484702832862,4.5181429761351035,-0.2533027202279128,False
+8,GBM-FULL#3,Gradient boosting (FULL),"Gradient boosting (FULL), learning rate 0.03, 15 leaves, min leaf 60",4.529968841522126,4.654890616209684,-0.25350786641361966,False
+8,GBM-FULL#1,Gradient boosting (FULL),"Gradient boosting (FULL), learning rate 0.03, 7 leaves, min leaf 60",4.566577715639906,4.674900925939847,-0.2746940767080892,False
+8,GBM-FULL#7,Gradient boosting (FULL),"Gradient boosting (FULL), learning rate 0.08, 15 leaves, min leaf 60",4.515730537527874,4.7542784514200545,-0.31294788754458636,False
+8,GBM-FULL#0,Gradient boosting (FULL),"Gradient boosting (FULL), learning rate 0.03, 7 leaves, min leaf 25",4.61578273313292,4.787807789789023,-0.35068836222087785,False
+8,GBM-FULL#4,Gradient boosting (FULL),"Gradient boosting (FULL), learning rate 0.08, 7 leaves, min leaf 25",4.590240864759572,4.879034029833541,-0.4057951121460952,False
+8,Seasonal naive,Baseline,Seasonal naive,4.427751196172249,7.119024992988123,-0.6650875407717516,False
+8,Moving average (4 wk),Baseline,Moving average (4 wk),5.200239234449761,9.25317494465146,-0.8335839907758142,False
+8,Persistence,Baseline,Persistence,5.371650717703349,11.185112461552194,-0.9455813161875946,False

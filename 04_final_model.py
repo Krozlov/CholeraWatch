@@ -1,4 +1,4 @@
-# Step 4 - strict hold-out evaluation of the final model, overfitting checks, and live forecast.
+# Step 4 - final test: the model chosen in step 3 is fitted on 1996-2018, frozen and scored once on 2019-2024, plus overfitting checks and live forecast.
 import json
 import time
 import warnings
@@ -13,7 +13,8 @@ import config as C
 from cholerawatch.backtest import split, outbreak_threshold
 from cholerawatch.features import FEATURE_GROUPS
 from cholerawatch.metrics import point_metrics, interval_metrics, outbreak_metrics, diebold_mariano
-from cholerawatch.models import (PoissonGLM, GBM, ArimaFourier, Persistence, SeasonalNaive,
+from cholerawatch.candidates import CANDIDATES
+from cholerawatch.models import (PoissonGLM, ArimaFourier, Persistence, SeasonalNaive,
                                  estimate_nb_alpha, nb_interval, nb_exceed_prob)
 
 warnings.filterwarnings("ignore")
@@ -26,14 +27,7 @@ base = pd.read_csv(C.PROCESSED / "weekly_base.csv", parse_dates=["week_start"])
 feats_by_h = {h: pd.read_csv(C.PROCESSED / f"features_h{h}.csv", parse_dates=["origin", "target_date"])
               for h in C.HORIZONS}
 
-# ----- candidate configurations
-GRID = [dict(learning_rate=lr, max_leaf_nodes=ln, min_samples_leaf=ms, max_iter=250)
-        for lr in (0.03, 0.08) for ln in (7, 15) for ms in (25, 60)]
-CANDIDATES = {f"GLM(alpha={a})": (lambda a=a: PoissonGLM(alpha=a)) for a in (1e-4, 1e-2, 1e-1)}
-for grp in ("AR", "FULL"):
-    for i, p in enumerate(GRID):
-        CANDIDATES[f"GBM-{grp}#{i}"] = (lambda grp=grp, p=p: GBM(grp, **p))
-
+CHOSEN = json.load(open(C.RESULTS / "selection" / "chosen_models.json"))
 _arima_cache = {}
 
 
@@ -43,51 +37,18 @@ def arima_fit(end):
     return _arima_cache[end]
 
 
-def oof(make, feats, years):
-    # Out-of-fold predictions: each year predicted by a model trained on earlier targets.
-    parts = []
-    for Y in years:
-        tr, va = split(feats, pd.Timestamp(Y, 1, 1), pd.Timestamp(Y + 1, 1, 1))
-        parts.append(va.assign(mu=make().fit(tr).predict(va), year=Y))
-    return pd.concat(parts)
-
-
-def oof_arima(feats, h, years):
-    parts = []
-    for Y in years:
-        tr, va = split(feats, pd.Timestamp(Y, 1, 1), pd.Timestamp(Y + 1, 1, 1))
-        a = arima_fit(tr["target_date"].max())
-        parts.append(va.assign(mu=a.forecast_origins(base, h).reindex(va["origin"]).to_numpy(), year=Y))
-    return pd.concat(parts)
-
-
-def score(df):
-    return {"MAE": float((df.mu - df.y).abs().mean()),
-            "PoissonDev": point_metrics(df.y, np.clip(df.mu, .05, None))["PoissonDev"]}
-
-
 t0 = time.time()
-summary, live, selection_log, test_preds, lc_rows, imp_rows = {}, [], [], [], [], []
+summary, live, test_preds, lc_rows, imp_rows = {}, [], [], [], []
 
 for h in C.HORIZONS:
     feats = feats_by_h[h]
-    # ----- 1. model selection on inner CV (targets <= 2018 only)
-    cv = {name: oof(make, feats, C.TUNING_VALID_YEARS) for name, make in CANDIDATES.items()}
-    cv["ARIMA"] = oof_arima(feats, h, C.TUNING_VALID_YEARS)
-    cvs = {k: score(v) for k, v in cv.items()}
-    best_glm = min((k for k in cvs if k.startswith("GLM")), key=lambda k: cvs[k]["PoissonDev"])
-    best_gbm = min((k for k in cvs if k.startswith("GBM")), key=lambda k: cvs[k]["PoissonDev"])
-    ens = cv[best_glm][["origin", "y"]].copy()
-    ens["mu"] = (cv[best_glm]["mu"].to_numpy() + cv[best_gbm]["mu"].to_numpy() + cv["ARIMA"]["mu"].to_numpy()) / 3
-    cvs["ENSEMBLE"] = score(ens)
-    finalists = {best_glm: cvs[best_glm], best_gbm: cvs[best_gbm], "ARIMA": cvs["ARIMA"], "ENSEMBLE": cvs["ENSEMBLE"]}
-    chosen = min(finalists, key=lambda k: finalists[k]["PoissonDev"])
-    for k, v in sorted(cvs.items(), key=lambda kv: kv[1]["PoissonDev"]):
-        selection_log.append({"h": h, "config": k, **v, "chosen": k == chosen})
-    oof_final = ens if chosen == "ENSEMBLE" else cv[chosen]
-    alpha = estimate_nb_alpha(oof_final["y"], oof_final["mu"])        # dispersion from inner-CV errors
-    print(f"h={h}: best GLM {best_glm}, best GBM {best_gbm} -> chosen {chosen} (alpha={alpha:.3f}) "
-          f"[{time.time() - t0:.0f}s]")
+    # ----- 1. the model chosen in step 3 on 2011-2018 (nothing from 2019 onward was used)
+    sel = CHOSEN[f"h{h}"]
+    chosen, best_glm, best_gbm = sel["chosen"], sel["glm_config"], sel["gbm_config"]
+    if chosen not in ("ENSEMBLE", "ARIMA"):
+        chosen = "GLM" if chosen.startswith("GLM") else "GBM"
+    alpha = sel["alpha_validation"]        # dispersion from the 2011-2018 forecast errors of the chosen model
+    print(f"h={h}: chosen {sel['chosen_description']} (alpha={alpha:.3f}) [{time.time() - t0:.0f}s]")
 
     # ----- 2. fit on all targets <= 2018 and freeze
     tr, te = split(feats, HOLD)
@@ -99,8 +60,7 @@ for h in C.HORIZONS:
                  "ARIMA": ar.forecast_origins(base, h).reindex(df["origin"]).to_numpy()}
         if chosen == "ENSEMBLE":
             return np.clip(np.mean(list(parts.values()), axis=0), .05, None)
-        key = "GLM" if chosen.startswith("GLM") else "GBM" if chosen.startswith("GBM") else "ARIMA"
-        return np.clip(parts[key], .05, None)
+        return np.clip(parts[chosen], .05, None)
 
     joblib.dump({"h": h, "chosen": chosen, "glm": m_glm, "gbm": m_gbm, "arima_params": m_ar.res.params,
                  "alpha": alpha, "glm_config": best_glm, "gbm_config": best_gbm}, C.MODELS_DIR / f"final_h{h}.joblib")
@@ -109,9 +69,10 @@ for h in C.HORIZONS:
     mu_tr, mu_te = predict(tr), predict(te)
     thr_te = te["target_date"].dt.year.map(lambda Y: outbreak_threshold(base, Y)).to_numpy()
     sn_te = SeasonalNaive().predict(te)
-    res = {"chosen_model": chosen, "glm_config": best_glm, "gbm_config": best_gbm, "nb_alpha": alpha,
+    res = {"chosen_model": chosen, "chosen_config": sel["chosen"], "chosen_description": sel["chosen_description"],
+           "glm_config": best_glm, "gbm_config": best_gbm, "nb_alpha": alpha,
            "train_insample": point_metrics(tr["y"], mu_tr),
-           "inner_cv_2013_2018": point_metrics(oof_final["y"], np.clip(oof_final["mu"], .05, None)),
+           "validation_2011_2018": sel["validation_2011_2018"],
            "test_2019_2024": {**point_metrics(te["y"], mu_te, sn_te), **interval_metrics(te["y"], mu_te, alpha)}}
     ob, prob, event = outbreak_metrics(te["y"], mu_te, alpha, thr_te)
     res["test_outbreak"] = ob
@@ -208,7 +169,6 @@ for h in C.HORIZONS:
 # ----- save
 pred = pd.concat(test_preds, ignore_index=True)
 pred.to_csv(OUT / "test_predictions_2019_2024.csv", index=False)
-pd.DataFrame(selection_log).to_csv(OUT / "model_selection_inner_cv.csv", index=False)
 pd.DataFrame(lc_rows).to_csv(OUT / "learning_curve.csv", index=False)
 pd.DataFrame(imp_rows).to_csv(OUT / "feature_group_importance.csv", index=False)
 json.dump(summary, open(OUT / "final_metrics.json", "w"), indent=2, default=float)
@@ -253,13 +213,13 @@ ax.grid(axis="y", color="#e5e5e5", lw=0.8); ax.legend(frameon=False, fontsize=8)
 fig.tight_layout(); fig.savefig(C.FIGURES / "learning_curve.png", dpi=150); plt.close(fig)
 
 # ----- console report
-print("\n----- FINAL MODEL: strict hold-out (tuned on <=2018, frozen, scored on 2019-01 .. 2024-07)")
-hdr = f"{'horizon':>8} {'model':>10} {'trainMAE':>9} {'cvMAE':>7} {'testMAE':>8} {'testR2':>7} {'persistMAE':>10} {'DM p':>7} {'cov80':>6} {'cov90':>6} {'AUC':>6} {'BrierSS':>8}"
+print("\n----- FINAL MODEL: strict hold-out (chosen on 2011-2018, fitted on 1996-2018, frozen, scored on 2019-01 .. 2024-07)")
+hdr = f"{'horizon':>8} {'model':>10} {'trainMAE':>9} {'validMAE':>8} {'testMAE':>8} {'testR2':>7} {'persistMAE':>10} {'DM p':>7} {'cov80':>6} {'cov90':>6} {'AUC':>6} {'BrierSS':>8}"
 print(hdr)
 for h in C.HORIZONS:
     r = summary[f"h{h}"]
     t, ob, pb = r["test_2019_2024"], r["test_outbreak"], r["test_baselines"]["Persistence"]
-    print(f"{h:>6} wk {r['chosen_model'][:10]:>10} {r['train_insample']['MAE']:9.2f} {r['inner_cv_2013_2018']['MAE']:7.2f} "
+    print(f"{h:>6} wk {r['chosen_model'][:10]:>10} {r['train_insample']['MAE']:9.2f} {r['validation_2011_2018']['MAE']:8.2f} "
           f"{t['MAE']:8.2f} {t['R2']:7.3f} {pb['MAE']:10.2f} {pb['DM_p']:7.3f} {t['Cov80']:6.2f} {t['Cov90']:6.2f} "
           f"{ob['ROC_AUC']:6.3f} {ob['Brier_skill']:8.3f}")
 print("\nDeployment mode (same configuration, parameters re-estimated each January), 2019-2024:")
@@ -268,7 +228,7 @@ for h in C.HORIZONS:
     d = summary[f"h{h}"]["test_2019_2024_annual_refit"]
     print(f"{h:>6} wk {d['MAE']:8.2f} {d['R2']:7.3f} {d['vs_persistence_DM_p']:16.3f} {d['Cov80']:6.2f} {d['Cov90']:6.2f} "
           f"{d['outbreak']['ROC_AUC']:6.3f} {d['outbreak']['Brier_skill']:8.3f}")
-print("\nFrozen test MAE of every finalist (transparency only - selection used inner CV):")
+print("\nFrozen test MAE of the best setting of each model type (transparency only, selection used 2011-2018):")
 for h in C.HORIZONS:
     f = summary[f"h{h}"]["finalists_frozen_test_not_used_for_selection"]
     print(f"  {h} wk: " + ", ".join(f"{k} {v['MAE']:.2f}" for k, v in f.items()))

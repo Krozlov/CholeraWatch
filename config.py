@@ -36,12 +36,11 @@ RAW_WORLDBANK = RAW / "worldbank" / "worldbank_projects_bgd.json"
 # Forecast horizons in weeks (direct strategy: one model per horizon)
 HORIZONS = [1, 2, 4, 8]
 
-# Rolling-origin benchmark: each test year is forecast by models trained only on earlier targets
-BENCHMARK_TEST_YEARS = list(range(2011, 2025))
+# Model selection: rolling origin over these years, each year forecast by models trained only on earlier weeks
+VALID_YEARS = list(range(2011, 2019))
 
-# Final strict hold-out: tuned and fitted on targets up to 2018, then frozen and scored on 2019 onward
+# Final strict hold-out: the chosen model is fitted on targets up to 2018, frozen and scored once on 2019 onward
 HOLDOUT_START = "2019-01-01"
-TUNING_VALID_YEARS = list(range(2013, 2019))   # inner CV years inside the training period
 
 # COVID-19 disruption to hospital attendance (April 2020 - December 2021)
 COVID_START, COVID_END = "2020-04-01", "2021-12-31"

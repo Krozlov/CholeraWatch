@@ -10,8 +10,8 @@ from cholerawatch.features import make_features
 from cholerawatch.metrics import point_metrics, diebold_mariano
 from cholerawatch.models import PoissonGLM, GBM, ArimaFourier
 
-warnings.filterwarnings("ignore")
 from statsmodels.tsa.statespace.sarimax import SARIMAX
+warnings.filterwarnings("ignore")   # after the statsmodels import, which sets its own warning filter
 
 OUT = C.RESULTS / "monthly_comparison"
 OUT.mkdir(parents=True, exist_ok=True)

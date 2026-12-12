@@ -11,34 +11,34 @@ Cases peak twice a year, before the monsoon (April, mean 16.0 cases a week) and 
 ## 3. Models and evaluation
 Models: persistence (this week's count), seasonal naive (same week last year), a 4-week moving average, a Poisson GLM on case history and season, gradient boosting with Poisson loss (cases only, + weather, + river flow, and all data), ARIMA(1,1,1) with yearly Fourier terms, and an equal-weight ensemble of the GLM, gradient boosting and ARIMA. Each predicts a mean count; a negative binomial distribution turns it into prediction intervals and the probability of an outbreak week. Every forecast uses only data available at the time (automated leakage tests).
 
-## 4. Model comparison, 2011-2024
-Rolling-origin benchmark: each test year is forecast by models re-fitted on earlier years only. Error is the mean absolute error (MAE) in cases per week; p compares with persistence (Diebold-Mariano test).
-- 1 week(s) ahead: ensemble MAE 2.66, R-squared 0.656, persistence 2.84, seasonal naive 5.34 (p vs persistence 0.0057).
-- 2 week(s) ahead: ensemble MAE 3.13, R-squared 0.519, persistence 3.44, seasonal naive 5.34 (p vs persistence 0.0076).
-- 4 week(s) ahead: ensemble MAE 3.72, R-squared 0.296, persistence 4.42, seasonal naive 5.34 (p vs persistence 0.0043).
-- 8 week(s) ahead: ensemble MAE 4.1, R-squared 0.146, persistence 5.56, seasonal naive 5.34 (p vs persistence 0.0058).
-The ensemble was the most accurate model at every horizon. Accuracy falls quickly with horizon: beyond 2 weeks the forecast is close to the usual seasonal level.
+## 4. Model selection, 2011-2018
+Every candidate (simple baselines, Poisson GLM with 3 settings, gradient boosting with 4 input sets and 8 settings each, ARIMA and the ensemble) forecast each year 2011-2018 from a model re-fitted on earlier years only. The candidate with the lowest Poisson deviance was chosen for each horizon. The baselines are reported for comparison and never chosen. Error is the mean absolute error (MAE) in cases per week; p compares with persistence (Diebold-Mariano test).
+- 1 week(s) ahead: ensemble MAE 2.5, R-squared 0.607, persistence 2.75, seasonal naive 4.43 (p vs persistence 0.0002).
+- 2 week(s) ahead: ensemble MAE 2.93, R-squared 0.48, persistence 3.36, seasonal naive 4.43 (p vs persistence 0.0006).
+- 4 week(s) ahead: ensemble MAE 3.41, R-squared 0.299, persistence 4.33, seasonal naive 4.43 (p vs persistence 0.0002).
+- 8 week(s) ahead: ensemble MAE 3.59, R-squared 0.235, persistence 5.37, seasonal naive 4.43 (p vs persistence 0.0004).
+Chosen models: 1 week(s) ahead Ensemble (Poisson GLM + gradient boosting + ARIMA), 2 week(s) ahead Ensemble (Poisson GLM + gradient boosting + ARIMA), 4 week(s) ahead Ensemble (Poisson GLM + gradient boosting + ARIMA), 8 week(s) ahead ARIMA(1,1,1) with yearly Fourier terms. The ensemble, ARIMA and the GLM were close; all clearly beat persistence. Accuracy falls quickly with horizon: beyond 2 weeks the forecast is close to the usual seasonal level.
 
 ## 5. Strict hold-out test, 2019-2024 (overfitting check)
-Model choice and settings were tuned on data up to 2018 only (inner cross-validation on 2013-2018), then the model was frozen and scored once on every week from January 2019 to July 2024.
-- 1 week(s) ahead, Ensemble (Poisson GLM + gradient boosting + ARIMA): training MAE 2.66, test MAE 2.94, test R-squared 0.668, 80% interval coverage 79%, outbreak AUC 0.958; persistence MAE 2.98.
-- 2 week(s) ahead, ARIMA(1,1,1) with yearly Fourier terms: training MAE 3.87, test MAE 3.65, test R-squared 0.425, 80% interval coverage 74%, outbreak AUC 0.912; persistence MAE 3.56.
-- 4 week(s) ahead, ARIMA(1,1,1) with yearly Fourier terms: training MAE 4.5, test MAE 4.49, test R-squared 0.13, 80% interval coverage 74%, outbreak AUC 0.862; persistence MAE 4.54.
+The chosen model was re-fitted on all data from 1996 to 2018, frozen and scored once on every week from January 2019 to July 2024. Nothing from 2019 onward was used for any choice.
+- 1 week(s) ahead, Ensemble (Poisson GLM + gradient boosting + ARIMA): training MAE 2.87, test MAE 2.89, test R-squared 0.684, 80% interval coverage 78%, outbreak AUC 0.96; persistence MAE 2.98.
+- 2 week(s) ahead, Ensemble (Poisson GLM + gradient boosting + ARIMA): training MAE 3.18, test MAE 3.48, test R-squared 0.52, 80% interval coverage 76%, outbreak AUC 0.917; persistence MAE 3.56.
+- 4 week(s) ahead, Ensemble (Poisson GLM + gradient boosting + ARIMA): training MAE 3.59, test MAE 4.18, test R-squared 0.273, 80% interval coverage 74%, outbreak AUC 0.886; persistence MAE 4.54.
 - 8 week(s) ahead, ARIMA(1,1,1) with yearly Fourier terms: training MAE 4.81, test MAE 5.1, test R-squared -0.131, 80% interval coverage 67%, outbreak AUC 0.817; persistence MAE 5.84.
-Training and test errors are close, so the model did not overfit. On 2019-2024 alone the gain over persistence is small and not significant; the 14-year benchmark is the stronger evidence.
+Training and test errors are close, so the model did not overfit. On 2019-2024 alone the gain over persistence is small and not significant; the 2011-2018 comparison, where it is significant, is the stronger evidence.
 
 ## 6. How an outbreak week is defined and how the alarm works
 An outbreak week is a week whose confirmed count is above the 90th percentile of all weekly counts in the five previous calendar years (for 2024 that line is 14 cases). It uses only past years. The model gives the probability that next week's count will be above that line. The alarm turns on when the probability reaches the alarm line. Because a missed outbreak costs more than a false alarm, the alarm line was chosen automatically on 2011-2018 forecasts as the highest line that still catches at least 80% of outbreak weeks, then applied unchanged to 2019-2024.
-- 1 week(s) ahead, alarm line 18%: caught 25 of 32 outbreak weeks, missed 7, 20 false alarms (3.6 per year).
-- 2 week(s) ahead, alarm line 16%: caught 25 of 32 outbreak weeks, missed 7, 35 false alarms (6.3 per year).
-- 4 week(s) ahead, alarm line 8%: caught 27 of 32 outbreak weeks, missed 5, 73 false alarms (13.0 per year).
-- 8 week(s) ahead, alarm line 10%: caught 26 of 32 outbreak weeks, missed 6, 79 false alarms (14.1 per year).
+- 1 week(s) ahead, alarm line 23%: caught 23 of 32 outbreak weeks, missed 9, 16 false alarms (2.9 per year).
+- 2 week(s) ahead, alarm line 12%: caught 23 of 32 outbreak weeks, missed 9, 37 false alarms (6.6 per year).
+- 4 week(s) ahead, alarm line 6%: caught 27 of 32 outbreak weeks, missed 5, 76 false alarms (13.6 per year).
+- 8 week(s) ahead, alarm line 10%: caught 26 of 32 outbreak weeks, missed 6, 80 false alarms (14.3 per year).
 
 ## 7. Early-warning systems compared, one week ahead, 2019-2024
 The test period has 32 outbreak weeks in 10 separate outbreaks. TP = outbreak weeks caught, FN = missed, FP = false alarms, TN = correct quiet weeks.
 - 1. Simple rule (this week above the line): TP 22, FN 10, FP 10, TN 249; warned before 0 of 10 outbreak starts; 1.8 false-alarm weeks per year.
-- 2. Main model (line 18%): TP 25, FN 7, FP 20, TN 239; warned before 3 of 10 outbreak starts; 3.6 false-alarm weeks per year.
-- Main model, default 50% line: TP 20, FN 12, FP 4, TN 255; warned before 1 of 10 outbreak starts; 0.7 false-alarm weeks per year.
+- 2. Main model (line 23%): TP 23, FN 9, FP 16, TN 243; warned before 1 of 10 outbreak starts; 2.9 false-alarm weeks per year.
+- Main model, default 50% line: TP 20, FN 12, FP 5, TN 254; warned before 1 of 10 outbreak starts; 0.9 false-alarm weeks per year.
 - 3. Onset model only (5% false-alarm line): TP 4, FN 28, FP 12, TN 247; warned before 4 of 10 outbreak starts; 2.1 false-alarm weeks per year.
 - Onset model only (10% false-alarm line): TP 5, FN 27, FP 25, TN 234; warned before 5 of 10 outbreak starts; 4.5 false-alarm weeks per year.
 - 4. Combined: onset (5%) + main model: TP 26, FN 6, FP 20, TN 239; warned before 4 of 10 outbreak starts; 3.6 false-alarm weeks per year.
@@ -54,7 +54,7 @@ Negative binomial regression of weekly cases on each exposure at lags of 0-8 wee
 - Temperature at lag 0 week(s): rate ratio 1.176 (95% CI 1.074-1.288) per SD (3.96).
 Not significant at any lag after correction: ENSO (Nino 3.4), Flood week (top 10% discharge anomaly), Humidity, River discharge anomaly.
 
-Adding climate data to the one-week forecast changed MAE by weather +0.4% (p = 0.7856); hydro +0.9% (p = 0.4501); weather+hydro+ENSO/IOD+serotype +3.1% (p = 0.056).
+Adding climate data to the one-week forecast changed MAE by weather -0.6% (p = 0.7182); hydro -0.0% (p = 0.9949); weather+hydro+ENSO/IOD+serotype +1.2% (p = 0.4848).
 Adding climate data to the outbreak-start model changed AUC by + weather -0.009; + flood -0.013; + ENSO/IOD -0.005; + all climate -0.041.
 So rainfall and temperature are linked to cholera, but weather, river flow and El Nino did not improve forecasts or early warning: recent case counts already carry their effect.
 
@@ -62,7 +62,7 @@ So rainfall and temperature are linked to cholera, but weather, river flow and E
 For next month's total, summing the weekly forecasts gave MAE 15.1 and R-squared 0.46; a monthly seasonal SARIMA gave MAE 15.9 and R-squared 0.39 (2001-2024). Weekly modelling mainly helps at weekly resolution, which is what early warning needs.
 
 ## 10. Latest forecast
-The case data end with the week starting 2024-07-29. For the week of 2024-08-05 the model expected about 1.43 cases (80% interval 0-3), and the recommended alarm was off. This is not a forecast for today: Bangladesh does not publish current weekly cholera counts.
+The case data end with the week starting 2024-07-29. For the week of 2024-08-05 the model expected about 1.44 cases (80% interval 0-3), and the recommended alarm was off. This is not a forecast for today: Bangladesh does not publish current weekly cholera counts.
 
 ## 11. Limitations
 - One hospital (Dhaka) and a 2% patient sample; not national counts.

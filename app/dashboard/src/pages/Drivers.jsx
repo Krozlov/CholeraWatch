@@ -52,12 +52,14 @@ export default function Drivers() {
   const exposures = [...new Set((f.associations || []).map((a) => a.exposure))];
   const nSig = (f.associations || []).filter((a) => a.p_corrected < 0.05).length;
   const mainModel = (f.final_test || []).find((r) => r.horizon_weeks === 1)?.model.replace(/^Ensemble \((.*)\)$/, 'ensemble: $1') || 'ensemble';
+  const line1 = (f.alarm || []).find((r) => r.horizon_weeks === 1)?.alarm_line;
+  const lineTxt = line1 != null ? `${Math.round(line1 * 100)}%` : 'lowered';
   const WARNING_ROWS = [
     ['1. Simple rule', 'Simple rule (no model: alarm if this week is already above the line)'],
     ['Main model, default 50% line', `Main model (${mainModel}), default 50% alarm line`],
-    ['2. Main model', `Main model (${mainModel}), 18% alarm line`],
+    ['2. Main model', `Main model (${mainModel}), ${lineTxt} alarm line`],
     ['3. Onset model only', 'Onset model only (logistic regression), 5% false-alarm line'],
-    ['4. Combined', 'Combined: onset model (logistic regression, 5%) + main model (ensemble, 18%)'],
+    ['4. Combined', `Combined: onset model (logistic regression, 5%) + main model (ensemble, ${lineTxt})`],
   ];
   const methods = WARNING_ROWS.map(([key, label]) => {
     const m = (f.warning_methods || []).find((x) => x.method.startsWith(key));
@@ -75,10 +77,10 @@ export default function Drivers() {
 
       <div className="card" style={{ marginBottom: '1.5rem' }}>
         <h3 style={{ marginBottom: '0.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <Trophy size={18} color="var(--warning)" /> Model comparison, 2011-2024
+          <Trophy size={18} color="var(--warning)" /> Model selection, 2011-2018
         </h3>
         <p className="muted small" style={{ marginBottom: '1rem' }}>
-          Mean absolute error (cases/week) of forecasts made without future data, refitted every year. p = Diebold-Mariano test against persistence. Best per column in bold.
+          Mean absolute error (cases/week) of forecasts made without future data, refitted every year, best setting of each model. The final model was picked here and then tested once on 2019-2024. p = Diebold-Mariano test against persistence. Best per column in bold.
         </p>
         <div className="table-container">
           <table>
@@ -168,7 +170,7 @@ export default function Drivers() {
             </table>
           </div>
           <p className="muted small" style={{ marginTop: '0.75rem' }}>
-            The default 50% line misses more outbreak weeks; the 18% line was chosen on 2011-2018 to catch at least 80% of them. Outbreak starts are the hardest part; most are still not warned in advance. Source: {f.sources.warning_methods}
+            The default 50% line misses more outbreak weeks; the {lineTxt} line was chosen on 2011-2018 to catch at least 80% of them. Outbreak starts are the hardest part; most are still not warned in advance. Source: {f.sources.warning_methods}
           </p>
         </div>
       )}

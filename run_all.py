@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 STEPS = ["01_preprocess.py", "02_build_dataset.py", "tests/test_no_leakage.py",
-         "03_benchmark.py", "04_final_model.py", "05_monthly_comparison.py", "06_alarm_threshold.py",
+         "03_model_selection.py", "04_final_model.py", "05_monthly_comparison.py", "06_alarm_threshold.py",
          "07_climate_flood_analysis.py", "08_warning_comparison.py"]
 ENV = {**os.environ, "PYTHONWARNINGS": "ignore"}  # hide library warnings so the console shows only results
 for s in STEPS:

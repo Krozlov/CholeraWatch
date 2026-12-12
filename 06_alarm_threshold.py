@@ -14,14 +14,13 @@ OUT.mkdir(parents=True, exist_ok=True)
 TARGET_SENSITIVITY = 0.80
 COST_MISS = 5.0
 GRID = np.round(np.arange(0.01, 0.991, 0.01), 2)
-VALID_YEARS = range(2011, 2019)
+VALID_YEARS = C.VALID_YEARS
 N_BOOT = 1000
 rng = np.random.default_rng(C.SEED)
 INK, MUTED, BLUE, ORANGE, GREEN = "#191919", "#666666", "#257de0", "#f47230", "#008a17"
 
-final = json.load(open(C.RESULTS / "final" / "final_metrics.json"))
-FAMILY = {"ENSEMBLE": "Ensemble (GLM + GBM-full + ARIMA)", "ARIMA": "ARIMA(1,1,1) + Fourier"}
-bench = pd.read_csv(C.RESULTS / "benchmark" / "predictions.csv")
+chosen = json.load(open(C.RESULTS / "selection" / "chosen_models.json"))
+valid = pd.read_csv(C.RESULTS / "selection" / "validation_predictions.csv")
 test_all = pd.read_csv(C.RESULTS / "final" / "test_predictions_2019_2024.csv")
 
 
@@ -68,8 +67,8 @@ def choose(p, ev):
 
 summary, rows, alarm_rule = {}, [], {}
 for h in C.HORIZONS:
-    fam = FAMILY[final[f"h{h}"]["chosen_model"]]
-    v = bench[(bench.model == fam) & (bench.h == h) & (bench.year.isin(VALID_YEARS))].copy()
+    fam = chosen[f"h{h}"]["chosen_description"]
+    v = valid[(valid.config == chosen[f"h{h}"]["chosen"]) & (valid.h == h) & (valid.year.isin(VALID_YEARS))].copy()
     v["p"] = nb_exceed_prob(v["mu"].to_numpy(), v["alpha"].to_numpy(), v["threshold"].to_numpy())
     v["ev"] = (v["y"] > v["threshold"]).astype(int)
     t = test_all[test_all.h == h].copy()

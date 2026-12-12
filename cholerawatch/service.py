@@ -16,16 +16,16 @@ TEST_PREDICTIONS = FINAL / "test_predictions_2019_2024.csv"
 FINAL_METRICS = FINAL / "final_metrics.json"
 ALARM_RULE = C.RESULTS / "alarm_threshold" / "alarm_rule.json"
 ALARM_TABLE = C.RESULTS / "alarm_threshold" / "alarm_rules_validation_and_test.csv"
-BENCHMARK = C.RESULTS / "benchmark" / "metrics_overall.csv"
-SIGNIFICANCE = C.RESULTS / "benchmark" / "significance.csv"
-CLIMATE_VALUE = C.RESULTS / "benchmark" / "climate_value.csv"
+BENCHMARK = C.RESULTS / "selection" / "metrics_overall.csv"
+SIGNIFICANCE = C.RESULTS / "selection" / "significance.csv"
+CLIMATE_VALUE = C.RESULTS / "selection" / "climate_value.csv"
 WARNING_METHODS = C.RESULTS / "warning_comparison" / "warning_methods_2019_2024.csv"
 ALARM_LOG = C.RESULTS / "warning_comparison" / "weekly_alarm_log_2019_2024.csv"
 ASSOCIATIONS = C.RESULTS / "climate_flood" / "associations_weekly.csv"
 ONSET_RESULTS = C.RESULTS / "climate_flood" / "onset_warning_results.csv"
 COMBINED_METHOD = "4. Combined: onset (5%) + main model"
 MODEL_NAMES = {"ENSEMBLE": "Ensemble (Poisson GLM + gradient boosting + ARIMA)",
-               "ARIMA": "ARIMA(1,1,1) with yearly Fourier terms"}
+               "ARIMA": "ARIMA(1,1,1) with yearly Fourier terms", "GLM": "Poisson GLM", "GBM": "Gradient boosting"}
 
 
 class WeeklyDataMissing(RuntimeError):

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-12T15:18:29",
+  "generated": "2026-12-12T17:08:25",
   "note": "Counts are icddr,b Dhaka Hospital surveillance cases (2% systematic sample), not population totals.",
   "forecasts": [
     {
@@ -7,7 +7,7 @@
       "horizon_weeks": 1,
       "target_week": "2024-08-05",
       "model": "ENSEMBLE",
-      "expected_cases": 1.43,
+      "expected_cases": 1.44,
       "interval80": [
         0,
         3
@@ -18,7 +18,7 @@
       ],
       "above_normal_threshold": 14.0,
       "p_above_normal": 0.0,
-      "alarm_line": 0.17,
+      "alarm_line": 0.23,
       "alarm": false,
       "current_week_cases": 0,
       "current_week_above_line": false,
@@ -31,38 +31,38 @@
       "origin_week": "2024-07-29",
       "horizon_weeks": 2,
       "target_week": "2024-08-12",
-      "model": "ARIMA",
-      "expected_cases": 1.95,
+      "model": "ENSEMBLE",
+      "expected_cases": 2.39,
       "interval80": [
-        0,
-        4
-      ],
-      "interval90": [
         0,
         5
       ],
+      "interval90": [
+        0,
+        6
+      ],
       "above_normal_threshold": 14.0,
       "p_above_normal": 0.0,
-      "alarm_line": 0.16,
+      "alarm_line": 0.12,
       "alarm": false
     },
     {
       "origin_week": "2024-07-29",
       "horizon_weeks": 4,
       "target_week": "2024-08-26",
-      "model": "ARIMA",
-      "expected_cases": 2.99,
+      "model": "ENSEMBLE",
+      "expected_cases": 4.19,
       "interval80": [
-        0,
-        6
+        1,
+        8
       ],
       "interval90": [
         0,
-        8
+        10
       ],
       "above_normal_threshold": 14.0,
-      "p_above_normal": 0.001,
-      "alarm_line": 0.08,
+      "p_above_normal": 0.006,
+      "alarm_line": 0.06,
       "alarm": false
     },
     {

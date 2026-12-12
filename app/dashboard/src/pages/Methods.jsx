@@ -35,7 +35,7 @@ export default function Methods() {
         <div className="card">
           <div className="kpi-title">Validation</div>
           <div className="kpi-value">Hold-out 2019-2024</div>
-          <div className="kpi-sub">Tuned on data to 2018 only, plus a rolling-origin benchmark 2011-2024; no shuffling</div>
+          <div className="kpi-sub">Model chosen on 2011-2018 (rolling origin), then frozen and tested once; no shuffling</div>
         </div>
         <div className="card">
           <div className="kpi-title">Server</div>

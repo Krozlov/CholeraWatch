@@ -63,9 +63,12 @@ def main() -> None:
         "prediction intervals and the probability of an outbreak week. Every forecast uses only data available at "
         "the time (automated leakage tests).",
         "",
-        "## 4. Model comparison, 2011-2024",
-        "Rolling-origin benchmark: each test year is forecast by models re-fitted on earlier years only. Error is "
-        "the mean absolute error (MAE) in cases per week; p compares with persistence (Diebold-Mariano test).",
+        "## 4. Model selection, 2011-2018",
+        "Every candidate (simple baselines, Poisson GLM with 3 settings, gradient boosting with 4 input sets and "
+        "8 settings each, ARIMA and the ensemble) forecast each year 2011-2018 from a model re-fitted on earlier "
+        "years only. The candidate with the lowest Poisson deviance was chosen for each horizon. The baselines are "
+        "reported for comparison and never chosen. Error is the mean absolute error (MAE) in cases per week; p "
+        "compares with persistence (Diebold-Mariano test).",
     ]
     ens = [r for r in f["benchmark"] if r["model"].startswith("Ensemble")]
     per = {r["horizon_weeks"]: r["mae"] for r in f["benchmark"] if r["model"] == "Persistence"}
@@ -73,19 +76,21 @@ def main() -> None:
     L += [f"- {r['horizon_weeks']} week(s) ahead: ensemble MAE {r['mae']}, R-squared {r['r2']}, persistence "
           f"{per[r['horizon_weeks']]}, seasonal naive {sn[r['horizon_weeks']]} (p vs persistence {r['p_vs_persistence']})."
           for r in ens]
-    L += ["The ensemble was the most accurate model at every horizon. Accuracy falls quickly with horizon: "
-          "beyond 2 weeks the forecast is close to the usual seasonal level.", ""]
+    L += ["Chosen models: " + ", ".join(f"{r['horizon_weeks']} week(s) ahead {r['model']}" for r in f["final_test"]) + ". "
+          "The ensemble, ARIMA and the GLM were close; all clearly beat persistence. Accuracy falls quickly with "
+          "horizon: beyond 2 weeks the forecast is close to the usual seasonal level.", ""]
 
     L += ["## 5. Strict hold-out test, 2019-2024 (overfitting check)",
-          "Model choice and settings were tuned on data up to 2018 only (inner cross-validation on 2013-2018), "
-          "then the model was frozen and scored once on every week from January 2019 to July 2024."]
+          "The chosen model was re-fitted on all data from 1996 to 2018, frozen and scored once on every week from "
+          "January 2019 to July 2024. Nothing from 2019 onward was used for any choice."]
     for r in f["final_test"]:
         k = f"h{r['horizon_weeks']}"
         L.append(f"- {r['horizon_weeks']} week(s) ahead, {r['model']}: training MAE {r['mae_train']}, test MAE "
                  f"{r['mae_test']}, test R-squared {r['r2_test']}, 80% interval coverage {pct(r['coverage80'])}, "
                  f"outbreak AUC {r['outbreak_auc']}; persistence MAE {round(fm[k]['test_baselines']['Persistence']['MAE'], 2)}.")
     L += ["Training and test errors are close, so the model did not overfit. On 2019-2024 alone the gain over "
-          "persistence is small and not significant; the 14-year benchmark is the stronger evidence.", ""]
+          "persistence is small and not significant; the 2011-2018 comparison, where it is significant, is the "
+          "stronger evidence.", ""]
 
     L += ["## 6. How an outbreak week is defined and how the alarm works",
           "An outbreak week is a week whose confirmed count is above the 90th percentile of all weekly counts in "
