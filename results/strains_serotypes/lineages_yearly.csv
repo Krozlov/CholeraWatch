@@ -1,0 +1,22 @@
+year,cases,lineages,props,label1,label2,n_lineages,diversity,multi,added
+2004,607,"BD-1,BD-1.1,BD-2","33,33,33",multi types,Unknown,3,1.0986122886681096,True,False
+2005,684,"BD-1,BD-2","50,50",multi types,Lineage_dropped,2,0.6931471805599453,True,False
+2006,617,"BD-1,BD-2","66,33",multi types,Changed_propotion,2,0.6365141682948128,True,False
+2007,632,"BD-1,BD-1.1,BD-2","70,24,6",multi types,Lineage_added,3,0.7609850291163499,True,True
+2008,389,"BD-1.1,BD-2","82,18",single dominant ,Lineage_dropped,2,0.4713934868100942,False,False
+2009,599,"BD-1.1,BD-2","7,93",single dominant ,Changed_propotion,2,0.25363894692169137,False,False
+2010,514,"BD-1.1,BD-2","86,14",single dominant ,Changed_propotion,2,0.40496348506393853,False,False
+2011,250,"BD-1.1,BD-2","56,44",multi types,Changed_propotion,2,0.6859298002523728,True,False
+2012,331,"BD-1.1,BD-2","47,53",multi types,Same,2,0.6913460990017393,True,False
+2013,271,BD-2,100,single dominant ,Lineage_dropped,1,-0.0,False,False
+2014,278,"BD-1.1,BD-2","6,94",single dominant ,Same,2,0.22696752250060448,False,False
+2015,239,"BD-1.1,BD-2","11,89",single dominant ,Same,2,0.34651533691866615,False,False
+2016,153,"BD-1.2,BD-2","8,97",single dominant ,Same,2,0.2693651382692679,False,False
+2017,254,BD-2,100,single dominant ,Same,1,-0.0,False,False
+2018,366,"BD-1.2,BD-2","63,37",multi types,Lineage_added,2,0.6589556806830628,True,True
+2019,476,"BD-1.2a,BD-1.2b,BD-2","55,41,4",multi types,Lineage_added,3,0.8231206123166706,True,True
+2020,95,"BD-1.2a,BD-1.2b","86,14",single dominant ,Lineage_dropped,2,0.40496348506393853,False,False
+2021,174,"BD-1.2, BD-1.2a,BD-1.2b","1, 93,6",single dominant ,Same,3,0.28234708920188,False,False
+2022,562,"BD-1.2, BD-1.2a,BD-1.2b","12,35,52",multi types,Changed_propotion,3,0.9615770691667143,True,False
+2023,234,BD-1.2b,100,single dominant ,Lineage_dropped,1,-0.0,False,False
+2024,132,BD-1.2b,100,single dominant ,Same,1,-0.0,False,False

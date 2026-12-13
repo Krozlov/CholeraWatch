@@ -1,0 +1,4 @@
+# Distributed model selection (step 3 on Ray) and its benchmark; installed on the server by scripts/ngw_server.sh setup
+ray>=2.40
+psutil>=5.9
+threadpoolctl>=3.1

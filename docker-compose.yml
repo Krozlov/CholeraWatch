@@ -1,0 +1,101 @@
+# CholeraWatch as a small distributed system. Start:   docker compose up -d --build
+#
+#   lb       nginx load balancer, the only published port (127.0.0.1:8000, reached through the SSH tunnel)
+#   api      the FastAPI app + dashboard, replicated (API_REPLICAS, default 3); stateless, so any copy can answer
+#   indexer  one-shot job that builds the chatbot's vector index before the API starts
+#   updater  refreshes live weather, El Nino and river flow once a day into a shared volume
+#   ollama-bridge  forwards the containers' chat requests to the Ollama already running on the host
+#            (it listens only on 127.0.0.1:11434). It binds to this project's private bridge address, so
+#            nothing is exposed outside the server and no second copy of the model is needed.
+#   ollama   alternative: Qwen 2.5 in a GPU container (profile "gpu"; set OLLAMA_HOST=http://ollama:11434)
+#
+# Scale:    docker compose up -d --scale api=5
+# Crash test: docker exec cholerawatch-api-2 python -c "import os,signal; os.kill(1, signal.SIGTERM)"
+#             - that replica restarts by itself; the lb keeps serving (docker kill would count as a manual stop)
+# After changing the number of replicas: docker compose restart lb   (nginx looks the replicas up at start)
+x-app: &app
+  build: .
+  image: cholerawatch:latest
+  environment:
+    OLLAMA_HOST: ${OLLAMA_HOST:-http://${CW_GATEWAY:-172.31.250.1}:11434}
+    OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:14b}
+  networks: [cw]
+  volumes:
+    - live:/app/data/live
+    - chroma:/app/chroma_db
+    - hf-cache:/cache/huggingface
+
+name: cholerawatch
+
+services:
+  indexer:
+    <<: *app
+    command: ["python", "chatbot.py", "--build-index"]
+    restart: "no"
+    healthcheck:
+      disable: true   # a one-shot job, not a web server
+
+  api:
+    <<: *app
+    depends_on:
+      indexer:
+        condition: service_completed_successfully
+    deploy:
+      replicas: ${API_REPLICAS:-3}
+    restart: unless-stopped
+
+  ollama-bridge:
+    image: alpine/socat:latest
+    network_mode: host
+    command: ["TCP-LISTEN:11434,bind=${CW_GATEWAY:-172.31.250.1},fork,reuseaddr", "TCP:127.0.0.1:11434"]
+    restart: unless-stopped
+
+  lb:
+    image: nginx:1.27-alpine
+    networks: [cw]
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "127.0.0.1:${PORT:-8000}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  updater:
+    <<: *app
+    command: ["sh", "-c", "while true; do python scripts/update_live.py || echo 'update failed, retrying tomorrow'; sleep 86400; done"]
+    restart: unless-stopped
+    healthcheck:
+      disable: true   # runs the daily refresh, not a web server
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["gpu"]
+    networks: [cw]
+    volumes:
+      - ${OLLAMA_MODELS_DIR:-ollama}:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+networks:
+  cw:
+    # Fixed private subnet so the bridge address used by ollama-bridge is known in advance.
+    # On a shared server it must not overlap another Docker network: set CW_SUBNET and CW_GATEWAY
+    # (for example in .env, or before the command); OLLAMA_HOST and the bridge follow CW_GATEWAY.
+    ipam:
+      config:
+        - subnet: ${CW_SUBNET:-172.31.250.0/24}
+          gateway: ${CW_GATEWAY:-172.31.250.1}
+
+volumes:
+  live:
+  chroma:
+  hf-cache:
+  ollama:

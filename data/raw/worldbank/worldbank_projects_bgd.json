@@ -1,0 +1,502 @@
+[
+  {
+    "project_id": "P176429",
+    "name": "Chattogram Water Supply Improvement Project",
+    "status": "Active",
+    "approval_date": "2024-12-19T00:00:00Z",
+    "closing_date": "12/31/2030 12:00:00 AM",
+    "total_cost_usd": "280,000,000",
+    "sector": "",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P176429"
+  },
+  {
+    "project_id": "P180283",
+    "name": "Health, Nutrition and Population Sector Development Program",
+    "status": "Active",
+    "approval_date": "2024-12-19T00:00:00Z",
+    "closing_date": "6/30/2029 12:00:00 AM",
+    "total_cost_usd": "379,000,000",
+    "sector": "",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P180283"
+  },
+  {
+    "project_id": "P180439",
+    "name": "Second Bangladesh Green and Climate Resilient Development Credit",
+    "status": "Active",
+    "approval_date": "2024-12-19T00:00:00Z",
+    "closing_date": "1/15/2026 12:00:00 AM",
+    "total_cost_usd": "500,000,000",
+    "sector": "",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P180439"
+  },
+  {
+    "project_id": "P176812",
+    "name": "Bay Terminal Marine Infrastructure Development Project",
+    "status": "Active",
+    "approval_date": "2024-06-28T00:00:00Z",
+    "closing_date": "6/30/2031 12:00:00 AM",
+    "total_cost_usd": "650,000,000",
+    "sector": "",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P176812"
+  },
+  {
+    "project_id": "P178481",
+    "name": "Bangladesh Second Recovery and Resilience DPC",
+    "status": "Active",
+    "approval_date": "2024-06-21T00:00:00Z",
+    "closing_date": "6/30/2025 12:00:00 AM",
+    "total_cost_usd": "500,000,000",
+    "sector": "",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P178481"
+  },
+  {
+    "project_id": "P178985",
+    "name": "Bangladesh Resilient Urban and Territorial Development Project",
+    "status": "Active",
+    "approval_date": "2024-06-21T00:00:00Z",
+    "closing_date": "10/31/2030 12:00:00 AM",
+    "total_cost_usd": "400,000,000",
+    "sector": "",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P178985"
+  },
+  {
+    "project_id": "P501274",
+    "name": "Host and Rohingya Enhancement of Lives Project",
+    "status": "Active",
+    "approval_date": "2024-05-28T00:00:00Z",
+    "closing_date": "6/30/2028 12:00:00 AM",
+    "total_cost_usd": "0",
+    "sector": "",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P501274"
+  },
+  {
+    "project_id": "P500727",
+    "name": "Inclusive Services and Opportunities for Host Communities and Displaced Rohingya Population",
+    "status": "Active",
+    "approval_date": "2024-05-28T00:00:00Z",
+    "closing_date": "6/30/2028 12:00:00 AM",
+    "total_cost_usd": "192,500,000",
+    "sector": "",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P500727"
+  },
+  {
+    "project_id": "P178133",
+    "name": "Bangladesh Enhancing Investments and Benefits for Early Years (BEIBEY) Project",
+    "status": "Active",
+    "approval_date": "2023-10-31T00:00:00Z",
+    "closing_date": "10/31/2028 12:00:00 AM",
+    "total_cost_usd": "210,000,000",
+    "sector": "Social Protection",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P178133"
+  },
+  {
+    "project_id": "P178487",
+    "name": "Learning Acceleration in Secondary Education Operation",
+    "status": "Active",
+    "approval_date": "2023-09-22T00:00:00Z",
+    "closing_date": "12/31/2028 12:00:00 AM",
+    "total_cost_usd": "300,000,000",
+    "sector": "Secondary Education",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P178487"
+  },
+  {
+    "project_id": "P172499",
+    "name": "Jamuna River Sustainable Management Project 1",
+    "status": "Active",
+    "approval_date": "2023-09-19T00:00:00Z",
+    "closing_date": "12/31/2028 12:00:00 AM",
+    "total_cost_usd": "102,000,000",
+    "sector": "Other Water Supply, Sanitation and Waste Management",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P172499"
+  },
+  {
+    "project_id": "P171144",
+    "name": "Urban Health, Nutrition and Population Project",
+    "status": "Active",
+    "approval_date": "2023-08-30T00:00:00Z",
+    "closing_date": "12/31/2028 12:00:00 AM",
+    "total_cost_usd": "200,000,000",
+    "sector": "Public Administration - Health",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P171144"
+  },
+  {
+    "project_id": "P179009",
+    "name": "GAS SECTOR EFFICIENCY IMPROVEMENT AND CARBON ABATEMENT PROJECT",
+    "status": "Active",
+    "approval_date": "2023-07-27T00:00:00Z",
+    "closing_date": "12/31/2028 12:00:00 AM",
+    "total_cost_usd": "300,000,000",
+    "sector": "Oil and Gas",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P179009"
+  },
+  {
+    "project_id": "P178077",
+    "name": "Economic Acceleration and Resilience for NEET (EARN)",
+    "status": "Active",
+    "approval_date": "2023-06-29T00:00:00Z",
+    "closing_date": "12/31/2028 12:00:00 AM",
+    "total_cost_usd": "300,000,000",
+    "sector": "Workforce Development and Vocational Education",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P178077"
+  },
+  {
+    "project_id": "P176374",
+    "name": "Program on Agricultural and Rural Transformation for Nutrition, Entrepreneurship, and Resilience in Bangladesh(PARTNER)",
+    "status": "Active",
+    "approval_date": "2023-04-27T00:00:00Z",
+    "closing_date": "12/31/2028 12:00:00 AM",
+    "total_cost_usd": "500,000,000",
+    "sector": "Agricultural Extension, Research, and Other Support Activities",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P176374"
+  },
+  {
+    "project_id": "P178996",
+    "name": "Sustainable Microenterprise and Resilient Transformation (SMART)",
+    "status": "Active",
+    "approval_date": "2023-04-27T00:00:00Z",
+    "closing_date": "12/31/2028 12:00:00 AM",
+    "total_cost_usd": "250,000,000",
+    "sector": "Banking Institutions",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P178996"
+  },
+  {
+    "project_id": "P179079",
+    "name": "First Green and Climate Resilient Development Credit",
+    "status": "Closed",
+    "approval_date": "2023-04-27T00:00:00Z",
+    "closing_date": "6/30/2024 12:00:00 AM",
+    "total_cost_usd": "500,000,000",
+    "sector": "Other Public Administration",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P179079"
+  },
+  {
+    "project_id": "P172817",
+    "name": "Bangladesh Environmental Sustainability and Transformation Project",
+    "status": "Active",
+    "approval_date": "2022-12-01T00:00:00Z",
+    "closing_date": "12/31/2028 12:00:00 AM",
+    "total_cost_usd": "250,000,000",
+    "sector": "Other Public Administration",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P172817"
+  },
+  {
+    "project_id": "P173312",
+    "name": "Resilient Infrastructure for Adaptation and Vulnerability Reduction",
+    "status": "Active",
+    "approval_date": "2022-07-15T00:00:00Z",
+    "closing_date": "6/30/2028 12:00:00 AM",
+    "total_cost_usd": "500,000,000",
+    "sector": "Other Public Administration",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P173312"
+  },
+  {
+    "project_id": "P176549",
+    "name": "Accelerating Transport and Trade Connectivity in Eastern South Asia \u2013 Bangladesh Phase 1 Project",
+    "status": "Active",
+    "approval_date": "2022-06-28T00:00:00Z",
+    "closing_date": "6/30/2028 12:00:00 AM",
+    "total_cost_usd": "753,450,000",
+    "sector": "Public Administration - Transportation",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P176549"
+  },
+  {
+    "project_id": "P174892",
+    "name": "Bangladesh First Recovery and Resilience DPC",
+    "status": "Closed",
+    "approval_date": "2022-03-31T00:00:00Z",
+    "closing_date": "5/31/2023 12:00:00 AM",
+    "total_cost_usd": "250,000,000",
+    "sector": "Capital Markets",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P174892"
+  },
+  {
+    "project_id": "P173019",
+    "name": "Bangladesh Road Safety Project",
+    "status": "Active",
+    "approval_date": "2022-03-28T00:00:00Z",
+    "closing_date": "6/30/2027 12:00:00 AM",
+    "total_cost_usd": "358,000,000",
+    "sector": "Rural and Inter-Urban Roads",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P173019"
+  },
+  {
+    "project_id": "P174937",
+    "name": "Local Government COVID-19 Response & Recovery Project",
+    "status": "Active",
+    "approval_date": "2022-02-24T00:00:00Z",
+    "closing_date": "12/31/2025 12:00:00 AM",
+    "total_cost_usd": "300,000,000",
+    "sector": "Public Administration - Health",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P174937"
+  },
+  {
+    "project_id": "P174650",
+    "name": "Electricity Distribution Modernization Program",
+    "status": "Active",
+    "approval_date": "2021-12-21T00:00:00Z",
+    "closing_date": "12/31/2026 12:00:00 AM",
+    "total_cost_usd": "500,000,000",
+    "sector": "Energy Transmission and Distribution",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P174650"
+  },
+  {
+    "project_id": "P168961",
+    "name": "Higher Education Acceleration and Transformation Project",
+    "status": "Active",
+    "approval_date": "2021-06-24T00:00:00Z",
+    "closing_date": "12/31/2027 12:00:00 AM",
+    "total_cost_usd": "209,000,000",
+    "sector": "Tertiary Education",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P168961"
+  },
+  {
+    "project_id": "P167506",
+    "name": "Accelerating and Strengthening Skills for Economic Transformation",
+    "status": "Active",
+    "approval_date": "2021-05-20T00:00:00Z",
+    "closing_date": "12/31/2026 12:00:00 AM",
+    "total_cost_usd": "300,000,000",
+    "sector": "Workforce Development and Vocational Education",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P167506"
+  },
+  {
+    "project_id": "P175820",
+    "name": "Resilience, Entrepreneurship and Livelihood Improvement Project",
+    "status": "Active",
+    "approval_date": "2021-05-20T00:00:00Z",
+    "closing_date": "5/28/2026 12:00:00 AM",
+    "total_cost_usd": "300,000,000",
+    "sector": "Other Agriculture, Fishing and Forestry",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P175820"
+  },
+  {
+    "project_id": "P168725",
+    "name": "Bangladesh Third Programmatic Jobs Development Policy Credit",
+    "status": "Closed",
+    "approval_date": "2021-03-26T00:00:00Z",
+    "closing_date": "4/30/2022 12:00:00 AM",
+    "total_cost_usd": "250,000,000",
+    "sector": "Social Protection",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P168725"
+  },
+  {
+    "project_id": "P175837",
+    "name": "Additional Financing for and Restructuring of the COVID-19 Emergency Response and Pandemic Preparedness Project",
+    "status": "Active",
+    "approval_date": "2021-03-18T00:00:00Z",
+    "closing_date": "",
+    "total_cost_usd": "500,000,000",
+    "sector": "Health",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P175837"
+  },
+  {
+    "project_id": "P174085",
+    "name": "Recovery and Advancement of Informal Sector Employment",
+    "status": "Active",
+    "approval_date": "2021-03-15T00:00:00Z",
+    "closing_date": "6/30/2026 12:00:00 AM",
+    "total_cost_usd": "200,000,000",
+    "sector": "Social Protection",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P174085"
+  },
+  {
+    "project_id": "P161534",
+    "name": "Climate-Smart Agriculture and Water Management Project",
+    "status": "Active",
+    "approval_date": "2021-03-09T00:00:00Z",
+    "closing_date": "6/30/2026 12:00:00 AM",
+    "total_cost_usd": "120,000,000",
+    "sector": "Irrigation and Drainage",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P161534"
+  },
+  {
+    "project_id": "P173748",
+    "name": "Second Additional Financing to Reaching Out of School Children Project",
+    "status": "Closed",
+    "approval_date": "2020-12-11T00:00:00Z",
+    "closing_date": "",
+    "total_cost_usd": "6,500,000",
+    "sector": "Primary Education",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P173748"
+  },
+  {
+    "project_id": "P169342",
+    "name": "BD Rural Water, Sanitation and Hygiene for Human Capital Development  Project",
+    "status": "Active",
+    "approval_date": "2020-09-25T00:00:00Z",
+    "closing_date": "10/31/2025 12:00:00 AM",
+    "total_cost_usd": "200,000,000",
+    "sector": "Public Administration - Water, Sanitation and Waste Management",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P169342"
+  },
+  {
+    "project_id": "P168484",
+    "name": "Additional Financing For Modern Food Storage Facilities Project",
+    "status": "Active",
+    "approval_date": "2020-07-31T00:00:00Z",
+    "closing_date": "",
+    "total_cost_usd": "202,000,000",
+    "sector": "Other Agriculture, Fishing and Forestry",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P168484"
+  },
+  {
+    "project_id": "P169880",
+    "name": "Western Economic Corridor and Regional Enhancement Program",
+    "status": "Active",
+    "approval_date": "2020-06-23T00:00:00Z",
+    "closing_date": "12/31/2026 12:00:00 AM",
+    "total_cost_usd": "500,000,000",
+    "sector": "Rural and Inter-Urban Roads",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P169880"
+  },
+  {
+    "project_id": "P170688",
+    "name": "Bangladesh Private Investment & Digital Entrepreneurship Project",
+    "status": "Active",
+    "approval_date": "2020-06-19T00:00:00Z",
+    "closing_date": "12/31/2025 12:00:00 AM",
+    "total_cost_usd": "500,000,000",
+    "sector": "Other Industry, Trade and Services",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P170688"
+  },
+  {
+    "project_id": "P161086",
+    "name": "BD: Enhancing Digital Government & Economy Project",
+    "status": "Active",
+    "approval_date": "2020-06-19T00:00:00Z",
+    "closing_date": "9/30/2025 12:00:00 AM",
+    "total_cost_usd": "295,000,000",
+    "sector": "Central Government (Central Agencies)",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P161086"
+  },
+  {
+    "project_id": "P168724",
+    "name": "Bangladesh Second Programmatic Jobs Development Policy Credit",
+    "status": "Closed",
+    "approval_date": "2020-06-19T00:00:00Z",
+    "closing_date": "12/15/2020 12:00:00 AM",
+    "total_cost_usd": "250,000,000",
+    "sector": "Social Protection",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P168724"
+  },
+  {
+    "project_id": "P173757",
+    "name": "COVID-19 Emergency Response and Pandemic Preparedness Project",
+    "status": "Active",
+    "approval_date": "2020-04-03T00:00:00Z",
+    "closing_date": "12/31/2024 12:00:00 AM",
+    "total_cost_usd": "100,000,000",
+    "sector": "Health",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P173757"
+  },
+  {
+    "project_id": "P171648",
+    "name": "Health and Gender Support Project for Cox\u2019s Bazar district",
+    "status": "Active",
+    "approval_date": "2020-03-31T00:00:00Z",
+    "closing_date": "12/31/2024 12:00:00 AM",
+    "total_cost_usd": "150,000,000",
+    "sector": "Health",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P171648"
+  },
+  {
+    "project_id": "P171086",
+    "name": "Safety Net Systems for the Poorest (AF) (IDA18 RSW)",
+    "status": "Active",
+    "approval_date": "2020-03-31T00:00:00Z",
+    "closing_date": "",
+    "total_cost_usd": "100,000,000",
+    "sector": "Social Protection",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P171086"
+  },
+  {
+    "project_id": "P171779",
+    "name": "Emergency Multi-Sector Rohingya Crisis Response Project Additional Financing",
+    "status": "Active",
+    "approval_date": "2020-03-31T00:00:00Z",
+    "closing_date": "",
+    "total_cost_usd": "100,000,000",
+    "sector": "Public Administration - Social Protection",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P171779"
+  },
+  {
+    "project_id": "P161432",
+    "name": "Dhaka Sanitation Improvement Project",
+    "status": "Active",
+    "approval_date": "2020-03-20T00:00:00Z",
+    "closing_date": "4/30/2027 12:00:00 AM",
+    "total_cost_usd": "170,000,000",
+    "sector": "Sanitation",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P161432"
+  },
+  {
+    "project_id": "P161227",
+    "name": "Bangladesh Municipal Water Supply and Sanitation Project",
+    "status": "Active",
+    "approval_date": "2019-07-11T00:00:00Z",
+    "closing_date": "12/31/2024 12:00:00 AM",
+    "total_cost_usd": "100,000,000",
+    "sector": "Water Supply",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P161227"
+  },
+  {
+    "project_id": "P165477",
+    "name": "Dhaka City Neighborhood Upgrading Project",
+    "status": "Active",
+    "approval_date": "2019-03-29T00:00:00Z",
+    "closing_date": "6/30/2025 12:00:00 AM",
+    "total_cost_usd": "100,500,000",
+    "sector": "Sub-National Government",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P165477"
+  },
+  {
+    "project_id": "P167762",
+    "name": "Emergency Multi-Sector Rohingya Crisis Response Project",
+    "status": "Active",
+    "approval_date": "2019-03-07T00:00:00Z",
+    "closing_date": "6/30/2025 12:00:00 AM",
+    "total_cost_usd": "165,000,000",
+    "sector": "Public Administration - Social Protection",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P167762"
+  },
+  {
+    "project_id": "P161869",
+    "name": "Bangladesh Scaling-up Renewable Energy Project",
+    "status": "Active",
+    "approval_date": "2019-03-01T00:00:00Z",
+    "closing_date": "7/31/2025 12:00:00 AM",
+    "total_cost_usd": "156,000,000",
+    "sector": "Renewable Energy Solar",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P161869"
+  },
+  {
+    "project_id": "P167491",
+    "name": "Bangladesh Strengthening PFM Program to Enable Service Delivery",
+    "status": "Active",
+    "approval_date": "2019-03-01T00:00:00Z",
+    "closing_date": "2/28/2026 12:00:00 AM",
+    "total_cost_usd": "100,000,000",
+    "sector": "Central Government (Central Agencies)",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P167491"
+  },
+  {
+    "project_id": "P167190",
+    "name": "Bangladesh Jobs Programmatic DPC",
+    "status": "Closed",
+    "approval_date": "2018-12-12T00:00:00Z",
+    "closing_date": "6/27/2019 12:00:00 AM",
+    "total_cost_usd": "250,000,000",
+    "sector": "Other Industry, Trade and Services",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P167190"
+  },
+  {
+    "project_id": "P161246",
+    "name": "Livestock and Dairy Development Project",
+    "status": "Active",
+    "approval_date": "2018-12-06T00:00:00Z",
+    "closing_date": "7/31/2025 12:00:00 AM",
+    "total_cost_usd": "500,000,000",
+    "sector": "Livestock",
+    "url": "https://projects.worldbank.org/en/projects-operations/project-detail/P161246"
+  }
+]

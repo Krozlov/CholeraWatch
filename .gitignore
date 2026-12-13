@@ -1,0 +1,55 @@
+# === Python ===
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+.venv/
+venv/
+env/
+
+# === Data and models (data/raw and results are committed; everything below is re-created by the scripts) ===
+data/interim/
+data/processed/
+data/live/
+data/audit_log.jsonl
+/models/
+*.joblib
+
+# === Secrets ===
+.env
+*.pem
+.netrc
+
+# === IDE ===
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# === React / Node ===
+app/dashboard/node_modules/
+app/dashboard/dist/
+app/dashboard/.env
+
+# === OS ===
+.DS_Store
+Thumbs.db
+
+# === Logs ===
+*.log
+logs/
+
+# === ChromaDB persistence ===
+chroma_db/
+
+# Office lock files (created while a document is open)
+~$*
+
+# Reports, papers, slides and letters live outside the code repository
+paper/
+PaperNProposal/
+data/data_request_*.md
+CLAUDE.md
+Claude outputs/

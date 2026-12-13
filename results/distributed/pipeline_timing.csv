@@ -1,0 +1,12 @@
+step,seconds_no_ray,seconds_ray_4_workers
+01_preprocess.py,0.7,0.8
+02_build_dataset.py,1.8,1.6
+tests/test_no_leakage.py,3.6,3.3
+03_model_selection.py,430.8,140.2
+04_final_model.py,70.4,91.8
+05_monthly_comparison.py,108.3,192.6
+06_alarm_threshold.py,17.4,22.6
+07_climate_flood_analysis.py,487.5,563.7
+08_warning_comparison.py,2.7,3.0
+09_strain_serotype_analysis.py,2.4,2.7
+Total,1125.5,1022.3

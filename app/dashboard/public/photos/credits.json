@@ -1,0 +1,38 @@
+{
+ "buriganga_passenger.jpg": {
+  "caption": "A passenger boat on the Buriganga",
+  "artist": "Yahya",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:A_passenger_boat_on_the_Buriganga_River_in_Dhaka.jpg"
+ },
+ "dhaka_skyline.jpg": {
+  "caption": "Dhaka at golden hour",
+  "artist": "Wasiul Bahar",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Dhaka_skyline_at_golden_hour_14.jpg"
+ },
+ "jamuna_sirajganj.jpg": {
+  "caption": "The Jamuna (Brahmaputra) at Sirajganj",
+  "artist": "S.M.M.Musabbir Uddin",
+  "license": "CC BY 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Jamuna_River_at_Sirajganj.jpg"
+ },
+ "padma_sunset.jpg": {
+  "caption": "The Padma (Ganges) at sunset",
+  "artist": "Smartmsh",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Padma_River_Sunset.jpg"
+ },
+ "flood_sariakandi.jpg": {
+  "caption": "Monsoon flooding on a river island, Sariakandi",
+  "artist": "TausifAlHossain",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Sariakandi_Char_Land_Flood_Affected_Bangladesh.jpg"
+ },
+ "buriganga_boats.jpg": {
+  "caption": "Boats on the Buriganga River, Dhaka",
+  "artist": "Yahya",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Small_boats_on_the_Buriganga_River.jpg"
+ }
+}

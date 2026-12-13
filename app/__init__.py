@@ -1,0 +1,1 @@
+"""CholeraWatch application layer."""

@@ -1,0 +1,70 @@
+{
+  "h1": {
+    "chosen": "ENSEMBLE",
+    "chosen_description": "Ensemble (average of the best GLM, best gradient boosting and ARIMA)",
+    "glm_config": "GLM(alpha=0.01)",
+    "gbm_config": "GBM-AR+weather#1",
+    "ensemble_members": [
+      "GLM(alpha=0.01)",
+      "GBM-AR+weather#1",
+      "ARIMA"
+    ],
+    "alpha_validation": 0.1033457220563386,
+    "validation_2011_2018": {
+      "MAE": 2.4981086447842915,
+      "PoissonDev": 2.0183990325286545,
+      "R2": 0.6065538782091131
+    }
+  },
+  "h2": {
+    "chosen": "ENSEMBLE",
+    "chosen_description": "Ensemble (average of the best GLM, best gradient boosting and ARIMA)",
+    "glm_config": "GLM(alpha=0.01)",
+    "gbm_config": "GBM-AR#3",
+    "ensemble_members": [
+      "GLM(alpha=0.01)",
+      "GBM-AR#3",
+      "ARIMA"
+    ],
+    "alpha_validation": 0.17487859226357771,
+    "validation_2011_2018": {
+      "MAE": 2.9334212703413987,
+      "PoissonDev": 2.560478392853259,
+      "R2": 0.4797114037386695
+    }
+  },
+  "h4": {
+    "chosen": "ENSEMBLE",
+    "chosen_description": "Ensemble (average of the best GLM, best gradient boosting and ARIMA)",
+    "glm_config": "GLM(alpha=0.1)",
+    "gbm_config": "GBM-AR#2",
+    "ensemble_members": [
+      "GLM(alpha=0.1)",
+      "GBM-AR#2",
+      "ARIMA"
+    ],
+    "alpha_validation": 0.27165004412138777,
+    "validation_2011_2018": {
+      "MAE": 3.4094971011460404,
+      "PoissonDev": 3.182385846087276,
+      "R2": 0.29919515003541175
+    }
+  },
+  "h8": {
+    "chosen": "ARIMA",
+    "chosen_description": "ARIMA(1,1,1) + Fourier",
+    "glm_config": "GLM(alpha=0.1)",
+    "gbm_config": "GBM-AR#2",
+    "ensemble_members": [
+      "GLM(alpha=0.1)",
+      "GBM-AR#2",
+      "ARIMA"
+    ],
+    "alpha_validation": 0.3459503980659043,
+    "validation_2011_2018": {
+      "MAE": 3.417963366623317,
+      "PoissonDev": 3.3346081972910144,
+      "R2": 0.2484840000493883
+    }
+  }
+}

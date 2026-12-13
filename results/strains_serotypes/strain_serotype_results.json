@@ -1,0 +1,64 @@
+{
+  "B1_serotype_switch": {
+    "years": "1997-2023",
+    "switch_years": [
+      2000,
+      2003,
+      2004,
+      2005,
+      2006,
+      2007,
+      2016,
+      2018,
+      2020,
+      2023
+    ],
+    "mean_log_growth_switch": -0.21428999453369574,
+    "mean_log_growth_other": 0.10875459263449445,
+    "ratio_of_growth": 0.7239415751435303,
+    "p_permutation": 0.17484125793710315,
+    "without_2020_2021": {
+      "ratio_of_growth": 0.872172554397955,
+      "p_permutation": 0.5243237838108095
+    }
+  },
+  "B2_lineage_diversity": {
+    "years": "2004-2023",
+    "spearman_rho_diversity_vs_cases": 0.589831554420784,
+    "p": 0.006194203518052176,
+    "without_2020_2021": {
+      "rho": 0.6153063832577247,
+      "p": 0.006566586736978594
+    },
+    "multi_lineage_years": [
+      2004,
+      2005,
+      2006,
+      2007,
+      2011,
+      2012,
+      2018,
+      2019,
+      2022
+    ],
+    "cases_ratio_multi_vs_single": 1.8607599568152855,
+    "p_permutation": 0.009249537523123843,
+    "adjusted_for_post2010_drop": {
+      "cases_ratio_per_unit_diversity": 1.8876823229038682,
+      "p": 0.030645716271006693,
+      "without_2020_2021": {
+        "ratio": 1.8195744592626568,
+        "p": 0.005893039788929511
+      }
+    }
+  },
+  "B3_new_lineage": {
+    "lineage_added_years": [
+      2007,
+      2018,
+      2019
+    ],
+    "ratio_of_growth": 1.3739639592026551,
+    "p_permutation": 0.42352882355882204
+  }
+}

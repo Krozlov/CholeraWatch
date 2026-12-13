@@ -1,0 +1,17 @@
+{
+  "machine": "NGW server, NVIDIA DGX Spark GB10, 20 CPU cores (aarch64), Python 3.12",
+  "date": "2026-12-13",
+  "command_no_ray": "python run_all.py",
+  "command_ray": "python run_all.py --workers 16",
+  "runs": "one after the other, nothing else heavy running (the idle Docker dashboard containers were up)",
+  "step3_no_ray_s": 140.0,
+  "step3_ray_s": 21.2,
+  "step3_speedup": 6.6,
+  "total_no_ray_s": 441.8,
+  "total_ray_s": 322.0,
+  "total_speedup": 1.37,
+  "time_saved_s": 119.8,
+  "step3_share_of_no_ray_run": 0.317,
+  "max_total_speedup_if_step3_took_0s": 1.46,
+  "same_results": "both runs chose the same model at every horizon and the same alarm lines (19%, 13%, 8%, 11% for 1, 2, 4, 8 weeks)"
+}
